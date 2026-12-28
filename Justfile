@@ -320,6 +320,8 @@ golden:
         ./internal/app/cli \
         ./internal/app/commands \
         ./internal/app/demo \
+        ./internal/app/dropdown \
+        ./internal/app/feedback \
         ./internal/app/menu \
         ./internal/app/model \
         ./internal/app/model/picker \
@@ -343,6 +345,10 @@ golden:
         ./pkg/tool/command \
         ./pkg/toolbox/bash \
         ./pkg/toolbox/read \
+        ./pkg/ui/document \
+        ./pkg/ui/explorer \
+        ./pkg/ui/overlay \
+        ./pkg/ui/table \
         -run '^TestGolden'
 
     STATUS=0

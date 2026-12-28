@@ -1,0 +1,521 @@
+=== fields ===
+── row 1
+ 60 \e[38;2;207;173;0mPost this message?\e[0m
+ 17 \e[38;2;207;173;0mPost this\e[0m
+  8 \e[38;2;207;173;0mPost\e[0m
+  3 \e[38;2;207;173;0mPos\e[0m
+  2 \e[38;2;207;173;0mPo\e[0m
+  1 \e[38;2;207;173;0mP\e[0m
+── row 2
+ 60 
+ 17 \e[38;2;207;173;0mmessage?\e[0m
+  8 \e[38;2;207;173;0mthis\e[0m
+  3 \e[38;2;207;173;0mt\e[0m
+  2 \e[38;2;207;173;0mst\e[0m
+  1 \e[38;2;207;173;0mo\e[0m
+── row 3
+ 60 \e[38;2;150;152;150mdestination channel 界:\e[0m general
+ 43 \e[38;2;150;152;150mdestination channel …:\e[0m general
+ 41 \e[38;2;150;152;150mdestination channel…:\e[0m general
+ 39 \e[38;2;150;152;150mdestination channe…:\e[0m general
+ 37 \e[38;2;150;152;150mdestination chann…:\e[0m general
+ 35 \e[38;2;150;152;150mdestination chan…:\e[0m general
+ 33 \e[38;2;150;152;150mdestination cha…:\e[0m general
+ 31 \e[38;2;150;152;150mdestination ch…:\e[0m general
+ 29 \e[38;2;150;152;150mdestination c…:\e[0m general
+ 27 \e[38;2;150;152;150mdestination …:\e[0m general
+ 25 \e[38;2;150;152;150mdestination…:\e[0m general
+ 23 \e[38;2;150;152;150mdestinatio…:\e[0m general
+ 21 \e[38;2;150;152;150mdestinati…:\e[0m general
+ 19 \e[38;2;150;152;150mdestinat…:\e[0m general
+ 17 
+  8 \e[38;2;207;173;0mmessage?\e[0m
+  7 \e[38;2;207;173;0mmessage\e[0m
+  6 \e[38;2;207;173;0mmessag\e[0m
+  5 \e[38;2;207;173;0mmessa\e[0m
+  4 \e[38;2;207;173;0mmess\e[0m
+  3 \e[38;2;207;173;0mthi\e[0m
+  2 \e[38;2;207;173;0mth\e[0m
+  1 \e[38;2;207;173;0ms\e[0m
+── row 4
+ 60 \e[38;2;192;128;80mmessage:\e[0m hello
+ 17 \e[38;2;150;152;150mdestina…:\e[0m general
+ 16 \e[38;2;150;152;150mdestina…:\e[0m genera
+ 15 \e[38;2;150;152;150mdestin…:\e[0m genera
+ 14 \e[38;2;150;152;150mdestin…:\e[0m gener
+ 13 \e[38;2;150;152;150mdesti…:\e[0m gener
+ 12 \e[38;2;150;152;150mdesti…:\e[0m gene
+ 11 \e[38;2;150;152;150mdest…:\e[0m gene
+ 10 \e[38;2;150;152;150mdest…:\e[0m gen
+  9 \e[38;2;150;152;150mdes…:\e[0m gen
+  8 
+  7 \e[38;2;207;173;0m?\e[0m
+  6 \e[38;2;207;173;0me?\e[0m
+  5 \e[38;2;207;173;0mge?\e[0m
+  4 \e[38;2;207;173;0mage?\e[0m
+  3 \e[38;2;207;173;0ms\e[0m
+  2 \e[38;2;207;173;0mis\e[0m
+  1 \e[38;2;207;173;0mt\e[0m
+── row 5
+ 60 \e[38;2;192;128;80mnote:\e[0m 
+ 17 \e[38;2;192;128;80mmessage:\e[0m hello
+ 16           l
+ 15          l
+ 14          al
+ 13         al
+ 12         ral
+ 11        ral
+ 10        era
+  9       era
+  8 \e[38;2;150;152;150mdes…:\e[0m ge
+  7 
+  3 \e[38;2;207;173;0mmes\e[0m
+  2 \e[38;2;207;173;0mme\e[0m
+  1 \e[38;2;207;173;0mt\e[0m
+── row 6
+ 60 
+ 17 \e[38;2;192;128;80mnote:\e[0m 
+ 16 \e[38;2;192;128;80mmessage:\e[0m hello
+ 13 \e[38;2;192;128;80mmessa…:\e[0m hello
+ 12 \e[38;2;192;128;80mmessa…:\e[0m hell
+ 11 \e[38;2;192;128;80mmess…:\e[0m hell
+ 10        l
+  9       l
+  8       ne
+  7 \e[38;2;150;152;150mde…:\e[0m ge
+  6 \e[38;2;150;152;150mde…:\e[0m g
+  5 \e[38;2;150;152;150md…:\e[0m g
+  3 \e[38;2;207;173;0msag\e[0m
+  2 \e[38;2;207;173;0mss\e[0m
+  1 \e[38;2;207;173;0mh\e[0m
+── row 7
+ 60 \e[38;2;150;152;150m Deny \e[0m \e[38;2;192;128;80m[Allow]\e[0m \e[38;2;150;152;150m Allow for 5m \e[0m \e[38;2;150;152;150m Allow for session \e[0m
+ 48 \e[38;2;192;128;80m[Allow]\e[0m\e[38;2;150;152;150m ←/→\e[0m
+ 17 
+ 16 \e[38;2;192;128;80mnote:\e[0m 
+ 12         o
+ 11        o
+ 10 \e[38;2;192;128;80mmess…:\e[0m hel
+  9 \e[38;2;192;128;80mmes…:\e[0m hel
+  8       ra
+  7      ne
+  6      e
+  5     e
+  3 \e[38;2;207;173;0me?\e[0m
+  2 \e[38;2;207;173;0mag\e[0m
+  1 \e[38;2;207;173;0mi\e[0m
+── row 8
+ 60 (not drawn)
+ 17 \e[38;2;192;128;80m[Allow]\e[0m\e[38;2;150;152;150m ←/→\e[0m
+ 16 
+ 12 \e[38;2;192;128;80mnote:\e[0m 
+ 10        lo
+  9       lo
+  8       l
+  7      ra
+  6      n
+  5     n
+  3 
+  2 \e[38;2;207;173;0me?\e[0m
+  1 \e[38;2;207;173;0ms\e[0m
+── row 9
+ 60 (not drawn)
+ 16 \e[38;2;192;128;80m[Allow]\e[0m\e[38;2;150;152;150m ←/→\e[0m
+ 12 
+ 10 \e[38;2;192;128;80mnote:\e[0m 
+  8 \e[38;2;192;128;80mmes…:\e[0m he
+  7      l
+  6      e
+  5     e
+  3 \e[38;2;150;152;150m…:\e[0m g
+  2 
+  1 \e[38;2;207;173;0mm\e[0m
+── row 10
+ 60 (not drawn)
+ 12 \e[38;2;192;128;80m[Allow]\e[0m\e[38;2;150;152;150m ←/→\e[0m
+ 10 
+  8       ll
+  7 \e[38;2;192;128;80mme…:\e[0m he
+  6      r
+  5     r
+  3    e
+  2 \e[38;2;150;152;150m…:\e[0m g
+  1 \e[38;2;207;173;0me\e[0m
+── row 11
+ 60 (not drawn)
+ 10 \e[38;2;192;128;80m[Allo…\e[0m\e[38;2;150;152;150m ←/→\e[0m
+  9 \e[38;2;192;128;80m[All…\e[0m\e[38;2;150;152;150m ←/→\e[0m
+  8       o
+  7      ll
+  6      a
+  5     a
+  3    n
+  2    e
+  1 \e[38;2;207;173;0ms\e[0m
+── row 12
+ 60 (not drawn)
+  8 \e[38;2;192;128;80mnote:\e[0m 
+  7      o
+  6      l
+  5     l
+  3    e
+  2    n
+  1 \e[38;2;207;173;0ms\e[0m
+── row 13
+ 60 (not drawn)
+  8 
+  7 \e[38;2;192;128;80mno…:\e[0m 
+  6 \e[38;2;192;128;80mme…:\e[0m h
+  5 \e[38;2;192;128;80mm…:\e[0m h
+  3    r
+  2    e
+  1 \e[38;2;207;173;0ma\e[0m
+── row 14
+ 60 (not drawn)
+  8 \e[38;2;192;128;80m[Al…\e[0m\e[38;2;150;152;150m ←/→\e[0m
+  7 
+  6      e
+  5     e
+  3    a
+  2    r
+  1 \e[38;2;207;173;0mg\e[0m
+── row 15
+ 60 (not drawn)
+  7 \e[38;2;192;128;80m[A…\e[0m\e[38;2;150;152;150m ←/→\e[0m
+  6      l
+  5     l
+  3    l
+  2    a
+  1 \e[38;2;207;173;0me\e[0m
+── row 16
+ 60 (not drawn)
+  6      l
+  5     l
+  3 \e[38;2;192;128;80m…:\e[0m h
+  2    l
+  1 \e[38;2;207;173;0m?\e[0m
+── row 17
+ 60 (not drawn)
+  6      o
+  5     o
+  3    e
+  2 \e[38;2;192;128;80m…:\e[0m h
+  1 
+── row 18
+ 60 (not drawn)
+  6 \e[38;2;192;128;80mno…:\e[0m 
+  5 \e[38;2;192;128;80mn…:\e[0m 
+  3    l
+  2    e
+  1 \e[38;2;150;152;150m…:\e[0m g
+── row 19
+ 60 (not drawn)
+  6 
+  3    l
+  1    e
+── row 20
+ 60 (not drawn)
+  6 \e[38;2;192;128;80m[…\e[0m\e[38;2;150;152;150m ←/→\e[0m
+  5 …\e[38;2;150;152;150m ←/→\e[0m
+  4 …\e[38;2;150;152;150m ←…\e[0m
+  3    o
+  2    l
+  1    n
+── row 21
+ 60 (not drawn)
+  3 \e[38;2;192;128;80m…:\e[0m 
+  2    o
+  1    e
+── row 22
+ 60 (not drawn)
+  3 
+  2 \e[38;2;192;128;80m…:\e[0m 
+  1    r
+── row 23
+ 60 (not drawn)
+  3 …\e[38;2;150;152;150m …\e[0m
+  2 
+  1    a
+── row 24
+ 60 (not drawn)
+  2 ……
+  1    l
+── row 25
+ 60 (not drawn)
+  1 \e[38;2;192;128;80m…:\e[0m h
+── row 26
+ 60 (not drawn)
+  1    e
+── row 27
+ 60 (not drawn)
+  1    l
+── row 28
+ 60 (not drawn)
+  1    l
+── row 29
+ 60 (not drawn)
+  1    o
+── row 30
+ 60 (not drawn)
+  1 \e[38;2;192;128;80m…:\e[0m 
+── row 31
+ 60 (not drawn)
+  1 
+── row 32
+ 60 (not drawn)
+  1 …
+=== a later choice ===
+── row 1
+ 60 \e[38;2;207;173;0mPost this message?\e[0m
+ 17 \e[38;2;207;173;0mPost this\e[0m
+  8 \e[38;2;207;173;0mPost\e[0m
+  3 \e[38;2;207;173;0mPos\e[0m
+  2 \e[38;2;207;173;0mPo\e[0m
+  1 \e[38;2;207;173;0mP\e[0m
+── row 2
+ 60 
+ 17 \e[38;2;207;173;0mmessage?\e[0m
+  8 \e[38;2;207;173;0mthis\e[0m
+  3 \e[38;2;207;173;0mt\e[0m
+  2 \e[38;2;207;173;0mst\e[0m
+  1 \e[38;2;207;173;0mo\e[0m
+── row 3
+ 60 \e[38;2;150;152;150mchannel:\e[0m general
+ 17 
+  8 \e[38;2;207;173;0mmessage?\e[0m
+  7 \e[38;2;207;173;0mmessage\e[0m
+  6 \e[38;2;207;173;0mmessag\e[0m
+  5 \e[38;2;207;173;0mmessa\e[0m
+  4 \e[38;2;207;173;0mmess\e[0m
+  3 \e[38;2;207;173;0mthi\e[0m
+  2 \e[38;2;207;173;0mth\e[0m
+  1 \e[38;2;207;173;0ms\e[0m
+── row 4
+ 60 \e[38;2;192;128;80mmessage:\e[0m hello
+ 17 \e[38;2;150;152;150mchannel:\e[0m general
+ 15 \e[38;2;150;152;150mchannel:\e[0m genera
+ 14 \e[38;2;150;152;150mchannel:\e[0m gener
+ 13 \e[38;2;150;152;150mchann…:\e[0m gener
+ 12 \e[38;2;150;152;150mchann…:\e[0m gene
+ 11 \e[38;2;150;152;150mchan…:\e[0m gene
+ 10 \e[38;2;150;152;150mchan…:\e[0m gen
+  9 \e[38;2;150;152;150mcha…:\e[0m gen
+  8 
+  7 \e[38;2;207;173;0m?\e[0m
+  6 \e[38;2;207;173;0me?\e[0m
+  5 \e[38;2;207;173;0mge?\e[0m
+  4 \e[38;2;207;173;0mage?\e[0m
+  3 \e[38;2;207;173;0ms\e[0m
+  2 \e[38;2;207;173;0mis\e[0m
+  1 \e[38;2;207;173;0mt\e[0m
+── row 5
+ 60 \e[38;2;192;128;80mnote:\e[0m 
+ 17 \e[38;2;192;128;80mmessage:\e[0m hello
+ 15          l
+ 14          al
+ 13         al
+ 12         ral
+ 11        ral
+ 10        era
+  9       era
+  8 \e[38;2;150;152;150mcha…:\e[0m ge
+  7 
+  3 \e[38;2;207;173;0mmes\e[0m
+  2 \e[38;2;207;173;0mme\e[0m
+  1 \e[38;2;207;173;0mt\e[0m
+── row 6
+ 60 
+ 17 \e[38;2;192;128;80mnote:\e[0m 
+ 15 \e[38;2;192;128;80mmessage:\e[0m hello
+ 13 \e[38;2;192;128;80mmessa…:\e[0m hello
+ 12 \e[38;2;192;128;80mmessa…:\e[0m hell
+ 11 \e[38;2;192;128;80mmess…:\e[0m hell
+ 10        l
+  9       l
+  8       ne
+  7 \e[38;2;150;152;150mch…:\e[0m ge
+  6 \e[38;2;150;152;150mch…:\e[0m g
+  5 \e[38;2;150;152;150mc…:\e[0m g
+  3 \e[38;2;207;173;0msag\e[0m
+  2 \e[38;2;207;173;0mss\e[0m
+  1 \e[38;2;207;173;0mh\e[0m
+── row 7
+ 60 \e[38;2;150;152;150m Deny \e[0m \e[38;2;150;152;150m Allow \e[0m \e[38;2;192;128;80m[Allow for 5m]\e[0m \e[38;2;150;152;150m Allow for session \e[0m
+ 48 \e[38;2;192;128;80m[Allow for 5m]\e[0m\e[38;2;150;152;150m ←/→\e[0m
+ 17 
+ 15 \e[38;2;192;128;80mnote:\e[0m 
+ 12         o
+ 11        o
+ 10 \e[38;2;192;128;80mmess…:\e[0m hel
+  9 \e[38;2;192;128;80mmes…:\e[0m hel
+  8       ra
+  7      ne
+  6      e
+  5     e
+  3 \e[38;2;207;173;0me?\e[0m
+  2 \e[38;2;207;173;0mag\e[0m
+  1 \e[38;2;207;173;0mi\e[0m
+── row 8
+ 60 (not drawn)
+ 17 \e[38;2;192;128;80m[Allow for 5…\e[0m\e[38;2;150;152;150m ←/→\e[0m
+ 16 \e[38;2;192;128;80m[Allow for …\e[0m\e[38;2;150;152;150m ←/→\e[0m
+ 15 
+ 12 \e[38;2;192;128;80mnote:\e[0m 
+ 10        lo
+  9       lo
+  8       l
+  7      ra
+  6      n
+  5     n
+  3 
+  2 \e[38;2;207;173;0me?\e[0m
+  1 \e[38;2;207;173;0ms\e[0m
+── row 9
+ 60 (not drawn)
+ 15 \e[38;2;192;128;80m[Allow for…\e[0m\e[38;2;150;152;150m ←/→\e[0m
+ 14 \e[38;2;192;128;80m[Allow fo…\e[0m\e[38;2;150;152;150m ←/→\e[0m
+ 13 \e[38;2;192;128;80m[Allow f…\e[0m\e[38;2;150;152;150m ←/→\e[0m
+ 12 
+ 10 \e[38;2;192;128;80mnote:\e[0m 
+  8 \e[38;2;192;128;80mmes…:\e[0m he
+  7      l
+  6      e
+  5     e
+  3 \e[38;2;150;152;150m…:\e[0m g
+  2 
+  1 \e[38;2;207;173;0mm\e[0m
+── row 10
+ 60 (not drawn)
+ 12 \e[38;2;192;128;80m[Allow …\e[0m\e[38;2;150;152;150m ←/→\e[0m
+ 11 \e[38;2;192;128;80m[Allow…\e[0m\e[38;2;150;152;150m ←/→\e[0m
+ 10 
+  8       ll
+  7 \e[38;2;192;128;80mme…:\e[0m he
+  6      r
+  5     r
+  3    e
+  2 \e[38;2;150;152;150m…:\e[0m g
+  1 \e[38;2;207;173;0me\e[0m
+── row 11
+ 60 (not drawn)
+ 10 \e[38;2;192;128;80m[Allo…\e[0m\e[38;2;150;152;150m ←/→\e[0m
+  9 \e[38;2;192;128;80m[All…\e[0m\e[38;2;150;152;150m ←/→\e[0m
+  8       o
+  7      ll
+  6      a
+  5     a
+  3    n
+  2    e
+  1 \e[38;2;207;173;0ms\e[0m
+── row 12
+ 60 (not drawn)
+  8 \e[38;2;192;128;80mnote:\e[0m 
+  7      o
+  6      l
+  5     l
+  3    e
+  2    n
+  1 \e[38;2;207;173;0ms\e[0m
+── row 13
+ 60 (not drawn)
+  8 
+  7 \e[38;2;192;128;80mno…:\e[0m 
+  6 \e[38;2;192;128;80mme…:\e[0m h
+  5 \e[38;2;192;128;80mm…:\e[0m h
+  3    r
+  2    e
+  1 \e[38;2;207;173;0ma\e[0m
+── row 14
+ 60 (not drawn)
+  8 \e[38;2;192;128;80m[Al…\e[0m\e[38;2;150;152;150m ←/→\e[0m
+  7 
+  6      e
+  5     e
+  3    a
+  2    r
+  1 \e[38;2;207;173;0mg\e[0m
+── row 15
+ 60 (not drawn)
+  7 \e[38;2;192;128;80m[A…\e[0m\e[38;2;150;152;150m ←/→\e[0m
+  6      l
+  5     l
+  3    l
+  2    a
+  1 \e[38;2;207;173;0me\e[0m
+── row 16
+ 60 (not drawn)
+  6      l
+  5     l
+  3 \e[38;2;192;128;80m…:\e[0m h
+  2    l
+  1 \e[38;2;207;173;0m?\e[0m
+── row 17
+ 60 (not drawn)
+  6      o
+  5     o
+  3    e
+  2 \e[38;2;192;128;80m…:\e[0m h
+  1 
+── row 18
+ 60 (not drawn)
+  6 \e[38;2;192;128;80mno…:\e[0m 
+  5 \e[38;2;192;128;80mn…:\e[0m 
+  3    l
+  2    e
+  1 \e[38;2;150;152;150m…:\e[0m g
+── row 19
+ 60 (not drawn)
+  6 
+  3    l
+  1    e
+── row 20
+ 60 (not drawn)
+  6 \e[38;2;192;128;80m[…\e[0m\e[38;2;150;152;150m ←/→\e[0m
+  5 …\e[38;2;150;152;150m ←/→\e[0m
+  4 …\e[38;2;150;152;150m ←…\e[0m
+  3    o
+  2    l
+  1    n
+── row 21
+ 60 (not drawn)
+  3 \e[38;2;192;128;80m…:\e[0m 
+  2    o
+  1    e
+── row 22
+ 60 (not drawn)
+  3 
+  2 \e[38;2;192;128;80m…:\e[0m 
+  1    r
+── row 23
+ 60 (not drawn)
+  3 …\e[38;2;150;152;150m …\e[0m
+  2 
+  1    a
+── row 24
+ 60 (not drawn)
+  2 ……
+  1    l
+── row 25
+ 60 (not drawn)
+  1 \e[38;2;192;128;80m…:\e[0m h
+── row 26
+ 60 (not drawn)
+  1    e
+── row 27
+ 60 (not drawn)
+  1    l
+── row 28
+ 60 (not drawn)
+  1    l
+── row 29
+ 60 (not drawn)
+  1    o
+── row 30
+ 60 (not drawn)
+  1 \e[38;2;192;128;80m…:\e[0m 
+── row 31
+ 60 (not drawn)
+  1 
+── row 32
+ 60 (not drawn)
+  1 …

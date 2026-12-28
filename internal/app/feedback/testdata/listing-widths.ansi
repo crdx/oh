@@ -1,0 +1,48 @@
+── row 1
+ 40 \e[38;2;129;162;190mone line of a listing that is long\e[0m
+ 33 \e[38;2;129;162;190mone line of a listing that is lo…\e[0m
+ 32 \e[38;2;129;162;190mone line of a listing that is l…\e[0m
+ 31 \e[38;2;129;162;190mone line of a listing that is …\e[0m
+ 30 \e[38;2;129;162;190mone line of a listing that is…\e[0m
+ 29 \e[38;2;129;162;190mone line of a listing that i…\e[0m
+ 28 \e[38;2;129;162;190mone line of a listing that …\e[0m
+ 27 \e[38;2;129;162;190mone line of a listing that…\e[0m
+ 26 \e[38;2;129;162;190mone line of a listing tha…\e[0m
+ 25 \e[38;2;129;162;190mone line of a listing th…\e[0m
+ 24 \e[38;2;129;162;190mone line of a listing t…\e[0m
+ 23 \e[38;2;129;162;190mone line of a listing …\e[0m
+ 22 \e[38;2;129;162;190mone line of a listing…\e[0m
+ 21 \e[38;2;129;162;190mone line of a listin…\e[0m
+ 20 \e[38;2;129;162;190mone line of a listi…\e[0m
+ 19 \e[38;2;129;162;190mone line of a list…\e[0m
+ 18 \e[38;2;129;162;190mone line of a lis…\e[0m
+ 17 \e[38;2;129;162;190mone line of a li…\e[0m
+ 16 \e[38;2;129;162;190mone line of a l…\e[0m
+ 15 \e[38;2;129;162;190mone line of a …\e[0m
+ 14 \e[38;2;129;162;190mone line of a…\e[0m
+ 13 \e[38;2;129;162;190mone line of …\e[0m
+ 12 \e[38;2;129;162;190mone line of…\e[0m
+ 11 \e[38;2;129;162;190mone line o…\e[0m
+ 10 \e[38;2;129;162;190mone line …\e[0m
+  9 \e[38;2;129;162;190mone line…\e[0m
+  8 \e[38;2;129;162;190mone lin…\e[0m
+  7 \e[38;2;129;162;190mone li…\e[0m
+  6 \e[38;2;129;162;190mone l…\e[0m
+  5 \e[38;2;129;162;190mone …\e[0m
+  4 \e[38;2;129;162;190mone…\e[0m
+  3 \e[38;2;129;162;190mon…\e[0m
+  2 \e[38;2;129;162;190mo…\e[0m
+  1 …
+── row 2
+ 40 \e[38;2;129;162;190mand a second\e[0m
+ 11 \e[38;2;129;162;190mand a seco…\e[0m
+ 10 \e[38;2;129;162;190mand a sec…\e[0m
+  9 \e[38;2;129;162;190mand a se…\e[0m
+  8 \e[38;2;129;162;190mand a s…\e[0m
+  7 \e[38;2;129;162;190mand a …\e[0m
+  6 \e[38;2;129;162;190mand a…\e[0m
+  5 \e[38;2;129;162;190mand …\e[0m
+  4 \e[38;2;129;162;190mand…\e[0m
+  3 \e[38;2;129;162;190man…\e[0m
+  2 \e[38;2;129;162;190ma…\e[0m
+  1 …

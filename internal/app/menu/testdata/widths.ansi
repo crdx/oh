@@ -1,0 +1,1016 @@
+=== the list ===
+── row 1
+ 80 \e[H/\e[38;2;150;152;150m filter\e[0m                                         ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 79 \e[H/\e[38;2;150;152;150m filter\e[0m                                        ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 78 \e[H/\e[38;2;150;152;150m filter\e[0m                                       ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 77 \e[H/\e[38;2;150;152;150m filter\e[0m                                      ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 76 \e[H/\e[38;2;150;152;150m filter\e[0m                                     ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 75 \e[H/\e[38;2;150;152;150m filter\e[0m                                    ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 74 \e[H/\e[38;2;150;152;150m filter\e[0m                                   ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 73 \e[H/\e[38;2;150;152;150m filter\e[0m                                  ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 72 \e[H/\e[38;2;150;152;150m filter\e[0m                                 ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 71 \e[H/\e[38;2;150;152;150m filter\e[0m                                ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 70 \e[H/\e[38;2;150;152;150m filter\e[0m                               ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 69 \e[H/\e[38;2;150;152;150m filter\e[0m                              ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 68 \e[H/\e[38;2;150;152;150m filter\e[0m                             ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 67 \e[H/\e[38;2;150;152;150m filter\e[0m                            ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 66 \e[H/\e[38;2;150;152;150m filter\e[0m                           ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 65 \e[H/\e[38;2;150;152;150m filter\e[0m                          ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 64 \e[H/\e[38;2;150;152;150m filter\e[0m                         ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 63 \e[H/\e[38;2;150;152;150m filter\e[0m                        ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 62 \e[H/\e[38;2;150;152;150m filter\e[0m                       ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 61 \e[H/\e[38;2;150;152;150m filter\e[0m                      ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 60 \e[H/\e[38;2;150;152;150m filter\e[0m                     ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 59 \e[H/\e[38;2;150;152;150m filter\e[0m                    ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 58 \e[H/\e[38;2;150;152;150m filter\e[0m                   ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 57 \e[H/\e[38;2;150;152;150m filter\e[0m                  ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 56 \e[H/\e[38;2;150;152;150m filter\e[0m                 ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 55 \e[H/\e[38;2;150;152;150m filter\e[0m                ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 54 \e[H/\e[38;2;150;152;150m filter\e[0m               ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 53 \e[H/\e[38;2;150;152;150m filter\e[0m              ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 52 \e[H/\e[38;2;150;152;150m filter\e[0m             ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 51 \e[H/\e[38;2;150;152;150m filter\e[0m            ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 50 \e[H/\e[38;2;150;152;150m filter\e[0m           ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 49 \e[H/\e[38;2;150;152;150m filter\e[0m          ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 48 \e[H/\e[38;2;150;152;150m filter\e[0m         ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 47 \e[H/\e[38;2;150;152;150m filter\e[0m        ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 46 \e[H/\e[38;2;150;152;150m filter\e[0m       ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 45 \e[H/\e[38;2;150;152;150m filter\e[0m      ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 44 \e[H/\e[38;2;150;152;150m filter\e[0m     ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 43 \e[H/\e[38;2;150;152;150m filter\e[0m    ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 42 \e[H/\e[38;2;150;152;150m filter\e[0m   ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 41 \e[H/\e[38;2;150;152;150m filter\e[0m  ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K
+ 40 \e[H/\e[38;2;150;152;150m filter\e[0m\e[K
+  7 \e[H/\e[38;2;150;152;150m filt…\e[0m\e[K
+  6 \e[H/\e[38;2;150;152;150m fil…\e[0m\e[K
+  5 \e[H/\e[38;2;150;152;150m fi…\e[0m\e[K
+  4 \e[H/\e[38;2;150;152;150m f…\e[0m\e[K
+  3 \e[H/\e[38;2;150;152;150m …\e[0m\e[K
+  2 \e[H/\e[38;2;150;152;150m…\e[0m\e[K
+  1 \e[H…\e[K
+── row 2
+ 80 \e[4m\e[38;2;150;152;150m  Agent  Title\e[0m\e[0m\e[K
+ 13 \e[4m\e[38;2;150;152;150m  Agent  Tit…\e[0m\e[0m\e[K
+ 12 \e[4m\e[38;2;150;152;150m  Agent  Ti…\e[0m\e[0m\e[K
+ 11 \e[4m\e[38;2;150;152;150m  Agent  T…\e[0m\e[0m\e[K
+ 10 \e[4m\e[38;2;150;152;150m  Agent  …\e[0m\e[0m\e[K
+  9 \e[4m\e[38;2;150;152;150m  Agent …\e[0m\e[0m\e[K
+  8 \e[4m\e[38;2;150;152;150m  Agent…\e[0m\e[0m\e[K
+  7 \e[4m\e[38;2;150;152;150m  Agen…\e[0m\e[0m\e[K
+  6 \e[4m\e[38;2;150;152;150m  Age…\e[0m\e[0m\e[K
+  5 \e[4m\e[38;2;150;152;150m  Ag…\e[0m\e[0m\e[K
+  4 \e[4m\e[38;2;150;152;150m  A…\e[0m\e[0m\e[K
+  3 \e[4m\e[38;2;150;152;150m  …\e[0m\e[0m\e[K
+  2 \e[4m\e[38;2;150;152;150m …\e[0m\e[0m\e[K
+  1 \e[4m\e[38;2;150;152;150m…\e[0m\e[0m\e[K
+── row 3
+ 80   chewy-sardine   why does the spinner stutter when a tool runs\e[K
+ 62   chewy-sardine   why does the spinner stutter when a tool ru…\e[K
+ 61   chewy-sardine   why does the spinner stutter when a tool r…\e[K
+ 60   chewy-sardine   why does the spinner stutter when a tool …\e[K
+ 59   chewy-sardine   why does the spinner stutter when a tool…\e[K
+ 58   chewy-sardine   why does the spinner stutter when a too…\e[K
+ 57   chewy-sardine   why does the spinner stutter when a to…\e[K
+ 56   chewy-sardine   why does the spinner stutter when a t…\e[K
+ 55   chewy-sardine   why does the spinner stutter when a …\e[K
+ 54   chewy-sardine   why does the spinner stutter when a…\e[K
+ 53   chewy-sardine   why does the spinner stutter when …\e[K
+ 52   chewy-sardine   why does the spinner stutter when…\e[K
+ 51   chewy-sardine   why does the spinner stutter whe…\e[K
+ 50   chewy-sardine   why does the spinner stutter wh…\e[K
+ 49   chewy-sardine   why does the spinner stutter w…\e[K
+ 48   chewy-sardine   why does the spinner stutter …\e[K
+ 47   chewy-sardine   why does the spinner stutter…\e[K
+ 46   chewy-sardine   why does the spinner stutte…\e[K
+ 45   chewy-sardine   why does the spinner stutt…\e[K
+ 44   chewy-sardine   why does the spinner stut…\e[K
+ 43   chewy-sardine   why does the spinner stu…\e[K
+ 42   chewy-sardine   why does the spinner st…\e[K
+ 41   chewy-sardine   why does the spinner s…\e[K
+ 40   chewy-sardine   why does the spinner …\e[K
+ 39   chewy-sardine   why does the spinner…\e[K
+ 38   chewy-sardine   why does the spinne…\e[K
+ 37   chewy-sardine   why does the spinn…\e[K
+ 36   chewy-sardine   why does the spin…\e[K
+ 35   chewy-sardine   why does the spi…\e[K
+ 34   chewy-sardine   why does the sp…\e[K
+ 33   chewy-sardine   why does the s…\e[K
+ 32   chewy-sardine   why does the …\e[K
+ 31   chewy-sardine   why does the…\e[K
+ 30   chewy-sardine   why does th…\e[K
+ 29   chewy-sardine   why does t…\e[K
+ 28   chewy-sardine   why does …\e[K
+ 27   chewy-sardine   why does…\e[K
+ 26   chewy-sardine   why doe…\e[K
+ 25   chewy-sardine   why do…\e[K
+ 24   chewy-sardine   why d…\e[K
+ 23   chewy-sardine   why …\e[K
+ 22   chewy-sardine   why…\e[K
+ 21   chewy-sardine   wh…\e[K
+ 20   chewy-sardine   w…\e[K
+ 19   chewy-sardine   …\e[K
+ 18   chewy-sardine  …\e[K
+ 17   chewy-sardine …\e[K
+ 16   chewy-sardine…\e[K
+ 15   chewy-sardin…\e[K
+ 14   chewy-sardi…\e[K
+ 13   chewy-sard…\e[K
+ 12   chewy-sar…\e[K
+ 11   chewy-sa…\e[K
+ 10   chewy-s…\e[K
+  9   chewy-…\e[K
+  8   chewy…\e[K
+  7   chew…\e[K
+  6   che…\e[K
+  5   ch…\e[K
+  4   c…\e[K
+  3   …\e[K
+  2  …\e[K
+  1 …\e[K
+── row 4
+ 80 \e[38;2;192;128;80m› thick-poodle    add support for reasoning traces\e[0m\e[K\e[J
+ 49 \e[38;2;192;128;80m› thick-poodle    add support for reasoning trac…\e[0m\e[K\e[J
+ 48 \e[38;2;192;128;80m› thick-poodle    add support for reasoning tra…\e[0m\e[K\e[J
+ 47 \e[38;2;192;128;80m› thick-poodle    add support for reasoning tr…\e[0m\e[K\e[J
+ 46 \e[38;2;192;128;80m› thick-poodle    add support for reasoning t…\e[0m\e[K\e[J
+ 45 \e[38;2;192;128;80m› thick-poodle    add support for reasoning …\e[0m\e[K\e[J
+ 44 \e[38;2;192;128;80m› thick-poodle    add support for reasoning…\e[0m\e[K\e[J
+ 43 \e[38;2;192;128;80m› thick-poodle    add support for reasonin…\e[0m\e[K\e[J
+ 42 \e[38;2;192;128;80m› thick-poodle    add support for reasoni…\e[0m\e[K\e[J
+ 41 \e[38;2;192;128;80m› thick-poodle    add support for reason…\e[0m\e[K\e[J
+ 40 \e[38;2;192;128;80m› thick-poodle    add support for reaso…\e[0m\e[K\e[J
+ 39 \e[38;2;192;128;80m› thick-poodle    add support for reas…\e[0m\e[K\e[J
+ 38 \e[38;2;192;128;80m› thick-poodle    add support for rea…\e[0m\e[K\e[J
+ 37 \e[38;2;192;128;80m› thick-poodle    add support for re…\e[0m\e[K\e[J
+ 36 \e[38;2;192;128;80m› thick-poodle    add support for r…\e[0m\e[K\e[J
+ 35 \e[38;2;192;128;80m› thick-poodle    add support for …\e[0m\e[K\e[J
+ 34 \e[38;2;192;128;80m› thick-poodle    add support for…\e[0m\e[K\e[J
+ 33 \e[38;2;192;128;80m› thick-poodle    add support fo…\e[0m\e[K\e[J
+ 32 \e[38;2;192;128;80m› thick-poodle    add support f…\e[0m\e[K\e[J
+ 31 \e[38;2;192;128;80m› thick-poodle    add support …\e[0m\e[K\e[J
+ 30 \e[38;2;192;128;80m› thick-poodle    add support…\e[0m\e[K\e[J
+ 29 \e[38;2;192;128;80m› thick-poodle    add suppor…\e[0m\e[K\e[J
+ 28 \e[38;2;192;128;80m› thick-poodle    add suppo…\e[0m\e[K\e[J
+ 27 \e[38;2;192;128;80m› thick-poodle    add supp…\e[0m\e[K\e[J
+ 26 \e[38;2;192;128;80m› thick-poodle    add sup…\e[0m\e[K\e[J
+ 25 \e[38;2;192;128;80m› thick-poodle    add su…\e[0m\e[K\e[J
+ 24 \e[38;2;192;128;80m› thick-poodle    add s…\e[0m\e[K\e[J
+ 23 \e[38;2;192;128;80m› thick-poodle    add …\e[0m\e[K\e[J
+ 22 \e[38;2;192;128;80m› thick-poodle    add…\e[0m\e[K\e[J
+ 21 \e[38;2;192;128;80m› thick-poodle    ad…\e[0m\e[K\e[J
+ 20 \e[38;2;192;128;80m› thick-poodle    a…\e[0m\e[K\e[J
+ 19 \e[38;2;192;128;80m› thick-poodle    …\e[0m\e[K\e[J
+ 18 \e[38;2;192;128;80m› thick-poodle   …\e[0m\e[K\e[J
+ 17 \e[38;2;192;128;80m› thick-poodle  …\e[0m\e[K\e[J
+ 16 \e[38;2;192;128;80m› thick-poodle …\e[0m\e[K\e[J
+ 15 \e[38;2;192;128;80m› thick-poodle…\e[0m\e[K\e[J
+ 14 \e[38;2;192;128;80m› thick-poodl…\e[0m\e[K\e[J
+ 13 \e[38;2;192;128;80m› thick-pood…\e[0m\e[K\e[J
+ 12 \e[38;2;192;128;80m› thick-poo…\e[0m\e[K\e[J
+ 11 \e[38;2;192;128;80m› thick-po…\e[0m\e[K\e[J
+ 10 \e[38;2;192;128;80m› thick-p…\e[0m\e[K\e[J
+  9 \e[38;2;192;128;80m› thick-…\e[0m\e[K\e[J
+  8 \e[38;2;192;128;80m› thick…\e[0m\e[K\e[J
+  7 \e[38;2;192;128;80m› thic…\e[0m\e[K\e[J
+  6 \e[38;2;192;128;80m› thi…\e[0m\e[K\e[J
+  5 \e[38;2;192;128;80m› th…\e[0m\e[K\e[J
+  4 \e[38;2;192;128;80m› t…\e[0m\e[K\e[J
+  3 \e[38;2;192;128;80m› …\e[0m\e[K\e[J
+  2 \e[38;2;192;128;80m›…\e[0m\e[K\e[J
+  1 \e[38;2;192;128;80m…\e[0m\e[K\e[J
+=== filtering ===
+── row 1
+ 60 \e[38;2;150;152;150mFilter: \e[0mreasoning
+ 16 \e[38;2;150;152;150mFilter: \e[0mreasoni…
+ 15 \e[38;2;150;152;150mFilter: \e[0mreason…
+ 14 \e[38;2;150;152;150mFilter: \e[0mreaso…
+ 13 \e[38;2;150;152;150mFilter: \e[0mreas…
+ 12 \e[38;2;150;152;150mFilter: \e[0mrea…
+ 11 \e[38;2;150;152;150mFilter: \e[0mre…
+ 10 \e[38;2;150;152;150mFilter: \e[0mr…
+  9 \e[38;2;150;152;150mFilter: \e[0m…
+  8 \e[38;2;150;152;150mFilter: \e[0m
+  7 \e[38;2;150;152;150mFilter…\e[0m
+  6 \e[38;2;150;152;150mFilte…\e[0m
+  5 \e[38;2;150;152;150mFilt…\e[0m
+  4 \e[38;2;150;152;150mFil…\e[0m
+  3 \e[38;2;150;152;150mFi…\e[0m
+  2 \e[38;2;150;152;150mF…\e[0m
+  1 \e[38;2;150;152;150m…\e[0m
+=== asking to remove ===
+── row 1
+ 60 \e[38;2;207;173;0mRemove thick-poodle and its conversation? (y/n)\e[0m
+ 46 \e[38;2;207;173;0mRemove thick-poodle and its conversation? (y/…\e[0m
+ 45 \e[38;2;207;173;0mRemove thick-poodle and its conversation? (y…\e[0m
+ 44 \e[38;2;207;173;0mRemove thick-poodle and its conversation? (…\e[0m
+ 43 \e[38;2;207;173;0mRemove thick-poodle and its conversation? …\e[0m
+ 42 \e[38;2;207;173;0mRemove thick-poodle and its conversation?…\e[0m
+ 41 \e[38;2;207;173;0mRemove thick-poodle and its conversation…\e[0m
+ 40 \e[38;2;207;173;0mRemove thick-poodle and its conversatio…\e[0m
+ 39 \e[38;2;207;173;0mRemove thick-poodle and its conversati…\e[0m
+ 38 \e[38;2;207;173;0mRemove thick-poodle and its conversat…\e[0m
+ 37 \e[38;2;207;173;0mRemove thick-poodle and its conversa…\e[0m
+ 36 \e[38;2;207;173;0mRemove thick-poodle and its convers…\e[0m
+ 35 \e[38;2;207;173;0mRemove thick-poodle and its conver…\e[0m
+ 34 \e[38;2;207;173;0mRemove thick-poodle and its conve…\e[0m
+ 33 \e[38;2;207;173;0mRemove thick-poodle and its conv…\e[0m
+ 32 \e[38;2;207;173;0mRemove thick-poodle and its con…\e[0m
+ 31 \e[38;2;207;173;0mRemove thick-poodle and its co…\e[0m
+ 30 \e[38;2;207;173;0mRemove thick-poodle and its c…\e[0m
+ 29 \e[38;2;207;173;0mRemove thick-poodle and its …\e[0m
+ 28 \e[38;2;207;173;0mRemove thick-poodle and its…\e[0m
+ 27 \e[38;2;207;173;0mRemove thick-poodle and it…\e[0m
+ 26 \e[38;2;207;173;0mRemove thick-poodle and i…\e[0m
+ 25 \e[38;2;207;173;0mRemove thick-poodle and …\e[0m
+ 24 \e[38;2;207;173;0mRemove thick-poodle and…\e[0m
+ 23 \e[38;2;207;173;0mRemove thick-poodle an…\e[0m
+ 22 \e[38;2;207;173;0mRemove thick-poodle a…\e[0m
+ 21 \e[38;2;207;173;0mRemove thick-poodle …\e[0m
+ 20 \e[38;2;207;173;0mRemove thick-poodle…\e[0m
+ 19 \e[38;2;207;173;0mRemove thick-poodl…\e[0m
+ 18 \e[38;2;207;173;0mRemove thick-pood…\e[0m
+ 17 \e[38;2;207;173;0mRemove thick-poo…\e[0m
+ 16 \e[38;2;207;173;0mRemove thick-po…\e[0m
+ 15 \e[38;2;207;173;0mRemove thick-p…\e[0m
+ 14 \e[38;2;207;173;0mRemove thick-…\e[0m
+ 13 \e[38;2;207;173;0mRemove thick…\e[0m
+ 12 \e[38;2;207;173;0mRemove thic…\e[0m
+ 11 \e[38;2;207;173;0mRemove thi…\e[0m
+ 10 \e[38;2;207;173;0mRemove th…\e[0m
+  9 \e[38;2;207;173;0mRemove t…\e[0m
+  8 \e[38;2;207;173;0mRemove …\e[0m
+  7 \e[38;2;207;173;0mRemove…\e[0m
+  6 \e[38;2;207;173;0mRemov…\e[0m
+  5 \e[38;2;207;173;0mRemo…\e[0m
+  4 \e[38;2;207;173;0mRem…\e[0m
+  3 \e[38;2;207;173;0mRe…\e[0m
+  2 \e[38;2;207;173;0mR…\e[0m
+  1 \e[38;2;207;173;0m…\e[0m
+=== removing ===
+── row 1
+ 60 \e[38;2;207;173;0m✦· Removing the chosen session…\e[0m
+ 30 \e[38;2;207;173;0m✦· Removing the chosen sessio…\e[0m
+ 29 \e[38;2;207;173;0m✦· Removing the chosen sessi…\e[0m
+ 28 \e[38;2;207;173;0m✦· Removing the chosen sess…\e[0m
+ 27 \e[38;2;207;173;0m✦· Removing the chosen ses…\e[0m
+ 26 \e[38;2;207;173;0m✦· Removing the chosen se…\e[0m
+ 25 \e[38;2;207;173;0m✦· Removing the chosen s…\e[0m
+ 24 \e[38;2;207;173;0m✦· Removing the chosen …\e[0m
+ 23 \e[38;2;207;173;0m✦· Removing the chosen…\e[0m
+ 22 \e[38;2;207;173;0m✦· Removing the chose…\e[0m
+ 21 \e[38;2;207;173;0m✦· Removing the chos…\e[0m
+ 20 \e[38;2;207;173;0m✦· Removing the cho…\e[0m
+ 19 \e[38;2;207;173;0m✦· Removing the ch…\e[0m
+ 18 \e[38;2;207;173;0m✦· Removing the c…\e[0m
+ 17 \e[38;2;207;173;0m✦· Removing the …\e[0m
+ 16 \e[38;2;207;173;0m✦· Removing the…\e[0m
+ 15 \e[38;2;207;173;0m✦· Removing th…\e[0m
+ 14 \e[38;2;207;173;0m✦· Removing t…\e[0m
+ 13 \e[38;2;207;173;0m✦· Removing …\e[0m
+ 12 \e[38;2;207;173;0m✦· Removing…\e[0m
+ 11 \e[38;2;207;173;0m✦· Removin…\e[0m
+ 10 \e[38;2;207;173;0m✦· Removi…\e[0m
+  9 \e[38;2;207;173;0m✦· Remov…\e[0m
+  8 \e[38;2;207;173;0m✦· Remo…\e[0m
+  7 \e[38;2;207;173;0m✦· Rem…\e[0m
+  6 \e[38;2;207;173;0m✦· Re…\e[0m
+  5 \e[38;2;207;173;0m✦· R…\e[0m
+  4 \e[38;2;207;173;0m✦· …\e[0m
+  3 \e[38;2;207;173;0m✦·…\e[0m
+  2 \e[38;2;207;173;0m✦…\e[0m
+  1 \e[38;2;207;173;0m…\e[0m
+=== removal failed ===
+── row 1
+ 60 \e[38;2;204;102;102mthe session is already open elsewhere\e[0m
+ 36 \e[38;2;204;102;102mthe session is already open elsewhe…\e[0m
+ 35 \e[38;2;204;102;102mthe session is already open elsewh…\e[0m
+ 34 \e[38;2;204;102;102mthe session is already open elsew…\e[0m
+ 33 \e[38;2;204;102;102mthe session is already open else…\e[0m
+ 32 \e[38;2;204;102;102mthe session is already open els…\e[0m
+ 31 \e[38;2;204;102;102mthe session is already open el…\e[0m
+ 30 \e[38;2;204;102;102mthe session is already open e…\e[0m
+ 29 \e[38;2;204;102;102mthe session is already open …\e[0m
+ 28 \e[38;2;204;102;102mthe session is already open…\e[0m
+ 27 \e[38;2;204;102;102mthe session is already ope…\e[0m
+ 26 \e[38;2;204;102;102mthe session is already op…\e[0m
+ 25 \e[38;2;204;102;102mthe session is already o…\e[0m
+ 24 \e[38;2;204;102;102mthe session is already …\e[0m
+ 23 \e[38;2;204;102;102mthe session is already…\e[0m
+ 22 \e[38;2;204;102;102mthe session is alread…\e[0m
+ 21 \e[38;2;204;102;102mthe session is alrea…\e[0m
+ 20 \e[38;2;204;102;102mthe session is alre…\e[0m
+ 19 \e[38;2;204;102;102mthe session is alr…\e[0m
+ 18 \e[38;2;204;102;102mthe session is al…\e[0m
+ 17 \e[38;2;204;102;102mthe session is a…\e[0m
+ 16 \e[38;2;204;102;102mthe session is …\e[0m
+ 15 \e[38;2;204;102;102mthe session is…\e[0m
+ 14 \e[38;2;204;102;102mthe session i…\e[0m
+ 13 \e[38;2;204;102;102mthe session …\e[0m
+ 12 \e[38;2;204;102;102mthe session…\e[0m
+ 11 \e[38;2;204;102;102mthe sessio…\e[0m
+ 10 \e[38;2;204;102;102mthe sessi…\e[0m
+  9 \e[38;2;204;102;102mthe sess…\e[0m
+  8 \e[38;2;204;102;102mthe ses…\e[0m
+  7 \e[38;2;204;102;102mthe se…\e[0m
+  6 \e[38;2;204;102;102mthe s…\e[0m
+  5 \e[38;2;204;102;102mthe …\e[0m
+  4 \e[38;2;204;102;102mthe…\e[0m
+  3 \e[38;2;204;102;102mth…\e[0m
+  2 \e[38;2;204;102;102mt…\e[0m
+  1 \e[38;2;204;102;102m…\e[0m
+=== a preview that can be opened ===
+── row 1
+ 60 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning traces\e[0m\e[K
+ 55 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning trac…\e[0m\e[K
+ 54 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning tra…\e[0m\e[K
+ 53 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning tr…\e[0m\e[K
+ 52 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning t…\e[0m\e[K
+ 51 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning …\e[0m\e[K
+ 50 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning…\e[0m\e[K
+ 49 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasonin…\e[0m\e[K
+ 48 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoni…\e[0m\e[K
+ 47 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reason…\e[0m\e[K
+ 46 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reaso…\e[0m\e[K
+ 45 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reas…\e[0m\e[K
+ 44 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for rea…\e[0m\e[K
+ 43 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for re…\e[0m\e[K
+ 42 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for r…\e[0m\e[K
+ 41 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for …\e[0m\e[K
+ 40 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for…\e[0m\e[K
+ 39 \e[H\e[38;2;192;128;80mreading thick-poodle    add support fo…\e[0m\e[K
+ 38 \e[H\e[38;2;192;128;80mreading thick-poodle    add support f…\e[0m\e[K
+ 37 \e[H\e[38;2;192;128;80mreading thick-poodle    add support …\e[0m\e[K
+ 36 \e[H\e[38;2;192;128;80mreading thick-poodle    add support…\e[0m\e[K
+ 35 \e[H\e[38;2;192;128;80mreading thick-poodle    add suppor…\e[0m\e[K
+ 34 \e[H\e[38;2;192;128;80mreading thick-poodle    add suppo…\e[0m\e[K
+ 33 \e[H\e[38;2;192;128;80mreading thick-poodle    add supp…\e[0m\e[K
+ 32 \e[H\e[38;2;192;128;80mreading thick-poodle    add sup…\e[0m\e[K
+ 31 \e[H\e[38;2;192;128;80mreading thick-poodle    add su…\e[0m\e[K
+ 30 \e[H\e[38;2;192;128;80mreading thick-poodle    add s…\e[0m\e[K
+ 29 \e[H\e[38;2;192;128;80mreading thick-poodle    add …\e[0m\e[K
+ 28 \e[H\e[38;2;192;128;80mreading thick-poodle    add…\e[0m\e[K
+ 27 \e[H\e[38;2;192;128;80mreading thick-poodle    ad…\e[0m\e[K
+ 26 \e[H\e[38;2;192;128;80mreading thick-poodle    a…\e[0m\e[K
+ 25 \e[H\e[38;2;192;128;80mreading thick-poodle    …\e[0m\e[K
+ 24 \e[H\e[38;2;192;128;80mreading thick-poodle   …\e[0m\e[K
+ 23 \e[H\e[38;2;192;128;80mreading thick-poodle  …\e[0m\e[K
+ 22 \e[H\e[38;2;192;128;80mreading thick-poodle …\e[0m\e[K
+ 21 \e[H\e[38;2;192;128;80mreading thick-poodle…\e[0m\e[K
+ 20 \e[H\e[38;2;192;128;80mreading thick-poodl…\e[0m\e[K
+ 19 \e[H\e[38;2;192;128;80mreading thick-pood…\e[0m\e[K
+ 18 \e[H\e[38;2;192;128;80mreading thick-poo…\e[0m\e[K
+ 17 \e[H\e[38;2;192;128;80mreading thick-po…\e[0m\e[K
+ 16 \e[H\e[38;2;192;128;80mreading thick-p…\e[0m\e[K
+ 15 \e[H\e[38;2;192;128;80mreading thick-…\e[0m\e[K
+ 14 \e[H\e[38;2;192;128;80mreading thick…\e[0m\e[K
+ 13 \e[H\e[38;2;192;128;80mreading thic…\e[0m\e[K
+ 12 \e[H\e[38;2;192;128;80mreading thi…\e[0m\e[K
+ 11 \e[H\e[38;2;192;128;80mreading th…\e[0m\e[K
+ 10 \e[H\e[38;2;192;128;80mreading t…\e[0m\e[K
+  9 \e[H\e[38;2;192;128;80mreading …\e[0m\e[K
+  8 \e[H\e[38;2;192;128;80mreading…\e[0m\e[K
+  7 \e[H\e[38;2;192;128;80mreadin…\e[0m\e[K
+  6 \e[H\e[38;2;192;128;80mreadi…\e[0m\e[K
+  5 \e[H\e[38;2;192;128;80mread…\e[0m\e[K
+  4 \e[H\e[38;2;192;128;80mrea…\e[0m\e[K
+  3 \e[H\e[38;2;192;128;80mre…\e[0m\e[K
+  2 \e[H\e[38;2;192;128;80mr…\e[0m\e[K
+  1 \e[H\e[38;2;192;128;80m…\e[0m\e[K
+── row 2
+ 60 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll · ←→ browse\e[0m\e[K
+ 51 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll · ←→ brow…\e[0m\e[K
+ 50 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll · ←→ bro…\e[0m\e[K
+ 49 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll · ←→ br…\e[0m\e[K
+ 48 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll · ←→ b…\e[0m\e[K
+ 47 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll · ←→ …\e[0m\e[K
+ 46 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll · ←→…\e[0m\e[K
+ 45 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll · ←…\e[0m\e[K
+ 44 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll · …\e[0m\e[K
+ 43 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll ·…\e[0m\e[K
+ 42 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll …\e[0m\e[K
+ 41 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll…\e[0m\e[K
+ 40 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scrol…\e[0m\e[K
+ 39 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scro…\e[0m\e[K
+ 38 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scr…\e[0m\e[K
+ 37 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ sc…\e[0m\e[K
+ 36 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ s…\e[0m\e[K
+ 35 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ …\e[0m\e[K
+ 34 \e[38;2;150;152;150menter to open · esc/q return · ↑↓…\e[0m\e[K
+ 33 \e[38;2;150;152;150menter to open · esc/q return · ↑…\e[0m\e[K
+ 32 \e[38;2;150;152;150menter to open · esc/q return · …\e[0m\e[K
+ 31 \e[38;2;150;152;150menter to open · esc/q return ·…\e[0m\e[K
+ 30 \e[38;2;150;152;150menter to open · esc/q return …\e[0m\e[K
+ 29 \e[38;2;150;152;150menter to open · esc/q return…\e[0m\e[K
+ 28 \e[38;2;150;152;150menter to open · esc/q retur…\e[0m\e[K
+ 27 \e[38;2;150;152;150menter to open · esc/q retu…\e[0m\e[K
+ 26 \e[38;2;150;152;150menter to open · esc/q ret…\e[0m\e[K
+ 25 \e[38;2;150;152;150menter to open · esc/q re…\e[0m\e[K
+ 24 \e[38;2;150;152;150menter to open · esc/q r…\e[0m\e[K
+ 23 \e[38;2;150;152;150menter to open · esc/q …\e[0m\e[K
+ 22 \e[38;2;150;152;150menter to open · esc/q…\e[0m\e[K
+ 21 \e[38;2;150;152;150menter to open · esc/…\e[0m\e[K
+ 20 \e[38;2;150;152;150menter to open · esc…\e[0m\e[K
+ 19 \e[38;2;150;152;150menter to open · es…\e[0m\e[K
+ 18 \e[38;2;150;152;150menter to open · e…\e[0m\e[K
+ 17 \e[38;2;150;152;150menter to open · …\e[0m\e[K
+ 16 \e[38;2;150;152;150menter to open ·…\e[0m\e[K
+ 15 \e[38;2;150;152;150menter to open …\e[0m\e[K
+ 14 \e[38;2;150;152;150menter to open…\e[0m\e[K
+ 13 \e[38;2;150;152;150menter to ope…\e[0m\e[K
+ 12 \e[38;2;150;152;150menter to op…\e[0m\e[K
+ 11 \e[38;2;150;152;150menter to o…\e[0m\e[K
+ 10 \e[38;2;150;152;150menter to …\e[0m\e[K
+  9 \e[38;2;150;152;150menter to…\e[0m\e[K
+  8 \e[38;2;150;152;150menter t…\e[0m\e[K
+  7 \e[38;2;150;152;150menter …\e[0m\e[K
+  6 \e[38;2;150;152;150menter…\e[0m\e[K
+  5 \e[38;2;150;152;150mente…\e[0m\e[K
+  4 \e[38;2;150;152;150ment…\e[0m\e[K
+  3 \e[38;2;150;152;150men…\e[0m\e[K
+  2 \e[38;2;150;152;150me…\e[0m\e[K
+  1 \e[38;2;150;152;150m…\e[0m\e[K
+── row 3
+ 60 a row of the preview that is not wrapped\e[0m\e[K
+ 39 a row of the preview that is not wrapp…\e[0m\e[K
+ 38 a row of the preview that is not wrap…\e[0m\e[K
+ 37 a row of the preview that is not wra…\e[0m\e[K
+ 36 a row of the preview that is not wr…\e[0m\e[K
+ 35 a row of the preview that is not w…\e[0m\e[K
+ 34 a row of the preview that is not …\e[0m\e[K
+ 33 a row of the preview that is not…\e[0m\e[K
+ 32 a row of the preview that is no…\e[0m\e[K
+ 31 a row of the preview that is n…\e[0m\e[K
+ 30 a row of the preview that is …\e[0m\e[K
+ 29 a row of the preview that is…\e[0m\e[K
+ 28 a row of the preview that i…\e[0m\e[K
+ 27 a row of the preview that …\e[0m\e[K
+ 26 a row of the preview that…\e[0m\e[K
+ 25 a row of the preview tha…\e[0m\e[K
+ 24 a row of the preview th…\e[0m\e[K
+ 23 a row of the preview t…\e[0m\e[K
+ 22 a row of the preview …\e[0m\e[K
+ 21 a row of the preview…\e[0m\e[K
+ 20 a row of the previe…\e[0m\e[K
+ 19 a row of the previ…\e[0m\e[K
+ 18 a row of the prev…\e[0m\e[K
+ 17 a row of the pre…\e[0m\e[K
+ 16 a row of the pr…\e[0m\e[K
+ 15 a row of the p…\e[0m\e[K
+ 14 a row of the …\e[0m\e[K
+ 13 a row of the…\e[0m\e[K
+ 12 a row of th…\e[0m\e[K
+ 11 a row of t…\e[0m\e[K
+ 10 a row of …\e[0m\e[K
+  9 a row of…\e[0m\e[K
+  8 a row o…\e[0m\e[K
+  7 a row …\e[0m\e[K
+  6 a row…\e[0m\e[K
+  5 a ro…\e[0m\e[K
+  4 a r…\e[0m\e[K
+  3 a …\e[0m\e[K
+  2 a…\e[0m\e[K
+  1 \e[38;2;150;152;150m─\e[0m\e[K
+── row 4
+ 60 \e[K
+  1 …\e[0m\e[K
+── row 5
+ 60 \e[3m\e[2m\e[38;2;76;154;44mPress enter to load…\e[0m\e[0m\e[0m\e[K
+ 19 \e[3m\e[2m\e[38;2;76;154;44mPress enter to loa…\e[0m\e[0m\e[0m\e[K
+ 18 \e[3m\e[2m\e[38;2;76;154;44mPress enter to lo…\e[0m\e[0m\e[0m\e[K
+ 17 \e[3m\e[2m\e[38;2;76;154;44mPress enter to l…\e[0m\e[0m\e[0m\e[K
+ 16 \e[3m\e[2m\e[38;2;76;154;44mPress enter to …\e[0m\e[0m\e[0m\e[K
+ 15 \e[3m\e[2m\e[38;2;76;154;44mPress enter to…\e[0m\e[0m\e[0m\e[K
+ 14 \e[3m\e[2m\e[38;2;76;154;44mPress enter t…\e[0m\e[0m\e[0m\e[K
+ 13 \e[3m\e[2m\e[38;2;76;154;44mPress enter …\e[0m\e[0m\e[0m\e[K
+ 12 \e[3m\e[2m\e[38;2;76;154;44mPress enter…\e[0m\e[0m\e[0m\e[K
+ 11 \e[3m\e[2m\e[38;2;76;154;44mPress ente…\e[0m\e[0m\e[0m\e[K
+ 10 \e[3m\e[2m\e[38;2;76;154;44mPress ent…\e[0m\e[0m\e[0m\e[K
+  9 \e[3m\e[2m\e[38;2;76;154;44mPress en…\e[0m\e[0m\e[0m\e[K
+  8 \e[3m\e[2m\e[38;2;76;154;44mPress e…\e[0m\e[0m\e[0m\e[K
+  7 \e[3m\e[2m\e[38;2;76;154;44mPress …\e[0m\e[0m\e[0m\e[K
+  6 \e[3m\e[2m\e[38;2;76;154;44mPress…\e[0m\e[0m\e[0m\e[K
+  5 \e[3m\e[2m\e[38;2;76;154;44mPres…\e[0m\e[0m\e[0m\e[K
+  4 \e[3m\e[2m\e[38;2;76;154;44mPre…\e[0m\e[0m\e[0m\e[K
+  3 \e[3m\e[2m\e[38;2;76;154;44mPr…\e[0m\e[0m\e[0m\e[K
+  2 \e[3m\e[2m\e[38;2;76;154;44mP…\e[0m\e[0m\e[0m\e[K
+  1 \e[K
+── row 6
+ 60 (not drawn)
+  1 \e[38;2;150;152;150m─\e[0m\e[K
+── row 7
+ 60 (not drawn)
+  1 \e[3m\e[2m\e[38;2;76;154;44m…\e[0m\e[0m\e[0m\e[K
+── row 8
+ 60 (not drawn)
+  1 \e[38;2;150;152;150m─\e[0m\e[K\e[J
+=== a preview of a running session ===
+── row 1
+ 60 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning traces\e[0m\e[K
+ 55 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning trac…\e[0m\e[K
+ 54 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning tra…\e[0m\e[K
+ 53 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning tr…\e[0m\e[K
+ 52 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning t…\e[0m\e[K
+ 51 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning …\e[0m\e[K
+ 50 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning…\e[0m\e[K
+ 49 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasonin…\e[0m\e[K
+ 48 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoni…\e[0m\e[K
+ 47 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reason…\e[0m\e[K
+ 46 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reaso…\e[0m\e[K
+ 45 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reas…\e[0m\e[K
+ 44 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for rea…\e[0m\e[K
+ 43 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for re…\e[0m\e[K
+ 42 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for r…\e[0m\e[K
+ 41 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for …\e[0m\e[K
+ 40 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for…\e[0m\e[K
+ 39 \e[H\e[38;2;192;128;80mreading thick-poodle    add support fo…\e[0m\e[K
+ 38 \e[H\e[38;2;192;128;80mreading thick-poodle    add support f…\e[0m\e[K
+ 37 \e[H\e[38;2;192;128;80mreading thick-poodle    add support …\e[0m\e[K
+ 36 \e[H\e[38;2;192;128;80mreading thick-poodle    add support…\e[0m\e[K
+ 35 \e[H\e[38;2;192;128;80mreading thick-poodle    add suppor…\e[0m\e[K
+ 34 \e[H\e[38;2;192;128;80mreading thick-poodle    add suppo…\e[0m\e[K
+ 33 \e[H\e[38;2;192;128;80mreading thick-poodle    add supp…\e[0m\e[K
+ 32 \e[H\e[38;2;192;128;80mreading thick-poodle    add sup…\e[0m\e[K
+ 31 \e[H\e[38;2;192;128;80mreading thick-poodle    add su…\e[0m\e[K
+ 30 \e[H\e[38;2;192;128;80mreading thick-poodle    add s…\e[0m\e[K
+ 29 \e[H\e[38;2;192;128;80mreading thick-poodle    add …\e[0m\e[K
+ 28 \e[H\e[38;2;192;128;80mreading thick-poodle    add…\e[0m\e[K
+ 27 \e[H\e[38;2;192;128;80mreading thick-poodle    ad…\e[0m\e[K
+ 26 \e[H\e[38;2;192;128;80mreading thick-poodle    a…\e[0m\e[K
+ 25 \e[H\e[38;2;192;128;80mreading thick-poodle    …\e[0m\e[K
+ 24 \e[H\e[38;2;192;128;80mreading thick-poodle   …\e[0m\e[K
+ 23 \e[H\e[38;2;192;128;80mreading thick-poodle  …\e[0m\e[K
+ 22 \e[H\e[38;2;192;128;80mreading thick-poodle …\e[0m\e[K
+ 21 \e[H\e[38;2;192;128;80mreading thick-poodle…\e[0m\e[K
+ 20 \e[H\e[38;2;192;128;80mreading thick-poodl…\e[0m\e[K
+ 19 \e[H\e[38;2;192;128;80mreading thick-pood…\e[0m\e[K
+ 18 \e[H\e[38;2;192;128;80mreading thick-poo…\e[0m\e[K
+ 17 \e[H\e[38;2;192;128;80mreading thick-po…\e[0m\e[K
+ 16 \e[H\e[38;2;192;128;80mreading thick-p…\e[0m\e[K
+ 15 \e[H\e[38;2;192;128;80mreading thick-…\e[0m\e[K
+ 14 \e[H\e[38;2;192;128;80mreading thick…\e[0m\e[K
+ 13 \e[H\e[38;2;192;128;80mreading thic…\e[0m\e[K
+ 12 \e[H\e[38;2;192;128;80mreading thi…\e[0m\e[K
+ 11 \e[H\e[38;2;192;128;80mreading th…\e[0m\e[K
+ 10 \e[H\e[38;2;192;128;80mreading t…\e[0m\e[K
+  9 \e[H\e[38;2;192;128;80mreading …\e[0m\e[K
+  8 \e[H\e[38;2;192;128;80mreading…\e[0m\e[K
+  7 \e[H\e[38;2;192;128;80mreadin…\e[0m\e[K
+  6 \e[H\e[38;2;192;128;80mreadi…\e[0m\e[K
+  5 \e[H\e[38;2;192;128;80mread…\e[0m\e[K
+  4 \e[H\e[38;2;192;128;80mrea…\e[0m\e[K
+  3 \e[H\e[38;2;192;128;80mre…\e[0m\e[K
+  2 \e[H\e[38;2;192;128;80mr…\e[0m\e[K
+  1 \e[H\e[38;2;192;128;80m…\e[0m\e[K
+── row 2
+ 60 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · ↑↓ scroll · ←→ browse\e[0m\e[K
+ 45 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · ↑↓ scroll · ←→ brow…\e[0m\e[K
+ 44 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · ↑↓ scroll · ←→ bro…\e[0m\e[K
+ 43 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · ↑↓ scroll · ←→ br…\e[0m\e[K
+ 42 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · ↑↓ scroll · ←→ b…\e[0m\e[K
+ 41 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · ↑↓ scroll · ←→ …\e[0m\e[K
+ 40 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · ↑↓ scroll · ←→…\e[0m\e[K
+ 39 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · ↑↓ scroll · ←…\e[0m\e[K
+ 38 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · ↑↓ scroll · …\e[0m\e[K
+ 37 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · ↑↓ scroll ·…\e[0m\e[K
+ 36 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · ↑↓ scroll …\e[0m\e[K
+ 35 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · ↑↓ scroll…\e[0m\e[K
+ 34 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · ↑↓ scrol…\e[0m\e[K
+ 33 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · ↑↓ scro…\e[0m\e[K
+ 32 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · ↑↓ scr…\e[0m\e[K
+ 31 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · ↑↓ sc…\e[0m\e[K
+ 30 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · ↑↓ s…\e[0m\e[K
+ 29 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · ↑↓ …\e[0m\e[K
+ 28 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · ↑↓…\e[0m\e[K
+ 27 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · ↑…\e[0m\e[K
+ 26 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return · …\e[0m\e[K
+ 25 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return ·…\e[0m\e[K
+ 24 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return …\e[0m\e[K
+ 23 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q return…\e[0m\e[K
+ 22 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q retur…\e[0m\e[K
+ 21 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q retu…\e[0m\e[K
+ 20 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q ret…\e[0m\e[K
+ 19 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q re…\e[0m\e[K
+ 18 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q r…\e[0m\e[K
+ 17 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q …\e[0m\e[K
+ 16 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/q…\e[0m\e[K
+ 15 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc/…\e[0m\e[K
+ 14 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · esc…\e[0m\e[K
+ 13 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · es…\e[0m\e[K
+ 12 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · e…\e[0m\e[K
+ 11 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m · …\e[0m\e[K
+ 10 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m ·…\e[0m\e[K
+  9 \e[38;2;76;154;44mrunning\e[0m\e[38;2;150;152;150m …\e[0m\e[K
+  8 \e[38;2;76;154;44mrunning…\e[0m\e[K
+  7 \e[38;2;76;154;44mrunnin…\e[0m\e[K
+  6 \e[38;2;76;154;44mrunni…\e[0m\e[K
+  5 \e[38;2;76;154;44mrunn…\e[0m\e[K
+  4 \e[38;2;76;154;44mrun…\e[0m\e[K
+  3 \e[38;2;76;154;44mru…\e[0m\e[K
+  2 \e[38;2;76;154;44mr…\e[0m\e[K
+  1 \e[38;2;76;154;44m…\e[0m\e[K
+── row 3
+ 60 a row of the preview that is not wrapped\e[0m\e[K
+ 39 a row of the preview that is not wrapp…\e[0m\e[K
+ 38 a row of the preview that is not wrap…\e[0m\e[K
+ 37 a row of the preview that is not wra…\e[0m\e[K
+ 36 a row of the preview that is not wr…\e[0m\e[K
+ 35 a row of the preview that is not w…\e[0m\e[K
+ 34 a row of the preview that is not …\e[0m\e[K
+ 33 a row of the preview that is not…\e[0m\e[K
+ 32 a row of the preview that is no…\e[0m\e[K
+ 31 a row of the preview that is n…\e[0m\e[K
+ 30 a row of the preview that is …\e[0m\e[K
+ 29 a row of the preview that is…\e[0m\e[K
+ 28 a row of the preview that i…\e[0m\e[K
+ 27 a row of the preview that …\e[0m\e[K
+ 26 a row of the preview that…\e[0m\e[K
+ 25 a row of the preview tha…\e[0m\e[K
+ 24 a row of the preview th…\e[0m\e[K
+ 23 a row of the preview t…\e[0m\e[K
+ 22 a row of the preview …\e[0m\e[K
+ 21 a row of the preview…\e[0m\e[K
+ 20 a row of the previe…\e[0m\e[K
+ 19 a row of the previ…\e[0m\e[K
+ 18 a row of the prev…\e[0m\e[K
+ 17 a row of the pre…\e[0m\e[K
+ 16 a row of the pr…\e[0m\e[K
+ 15 a row of the p…\e[0m\e[K
+ 14 a row of the …\e[0m\e[K
+ 13 a row of the…\e[0m\e[K
+ 12 a row of th…\e[0m\e[K
+ 11 a row of t…\e[0m\e[K
+ 10 a row of …\e[0m\e[K
+  9 a row of…\e[0m\e[K
+  8 a row o…\e[0m\e[K
+  7 a row …\e[0m\e[K
+  6 a row…\e[0m\e[K
+  5 a ro…\e[0m\e[K
+  4 a r…\e[0m\e[K
+  3 a …\e[0m\e[K
+  2 a…\e[0m\e[K
+  1 \e[38;2;150;152;150m─\e[0m\e[K
+── row 4
+ 60 \e[K
+  1 …\e[0m\e[K
+── row 5
+ 60 \e[3m\e[2m\e[38;2;207;173;0mThis session is running…\e[0m\e[0m\e[0m\e[K
+ 23 \e[3m\e[2m\e[38;2;207;173;0mThis session is runnin…\e[0m\e[0m\e[0m\e[K
+ 22 \e[3m\e[2m\e[38;2;207;173;0mThis session is runni…\e[0m\e[0m\e[0m\e[K
+ 21 \e[3m\e[2m\e[38;2;207;173;0mThis session is runn…\e[0m\e[0m\e[0m\e[K
+ 20 \e[3m\e[2m\e[38;2;207;173;0mThis session is run…\e[0m\e[0m\e[0m\e[K
+ 19 \e[3m\e[2m\e[38;2;207;173;0mThis session is ru…\e[0m\e[0m\e[0m\e[K
+ 18 \e[3m\e[2m\e[38;2;207;173;0mThis session is r…\e[0m\e[0m\e[0m\e[K
+ 17 \e[3m\e[2m\e[38;2;207;173;0mThis session is …\e[0m\e[0m\e[0m\e[K
+ 16 \e[3m\e[2m\e[38;2;207;173;0mThis session is…\e[0m\e[0m\e[0m\e[K
+ 15 \e[3m\e[2m\e[38;2;207;173;0mThis session i…\e[0m\e[0m\e[0m\e[K
+ 14 \e[3m\e[2m\e[38;2;207;173;0mThis session …\e[0m\e[0m\e[0m\e[K
+ 13 \e[3m\e[2m\e[38;2;207;173;0mThis session…\e[0m\e[0m\e[0m\e[K
+ 12 \e[3m\e[2m\e[38;2;207;173;0mThis sessio…\e[0m\e[0m\e[0m\e[K
+ 11 \e[3m\e[2m\e[38;2;207;173;0mThis sessi…\e[0m\e[0m\e[0m\e[K
+ 10 \e[3m\e[2m\e[38;2;207;173;0mThis sess…\e[0m\e[0m\e[0m\e[K
+  9 \e[3m\e[2m\e[38;2;207;173;0mThis ses…\e[0m\e[0m\e[0m\e[K
+  8 \e[3m\e[2m\e[38;2;207;173;0mThis se…\e[0m\e[0m\e[0m\e[K
+  7 \e[3m\e[2m\e[38;2;207;173;0mThis s…\e[0m\e[0m\e[0m\e[K
+  6 \e[3m\e[2m\e[38;2;207;173;0mThis …\e[0m\e[0m\e[0m\e[K
+  5 \e[3m\e[2m\e[38;2;207;173;0mThis…\e[0m\e[0m\e[0m\e[K
+  4 \e[3m\e[2m\e[38;2;207;173;0mThi…\e[0m\e[0m\e[0m\e[K
+  3 \e[3m\e[2m\e[38;2;207;173;0mTh…\e[0m\e[0m\e[0m\e[K
+  2 \e[3m\e[2m\e[38;2;207;173;0mT…\e[0m\e[0m\e[0m\e[K
+  1 \e[K
+── row 6
+ 60 (not drawn)
+  1 \e[38;2;150;152;150m─\e[0m\e[K
+── row 7
+ 60 (not drawn)
+  1 \e[3m\e[2m\e[38;2;207;173;0m…\e[0m\e[0m\e[0m\e[K
+── row 8
+ 60 (not drawn)
+  1 \e[38;2;150;152;150m─\e[0m\e[K\e[J
+=== a preview that is not available ===
+── row 1
+ 60 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning traces\e[0m\e[K
+ 55 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning trac…\e[0m\e[K
+ 54 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning tra…\e[0m\e[K
+ 53 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning tr…\e[0m\e[K
+ 52 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning t…\e[0m\e[K
+ 51 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning …\e[0m\e[K
+ 50 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoning…\e[0m\e[K
+ 49 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasonin…\e[0m\e[K
+ 48 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reasoni…\e[0m\e[K
+ 47 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reason…\e[0m\e[K
+ 46 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reaso…\e[0m\e[K
+ 45 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for reas…\e[0m\e[K
+ 44 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for rea…\e[0m\e[K
+ 43 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for re…\e[0m\e[K
+ 42 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for r…\e[0m\e[K
+ 41 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for …\e[0m\e[K
+ 40 \e[H\e[38;2;192;128;80mreading thick-poodle    add support for…\e[0m\e[K
+ 39 \e[H\e[38;2;192;128;80mreading thick-poodle    add support fo…\e[0m\e[K
+ 38 \e[H\e[38;2;192;128;80mreading thick-poodle    add support f…\e[0m\e[K
+ 37 \e[H\e[38;2;192;128;80mreading thick-poodle    add support …\e[0m\e[K
+ 36 \e[H\e[38;2;192;128;80mreading thick-poodle    add support…\e[0m\e[K
+ 35 \e[H\e[38;2;192;128;80mreading thick-poodle    add suppor…\e[0m\e[K
+ 34 \e[H\e[38;2;192;128;80mreading thick-poodle    add suppo…\e[0m\e[K
+ 33 \e[H\e[38;2;192;128;80mreading thick-poodle    add supp…\e[0m\e[K
+ 32 \e[H\e[38;2;192;128;80mreading thick-poodle    add sup…\e[0m\e[K
+ 31 \e[H\e[38;2;192;128;80mreading thick-poodle    add su…\e[0m\e[K
+ 30 \e[H\e[38;2;192;128;80mreading thick-poodle    add s…\e[0m\e[K
+ 29 \e[H\e[38;2;192;128;80mreading thick-poodle    add …\e[0m\e[K
+ 28 \e[H\e[38;2;192;128;80mreading thick-poodle    add…\e[0m\e[K
+ 27 \e[H\e[38;2;192;128;80mreading thick-poodle    ad…\e[0m\e[K
+ 26 \e[H\e[38;2;192;128;80mreading thick-poodle    a…\e[0m\e[K
+ 25 \e[H\e[38;2;192;128;80mreading thick-poodle    …\e[0m\e[K
+ 24 \e[H\e[38;2;192;128;80mreading thick-poodle   …\e[0m\e[K
+ 23 \e[H\e[38;2;192;128;80mreading thick-poodle  …\e[0m\e[K
+ 22 \e[H\e[38;2;192;128;80mreading thick-poodle …\e[0m\e[K
+ 21 \e[H\e[38;2;192;128;80mreading thick-poodle…\e[0m\e[K
+ 20 \e[H\e[38;2;192;128;80mreading thick-poodl…\e[0m\e[K
+ 19 \e[H\e[38;2;192;128;80mreading thick-pood…\e[0m\e[K
+ 18 \e[H\e[38;2;192;128;80mreading thick-poo…\e[0m\e[K
+ 17 \e[H\e[38;2;192;128;80mreading thick-po…\e[0m\e[K
+ 16 \e[H\e[38;2;192;128;80mreading thick-p…\e[0m\e[K
+ 15 \e[H\e[38;2;192;128;80mreading thick-…\e[0m\e[K
+ 14 \e[H\e[38;2;192;128;80mreading thick…\e[0m\e[K
+ 13 \e[H\e[38;2;192;128;80mreading thic…\e[0m\e[K
+ 12 \e[H\e[38;2;192;128;80mreading thi…\e[0m\e[K
+ 11 \e[H\e[38;2;192;128;80mreading th…\e[0m\e[K
+ 10 \e[H\e[38;2;192;128;80mreading t…\e[0m\e[K
+  9 \e[H\e[38;2;192;128;80mreading …\e[0m\e[K
+  8 \e[H\e[38;2;192;128;80mreading…\e[0m\e[K
+  7 \e[H\e[38;2;192;128;80mreadin…\e[0m\e[K
+  6 \e[H\e[38;2;192;128;80mreadi…\e[0m\e[K
+  5 \e[H\e[38;2;192;128;80mread…\e[0m\e[K
+  4 \e[H\e[38;2;192;128;80mrea…\e[0m\e[K
+  3 \e[H\e[38;2;192;128;80mre…\e[0m\e[K
+  2 \e[H\e[38;2;192;128;80mr…\e[0m\e[K
+  1 \e[H\e[38;2;192;128;80m…\e[0m\e[K
+── row 2
+ 60 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · ↑↓ scroll · ←→ browse\e[0m\e[K
+ 51 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · ↑↓ scroll · ←→ brow…\e[0m\e[K
+ 50 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · ↑↓ scroll · ←→ bro…\e[0m\e[K
+ 49 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · ↑↓ scroll · ←→ br…\e[0m\e[K
+ 48 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · ↑↓ scroll · ←→ b…\e[0m\e[K
+ 47 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · ↑↓ scroll · ←→ …\e[0m\e[K
+ 46 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · ↑↓ scroll · ←→…\e[0m\e[K
+ 45 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · ↑↓ scroll · ←…\e[0m\e[K
+ 44 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · ↑↓ scroll · …\e[0m\e[K
+ 43 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · ↑↓ scroll ·…\e[0m\e[K
+ 42 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · ↑↓ scroll …\e[0m\e[K
+ 41 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · ↑↓ scroll…\e[0m\e[K
+ 40 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · ↑↓ scrol…\e[0m\e[K
+ 39 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · ↑↓ scro…\e[0m\e[K
+ 38 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · ↑↓ scr…\e[0m\e[K
+ 37 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · ↑↓ sc…\e[0m\e[K
+ 36 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · ↑↓ s…\e[0m\e[K
+ 35 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · ↑↓ …\e[0m\e[K
+ 34 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · ↑↓…\e[0m\e[K
+ 33 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · ↑…\e[0m\e[K
+ 32 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return · …\e[0m\e[K
+ 31 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return ·…\e[0m\e[K
+ 30 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return …\e[0m\e[K
+ 29 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q return…\e[0m\e[K
+ 28 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q retur…\e[0m\e[K
+ 27 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q retu…\e[0m\e[K
+ 26 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q ret…\e[0m\e[K
+ 25 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q re…\e[0m\e[K
+ 24 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q r…\e[0m\e[K
+ 23 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q …\e[0m\e[K
+ 22 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/q…\e[0m\e[K
+ 21 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc/…\e[0m\e[K
+ 20 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · esc…\e[0m\e[K
+ 19 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · es…\e[0m\e[K
+ 18 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · e…\e[0m\e[K
+ 17 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable · …\e[0m\e[K
+ 16 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable ·…\e[0m\e[K
+ 15 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable …\e[0m\e[K
+ 14 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailable…\e[0m\e[K
+ 13 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailabl…\e[0m\e[K
+ 12 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavailab…\e[0m\e[K
+ 11 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavaila…\e[0m\e[K
+ 10 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavail…\e[0m\e[K
+  9 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unavai…\e[0m\e[K
+  8 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unava…\e[0m\e[K
+  7 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m unav…\e[0m\e[K
+  6 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m una…\e[0m\e[K
+  5 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m un…\e[0m\e[K
+  4 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m u…\e[0m\e[K
+  3 \e[38;2;129;162;190m✗\e[0m\e[38;2;150;152;150m …\e[0m\e[K
+  2 \e[38;2;129;162;190m✗…\e[0m\e[K
+  1 \e[38;2;129;162;190m…\e[0m\e[K
+── row 3
+ 60 a row of the preview that is not wrapped\e[0m\e[K
+ 39 a row of the preview that is not wrapp…\e[0m\e[K
+ 38 a row of the preview that is not wrap…\e[0m\e[K
+ 37 a row of the preview that is not wra…\e[0m\e[K
+ 36 a row of the preview that is not wr…\e[0m\e[K
+ 35 a row of the preview that is not w…\e[0m\e[K
+ 34 a row of the preview that is not …\e[0m\e[K
+ 33 a row of the preview that is not…\e[0m\e[K
+ 32 a row of the preview that is no…\e[0m\e[K
+ 31 a row of the preview that is n…\e[0m\e[K
+ 30 a row of the preview that is …\e[0m\e[K
+ 29 a row of the preview that is…\e[0m\e[K
+ 28 a row of the preview that i…\e[0m\e[K
+ 27 a row of the preview that …\e[0m\e[K
+ 26 a row of the preview that…\e[0m\e[K
+ 25 a row of the preview tha…\e[0m\e[K
+ 24 a row of the preview th…\e[0m\e[K
+ 23 a row of the preview t…\e[0m\e[K
+ 22 a row of the preview …\e[0m\e[K
+ 21 a row of the preview…\e[0m\e[K
+ 20 a row of the previe…\e[0m\e[K
+ 19 a row of the previ…\e[0m\e[K
+ 18 a row of the prev…\e[0m\e[K
+ 17 a row of the pre…\e[0m\e[K
+ 16 a row of the pr…\e[0m\e[K
+ 15 a row of the p…\e[0m\e[K
+ 14 a row of the …\e[0m\e[K
+ 13 a row of the…\e[0m\e[K
+ 12 a row of th…\e[0m\e[K
+ 11 a row of t…\e[0m\e[K
+ 10 a row of …\e[0m\e[K
+  9 a row of…\e[0m\e[K
+  8 a row o…\e[0m\e[K
+  7 a row …\e[0m\e[K
+  6 a row…\e[0m\e[K
+  5 a ro…\e[0m\e[K
+  4 a r…\e[0m\e[K
+  3 a …\e[0m\e[K
+  2 a…\e[0m\e[K
+  1 \e[38;2;150;152;150m─\e[0m\e[K
+── row 4
+ 60 \e[K
+  1 …\e[0m\e[K
+── row 5
+ 60 \e[3m\e[2m\e[38;2;207;173;0mThis session cannot be opened from here\e[0m\e[0m\e[0m\e[K
+ 38 \e[3m\e[2m\e[38;2;207;173;0mThis session cannot be opened from he…\e[0m\e[0m\e[0m\e[K
+ 37 \e[3m\e[2m\e[38;2;207;173;0mThis session cannot be opened from h…\e[0m\e[0m\e[0m\e[K
+ 36 \e[3m\e[2m\e[38;2;207;173;0mThis session cannot be opened from …\e[0m\e[0m\e[0m\e[K
+ 35 \e[3m\e[2m\e[38;2;207;173;0mThis session cannot be opened from…\e[0m\e[0m\e[0m\e[K
+ 34 \e[3m\e[2m\e[38;2;207;173;0mThis session cannot be opened fro…\e[0m\e[0m\e[0m\e[K
+ 33 \e[3m\e[2m\e[38;2;207;173;0mThis session cannot be opened fr…\e[0m\e[0m\e[0m\e[K
+ 32 \e[3m\e[2m\e[38;2;207;173;0mThis session cannot be opened f…\e[0m\e[0m\e[0m\e[K
+ 31 \e[3m\e[2m\e[38;2;207;173;0mThis session cannot be opened …\e[0m\e[0m\e[0m\e[K
+ 30 \e[3m\e[2m\e[38;2;207;173;0mThis session cannot be opened…\e[0m\e[0m\e[0m\e[K
+ 29 \e[3m\e[2m\e[38;2;207;173;0mThis session cannot be opene…\e[0m\e[0m\e[0m\e[K
+ 28 \e[3m\e[2m\e[38;2;207;173;0mThis session cannot be open…\e[0m\e[0m\e[0m\e[K
+ 27 \e[3m\e[2m\e[38;2;207;173;0mThis session cannot be ope…\e[0m\e[0m\e[0m\e[K
+ 26 \e[3m\e[2m\e[38;2;207;173;0mThis session cannot be op…\e[0m\e[0m\e[0m\e[K
+ 25 \e[3m\e[2m\e[38;2;207;173;0mThis session cannot be o…\e[0m\e[0m\e[0m\e[K
+ 24 \e[3m\e[2m\e[38;2;207;173;0mThis session cannot be …\e[0m\e[0m\e[0m\e[K
+ 23 \e[3m\e[2m\e[38;2;207;173;0mThis session cannot be…\e[0m\e[0m\e[0m\e[K
+ 22 \e[3m\e[2m\e[38;2;207;173;0mThis session cannot b…\e[0m\e[0m\e[0m\e[K
+ 21 \e[3m\e[2m\e[38;2;207;173;0mThis session cannot …\e[0m\e[0m\e[0m\e[K
+ 20 \e[3m\e[2m\e[38;2;207;173;0mThis session cannot…\e[0m\e[0m\e[0m\e[K
+ 19 \e[3m\e[2m\e[38;2;207;173;0mThis session canno…\e[0m\e[0m\e[0m\e[K
+ 18 \e[3m\e[2m\e[38;2;207;173;0mThis session cann…\e[0m\e[0m\e[0m\e[K
+ 17 \e[3m\e[2m\e[38;2;207;173;0mThis session can…\e[0m\e[0m\e[0m\e[K
+ 16 \e[3m\e[2m\e[38;2;207;173;0mThis session ca…\e[0m\e[0m\e[0m\e[K
+ 15 \e[3m\e[2m\e[38;2;207;173;0mThis session c…\e[0m\e[0m\e[0m\e[K
+ 14 \e[3m\e[2m\e[38;2;207;173;0mThis session …\e[0m\e[0m\e[0m\e[K
+ 13 \e[3m\e[2m\e[38;2;207;173;0mThis session…\e[0m\e[0m\e[0m\e[K
+ 12 \e[3m\e[2m\e[38;2;207;173;0mThis sessio…\e[0m\e[0m\e[0m\e[K
+ 11 \e[3m\e[2m\e[38;2;207;173;0mThis sessi…\e[0m\e[0m\e[0m\e[K
+ 10 \e[3m\e[2m\e[38;2;207;173;0mThis sess…\e[0m\e[0m\e[0m\e[K
+  9 \e[3m\e[2m\e[38;2;207;173;0mThis ses…\e[0m\e[0m\e[0m\e[K
+  8 \e[3m\e[2m\e[38;2;207;173;0mThis se…\e[0m\e[0m\e[0m\e[K
+  7 \e[3m\e[2m\e[38;2;207;173;0mThis s…\e[0m\e[0m\e[0m\e[K
+  6 \e[3m\e[2m\e[38;2;207;173;0mThis …\e[0m\e[0m\e[0m\e[K
+  5 \e[3m\e[2m\e[38;2;207;173;0mThis…\e[0m\e[0m\e[0m\e[K
+  4 \e[3m\e[2m\e[38;2;207;173;0mThi…\e[0m\e[0m\e[0m\e[K
+  3 \e[3m\e[2m\e[38;2;207;173;0mTh…\e[0m\e[0m\e[0m\e[K
+  2 \e[3m\e[2m\e[38;2;207;173;0mT…\e[0m\e[0m\e[0m\e[K
+  1 \e[K
+── row 6
+ 60 (not drawn)
+  1 \e[38;2;150;152;150m─\e[0m\e[K
+── row 7
+ 60 (not drawn)
+  1 \e[3m\e[2m\e[38;2;207;173;0m…\e[0m\e[0m\e[0m\e[K
+── row 8
+ 60 (not drawn)
+  1 \e[38;2;150;152;150m─\e[0m\e[K\e[J
+=== a preview that could not be read ===
+── row 1
+ 60 \e[H\e[38;2;204;102;102mthe conversation could not be read\e[0m\e[K
+ 33 \e[H\e[38;2;204;102;102mthe conversation could not be re…\e[0m\e[K
+ 32 \e[H\e[38;2;204;102;102mthe conversation could not be r…\e[0m\e[K
+ 31 \e[H\e[38;2;204;102;102mthe conversation could not be …\e[0m\e[K
+ 30 \e[H\e[38;2;204;102;102mthe conversation could not be…\e[0m\e[K
+ 29 \e[H\e[38;2;204;102;102mthe conversation could not b…\e[0m\e[K
+ 28 \e[H\e[38;2;204;102;102mthe conversation could not …\e[0m\e[K
+ 27 \e[H\e[38;2;204;102;102mthe conversation could not…\e[0m\e[K
+ 26 \e[H\e[38;2;204;102;102mthe conversation could no…\e[0m\e[K
+ 25 \e[H\e[38;2;204;102;102mthe conversation could n…\e[0m\e[K
+ 24 \e[H\e[38;2;204;102;102mthe conversation could …\e[0m\e[K
+ 23 \e[H\e[38;2;204;102;102mthe conversation could…\e[0m\e[K
+ 22 \e[H\e[38;2;204;102;102mthe conversation coul…\e[0m\e[K
+ 21 \e[H\e[38;2;204;102;102mthe conversation cou…\e[0m\e[K
+ 20 \e[H\e[38;2;204;102;102mthe conversation co…\e[0m\e[K
+ 19 \e[H\e[38;2;204;102;102mthe conversation c…\e[0m\e[K
+ 18 \e[H\e[38;2;204;102;102mthe conversation …\e[0m\e[K
+ 17 \e[H\e[38;2;204;102;102mthe conversation…\e[0m\e[K
+ 16 \e[H\e[38;2;204;102;102mthe conversatio…\e[0m\e[K
+ 15 \e[H\e[38;2;204;102;102mthe conversati…\e[0m\e[K
+ 14 \e[H\e[38;2;204;102;102mthe conversat…\e[0m\e[K
+ 13 \e[H\e[38;2;204;102;102mthe conversa…\e[0m\e[K
+ 12 \e[H\e[38;2;204;102;102mthe convers…\e[0m\e[K
+ 11 \e[H\e[38;2;204;102;102mthe conver…\e[0m\e[K
+ 10 \e[H\e[38;2;204;102;102mthe conve…\e[0m\e[K
+  9 \e[H\e[38;2;204;102;102mthe conv…\e[0m\e[K
+  8 \e[H\e[38;2;204;102;102mthe con…\e[0m\e[K
+  7 \e[H\e[38;2;204;102;102mthe co…\e[0m\e[K
+  6 \e[H\e[38;2;204;102;102mthe c…\e[0m\e[K
+  5 \e[H\e[38;2;204;102;102mthe …\e[0m\e[K
+  4 \e[H\e[38;2;204;102;102mthe…\e[0m\e[K
+  3 \e[H\e[38;2;204;102;102mth…\e[0m\e[K
+  2 \e[H\e[38;2;204;102;102mt…\e[0m\e[K
+  1 \e[H\e[38;2;204;102;102m…\e[0m\e[K
+── row 2
+ 60 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll · ←→ browse\e[0m\e[K
+ 51 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll · ←→ brow…\e[0m\e[K
+ 50 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll · ←→ bro…\e[0m\e[K
+ 49 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll · ←→ br…\e[0m\e[K
+ 48 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll · ←→ b…\e[0m\e[K
+ 47 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll · ←→ …\e[0m\e[K
+ 46 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll · ←→…\e[0m\e[K
+ 45 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll · ←…\e[0m\e[K
+ 44 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll · …\e[0m\e[K
+ 43 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll ·…\e[0m\e[K
+ 42 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll …\e[0m\e[K
+ 41 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scroll…\e[0m\e[K
+ 40 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scrol…\e[0m\e[K
+ 39 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scro…\e[0m\e[K
+ 38 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ scr…\e[0m\e[K
+ 37 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ sc…\e[0m\e[K
+ 36 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ s…\e[0m\e[K
+ 35 \e[38;2;150;152;150menter to open · esc/q return · ↑↓ …\e[0m\e[K
+ 34 \e[38;2;150;152;150menter to open · esc/q return · ↑↓…\e[0m\e[K
+ 33 \e[38;2;150;152;150menter to open · esc/q return · ↑…\e[0m\e[K
+ 32 \e[38;2;150;152;150menter to open · esc/q return · …\e[0m\e[K
+ 31 \e[38;2;150;152;150menter to open · esc/q return ·…\e[0m\e[K
+ 30 \e[38;2;150;152;150menter to open · esc/q return …\e[0m\e[K
+ 29 \e[38;2;150;152;150menter to open · esc/q return…\e[0m\e[K
+ 28 \e[38;2;150;152;150menter to open · esc/q retur…\e[0m\e[K
+ 27 \e[38;2;150;152;150menter to open · esc/q retu…\e[0m\e[K
+ 26 \e[38;2;150;152;150menter to open · esc/q ret…\e[0m\e[K
+ 25 \e[38;2;150;152;150menter to open · esc/q re…\e[0m\e[K
+ 24 \e[38;2;150;152;150menter to open · esc/q r…\e[0m\e[K
+ 23 \e[38;2;150;152;150menter to open · esc/q …\e[0m\e[K
+ 22 \e[38;2;150;152;150menter to open · esc/q…\e[0m\e[K
+ 21 \e[38;2;150;152;150menter to open · esc/…\e[0m\e[K
+ 20 \e[38;2;150;152;150menter to open · esc…\e[0m\e[K
+ 19 \e[38;2;150;152;150menter to open · es…\e[0m\e[K
+ 18 \e[38;2;150;152;150menter to open · e…\e[0m\e[K
+ 17 \e[38;2;150;152;150menter to open · …\e[0m\e[K
+ 16 \e[38;2;150;152;150menter to open ·…\e[0m\e[K
+ 15 \e[38;2;150;152;150menter to open …\e[0m\e[K
+ 14 \e[38;2;150;152;150menter to open…\e[0m\e[K
+ 13 \e[38;2;150;152;150menter to ope…\e[0m\e[K
+ 12 \e[38;2;150;152;150menter to op…\e[0m\e[K
+ 11 \e[38;2;150;152;150menter to o…\e[0m\e[K
+ 10 \e[38;2;150;152;150menter to …\e[0m\e[K
+  9 \e[38;2;150;152;150menter to…\e[0m\e[K
+  8 \e[38;2;150;152;150menter t…\e[0m\e[K
+  7 \e[38;2;150;152;150menter …\e[0m\e[K
+  6 \e[38;2;150;152;150menter…\e[0m\e[K
+  5 \e[38;2;150;152;150mente…\e[0m\e[K
+  4 \e[38;2;150;152;150ment…\e[0m\e[K
+  3 \e[38;2;150;152;150men…\e[0m\e[K
+  2 \e[38;2;150;152;150me…\e[0m\e[K
+  1 \e[38;2;150;152;150m…\e[0m\e[K
+── row 3
+ 60 \e[K
+  1 \e[38;2;150;152;150m─\e[0m\e[K
+── row 4
+ 60 \e[K
+── row 5
+ 60 \e[3m\e[2m\e[38;2;76;154;44mPress enter to load…\e[0m\e[0m\e[0m\e[K
+ 19 \e[3m\e[2m\e[38;2;76;154;44mPress enter to loa…\e[0m\e[0m\e[0m\e[K
+ 18 \e[3m\e[2m\e[38;2;76;154;44mPress enter to lo…\e[0m\e[0m\e[0m\e[K
+ 17 \e[3m\e[2m\e[38;2;76;154;44mPress enter to l…\e[0m\e[0m\e[0m\e[K
+ 16 \e[3m\e[2m\e[38;2;76;154;44mPress enter to …\e[0m\e[0m\e[0m\e[K
+ 15 \e[3m\e[2m\e[38;2;76;154;44mPress enter to…\e[0m\e[0m\e[0m\e[K
+ 14 \e[3m\e[2m\e[38;2;76;154;44mPress enter t…\e[0m\e[0m\e[0m\e[K
+ 13 \e[3m\e[2m\e[38;2;76;154;44mPress enter …\e[0m\e[0m\e[0m\e[K
+ 12 \e[3m\e[2m\e[38;2;76;154;44mPress enter…\e[0m\e[0m\e[0m\e[K
+ 11 \e[3m\e[2m\e[38;2;76;154;44mPress ente…\e[0m\e[0m\e[0m\e[K
+ 10 \e[3m\e[2m\e[38;2;76;154;44mPress ent…\e[0m\e[0m\e[0m\e[K
+  9 \e[3m\e[2m\e[38;2;76;154;44mPress en…\e[0m\e[0m\e[0m\e[K
+  8 \e[3m\e[2m\e[38;2;76;154;44mPress e…\e[0m\e[0m\e[0m\e[K
+  7 \e[3m\e[2m\e[38;2;76;154;44mPress …\e[0m\e[0m\e[0m\e[K
+  6 \e[3m\e[2m\e[38;2;76;154;44mPress…\e[0m\e[0m\e[0m\e[K
+  5 \e[3m\e[2m\e[38;2;76;154;44mPres…\e[0m\e[0m\e[0m\e[K
+  4 \e[3m\e[2m\e[38;2;76;154;44mPre…\e[0m\e[0m\e[0m\e[K
+  3 \e[3m\e[2m\e[38;2;76;154;44mPr…\e[0m\e[0m\e[0m\e[K
+  2 \e[3m\e[2m\e[38;2;76;154;44mP…\e[0m\e[0m\e[0m\e[K
+  1 \e[K
+── row 6
+ 60 (not drawn)
+  1 \e[38;2;150;152;150m─\e[0m\e[K
+── row 7
+ 60 (not drawn)
+  1 \e[3m\e[2m\e[38;2;76;154;44m…\e[0m\e[0m\e[0m\e[K
+── row 8
+ 60 (not drawn)
+  1 \e[38;2;150;152;150m─\e[0m\e[K\e[J

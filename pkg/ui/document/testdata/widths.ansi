@@ -1,0 +1,360 @@
+── row 1
+ 44 \e[38;2;192;128;80ma pinned head that is never wrapped\e[0m         
+ 43 \e[38;2;192;128;80ma pinned head that is never wrapped\e[0m        
+ 42 \e[38;2;192;128;80ma pinned head that is never wrapped\e[0m       
+ 41 \e[38;2;192;128;80ma pinned head that is never wrapped\e[0m      
+ 40 \e[38;2;192;128;80ma pinned head that is never wrapped\e[0m     
+ 39 \e[38;2;192;128;80ma pinned head that is never wrapped\e[0m    
+ 38 \e[38;2;192;128;80ma pinned head that is never wrapped\e[0m   
+ 37 \e[38;2;192;128;80ma pinned head that is never wrapped\e[0m  
+ 36 \e[38;2;192;128;80ma pinned head that is never wrapped\e[0m 
+ 35 \e[38;2;192;128;80ma pinned head that is never wrapp…\e[0m 
+ 34 \e[38;2;192;128;80ma pinned head that is never wrap…\e[0m 
+ 33 \e[38;2;192;128;80ma pinned head that is never wra…\e[0m 
+ 32 \e[38;2;192;128;80ma pinned head that is never wr…\e[0m 
+ 31 \e[38;2;192;128;80ma pinned head that is never w…\e[0m 
+ 30 \e[38;2;192;128;80ma pinned head that is never …\e[0m 
+ 29 \e[38;2;192;128;80ma pinned head that is never…\e[0m 
+ 28 \e[38;2;192;128;80ma pinned head that is neve…\e[0m 
+ 27 \e[38;2;192;128;80ma pinned head that is nev…\e[0m 
+ 26 \e[38;2;192;128;80ma pinned head that is ne…\e[0m 
+ 25 \e[38;2;192;128;80ma pinned head that is n…\e[0m 
+ 24 \e[38;2;192;128;80ma pinned head that is …\e[0m 
+ 23 \e[38;2;192;128;80ma pinned head that is…\e[0m 
+ 22 \e[38;2;192;128;80ma pinned head that i…\e[0m 
+ 21 \e[38;2;192;128;80ma pinned head that …\e[0m 
+ 20 \e[38;2;192;128;80ma pinned head that…\e[0m 
+ 19 \e[38;2;192;128;80ma pinned head tha…\e[0m 
+ 18 \e[38;2;192;128;80ma pinned head th…\e[0m 
+ 17 \e[38;2;192;128;80ma pinned head t…\e[0m 
+ 16 \e[38;2;192;128;80ma pinned head …\e[0m 
+ 15 \e[38;2;192;128;80ma pinned head…\e[0m 
+ 14 \e[38;2;192;128;80ma pinned hea…\e[0m 
+ 13 \e[38;2;192;128;80ma pinned he…\e[0m 
+ 12 \e[38;2;192;128;80ma pinned h…\e[0m 
+ 11 \e[38;2;192;128;80ma pinned …\e[0m 
+ 10 \e[38;2;192;128;80ma pinned…\e[0m 
+  9 \e[38;2;192;128;80ma pinne…\e[0m 
+  8 \e[38;2;192;128;80ma pinn…\e[0m 
+  7 \e[38;2;192;128;80ma pin…\e[0m 
+  6 \e[38;2;192;128;80ma pi…\e[0m 
+  5 \e[38;2;192;128;80ma p…\e[0m 
+  4 \e[38;2;192;128;80ma …\e[0m 
+  3 \e[38;2;192;128;80ma…\e[0m 
+  2 … 
+  1 …
+── row 2
+ 44 \e[38;2;150;152;150m────────────────────────────────────────────\e[0m
+ 43 \e[38;2;150;152;150m───────────────────────────────────────────\e[0m
+ 42 \e[38;2;150;152;150m──────────────────────────────────────────\e[0m
+ 41 \e[38;2;150;152;150m─────────────────────────────────────────\e[0m
+ 40 \e[38;2;150;152;150m────────────────────────────────────────\e[0m
+ 39 \e[38;2;150;152;150m───────────────────────────────────────\e[0m
+ 38 \e[38;2;150;152;150m──────────────────────────────────────\e[0m
+ 37 \e[38;2;150;152;150m─────────────────────────────────────\e[0m
+ 36 \e[38;2;150;152;150m────────────────────────────────────\e[0m
+ 35 \e[38;2;150;152;150m───────────────────────────────────\e[0m
+ 34 \e[38;2;150;152;150m──────────────────────────────────\e[0m
+ 33 \e[38;2;150;152;150m─────────────────────────────────\e[0m
+ 32 \e[38;2;150;152;150m────────────────────────────────\e[0m
+ 31 \e[38;2;150;152;150m───────────────────────────────\e[0m
+ 30 \e[38;2;150;152;150m──────────────────────────────\e[0m
+ 29 \e[38;2;150;152;150m─────────────────────────────\e[0m
+ 28 \e[38;2;150;152;150m────────────────────────────\e[0m
+ 27 \e[38;2;150;152;150m───────────────────────────\e[0m
+ 26 \e[38;2;150;152;150m──────────────────────────\e[0m
+ 25 \e[38;2;150;152;150m─────────────────────────\e[0m
+ 24 \e[38;2;150;152;150m────────────────────────\e[0m
+ 23 \e[38;2;150;152;150m───────────────────────\e[0m
+ 22 \e[38;2;150;152;150m──────────────────────\e[0m
+ 21 \e[38;2;150;152;150m─────────────────────\e[0m
+ 20 \e[38;2;150;152;150m────────────────────\e[0m
+ 19 \e[38;2;150;152;150m───────────────────\e[0m
+ 18 \e[38;2;150;152;150m──────────────────\e[0m
+ 17 \e[38;2;150;152;150m─────────────────\e[0m
+ 16 \e[38;2;150;152;150m────────────────\e[0m
+ 15 \e[38;2;150;152;150m───────────────\e[0m
+ 14 \e[38;2;150;152;150m──────────────\e[0m
+ 13 \e[38;2;150;152;150m─────────────\e[0m
+ 12 \e[38;2;150;152;150m────────────\e[0m
+ 11 \e[38;2;150;152;150m───────────\e[0m
+ 10 \e[38;2;150;152;150m──────────\e[0m
+  9 \e[38;2;150;152;150m─────────\e[0m
+  8 \e[38;2;150;152;150m────────\e[0m
+  7 \e[38;2;150;152;150m───────\e[0m
+  6 \e[38;2;150;152;150m──────\e[0m
+  5 \e[38;2;150;152;150m─────\e[0m
+  4 \e[38;2;150;152;150m────\e[0m
+  3 \e[38;2;150;152;150m───\e[0m
+  2 \e[38;2;150;152;150m──\e[0m
+  1 \e[38;2;150;152;150m─\e[0m
+── row 3
+ 44 a row that is never wrapped 界             \e[38;2;192;128;80m█\e[0m
+ 43 a row that is never wrapped 界            \e[38;2;192;128;80m█\e[0m
+ 42 a row that is never wrapped 界           \e[38;2;192;128;80m█\e[0m
+ 41 a row that is never wrapped 界          \e[38;2;192;128;80m█\e[0m
+ 40 a row that is never wrapped 界         \e[38;2;192;128;80m█\e[0m
+ 39 a row that is never wrapped 界        \e[38;2;192;128;80m█\e[0m
+ 38 a row that is never wrapped 界       \e[38;2;192;128;80m█\e[0m
+ 37 a row that is never wrapped 界      \e[38;2;192;128;80m█\e[0m
+ 36 a row that is never wrapped 界     \e[38;2;192;128;80m█\e[0m
+ 35 a row that is never wrapped 界    \e[38;2;192;128;80m█\e[0m
+ 34 a row that is never wrapped 界   \e[38;2;192;128;80m█\e[0m
+ 33 a row that is never wrapped 界  \e[38;2;192;128;80m█\e[0m
+ 32 a row that is never wrapped 界 \e[38;2;192;128;80m█\e[0m
+ 31 a row that is never wrapped … \e[38;2;192;128;80m█\e[0m
+ 30 a row that is never wrapped… \e[38;2;192;128;80m█\e[0m
+ 29 a row that is never wrappe… \e[38;2;192;128;80m█\e[0m
+ 28 a row that is never wrapp… \e[38;2;192;128;80m█\e[0m
+ 27 a row that is never wrap… \e[38;2;192;128;80m█\e[0m
+ 26 a row that is never wra… \e[38;2;192;128;80m█\e[0m
+ 25 a row that is never wr… \e[38;2;192;128;80m█\e[0m
+ 24 a row that is never w… \e[38;2;192;128;80m█\e[0m
+ 23 a row that is never … \e[38;2;192;128;80m█\e[0m
+ 22 a row that is never… \e[38;2;192;128;80m█\e[0m
+ 21 a row that is neve… \e[38;2;192;128;80m█\e[0m
+ 20 a row that is nev… \e[38;2;192;128;80m█\e[0m
+ 19 a row that is ne… \e[38;2;192;128;80m█\e[0m
+ 18 a row that is n… \e[38;2;192;128;80m█\e[0m
+ 17 a row that is … \e[38;2;192;128;80m█\e[0m
+ 16 a row that is… \e[38;2;192;128;80m█\e[0m
+ 15 a row that i… \e[38;2;192;128;80m█\e[0m
+ 14 a row that … \e[38;2;192;128;80m█\e[0m
+ 13 a row that… \e[38;2;192;128;80m█\e[0m
+ 12 a row tha… \e[38;2;192;128;80m█\e[0m
+ 11 a row th… \e[38;2;192;128;80m█\e[0m
+ 10 a row t… \e[38;2;192;128;80m█\e[0m
+  9 a row … \e[38;2;192;128;80m█\e[0m
+  8 a row… \e[38;2;192;128;80m█\e[0m
+  7 a ro… \e[38;2;192;128;80m█\e[0m
+  6 a r… \e[38;2;192;128;80m█\e[0m
+  5 a … \e[38;2;192;128;80m█\e[0m
+  4 a… \e[38;2;192;128;80m█\e[0m
+  3 … \e[38;2;192;128;80m█\e[0m
+  2 … 
+  1 …
+── row 4
+ 44 a row that is never wrapped 界             \e[38;2;192;128;80m█\e[0m
+ 43 a row that is never wrapped 界            \e[38;2;192;128;80m█\e[0m
+ 42 a row that is never wrapped 界           \e[38;2;192;128;80m█\e[0m
+ 41 a row that is never wrapped 界          \e[38;2;192;128;80m█\e[0m
+ 40 a row that is never wrapped 界         \e[38;2;192;128;80m█\e[0m
+ 39 a row that is never wrapped 界        \e[38;2;192;128;80m█\e[0m
+ 38 a row that is never wrapped 界       \e[38;2;192;128;80m█\e[0m
+ 37 a row that is never wrapped 界      \e[38;2;192;128;80m█\e[0m
+ 36 a row that is never wrapped 界     \e[38;2;192;128;80m█\e[0m
+ 35 a row that is never wrapped 界    \e[38;2;192;128;80m█\e[0m
+ 34 a row that is never wrapped 界   \e[38;2;192;128;80m█\e[0m
+ 33 a row that is never wrapped 界  \e[38;2;192;128;80m█\e[0m
+ 32 a row that is never wrapped 界 \e[38;2;192;128;80m█\e[0m
+ 31 a row that is never wrapped … \e[38;2;192;128;80m█\e[0m
+ 30 a row that is never wrapped… \e[38;2;192;128;80m█\e[0m
+ 29 a row that is never wrappe… \e[38;2;192;128;80m█\e[0m
+ 28 a row that is never wrapp… \e[38;2;192;128;80m█\e[0m
+ 27 a row that is never wrap… \e[38;2;192;128;80m█\e[0m
+ 26 a row that is never wra… \e[38;2;192;128;80m█\e[0m
+ 25 a row that is never wr… \e[38;2;192;128;80m█\e[0m
+ 24 a row that is never w… \e[38;2;192;128;80m█\e[0m
+ 23 a row that is never … \e[38;2;192;128;80m█\e[0m
+ 22 a row that is never… \e[38;2;192;128;80m█\e[0m
+ 21 a row that is neve… \e[38;2;192;128;80m█\e[0m
+ 20 a row that is nev… \e[38;2;192;128;80m█\e[0m
+ 19 a row that is ne… \e[38;2;192;128;80m█\e[0m
+ 18 a row that is n… \e[38;2;192;128;80m█\e[0m
+ 17 a row that is … \e[38;2;192;128;80m█\e[0m
+ 16 a row that is… \e[38;2;192;128;80m█\e[0m
+ 15 a row that i… \e[38;2;192;128;80m█\e[0m
+ 14 a row that … \e[38;2;192;128;80m█\e[0m
+ 13 a row that… \e[38;2;192;128;80m█\e[0m
+ 12 a row tha… \e[38;2;192;128;80m█\e[0m
+ 11 a row th… \e[38;2;192;128;80m█\e[0m
+ 10 a row t… \e[38;2;192;128;80m█\e[0m
+  9 a row … \e[38;2;192;128;80m█\e[0m
+  8 a row… \e[38;2;192;128;80m█\e[0m
+  7 a ro… \e[38;2;192;128;80m█\e[0m
+  6 a r… \e[38;2;192;128;80m█\e[0m
+  5 a … \e[38;2;192;128;80m█\e[0m
+  4 a… \e[38;2;192;128;80m█\e[0m
+  3 … \e[38;2;192;128;80m█\e[0m
+  2 … 
+  1 …
+── row 5
+ 44 a row that is never wrapped 界             \e[38;2;192;128;80m█\e[0m
+ 43 a row that is never wrapped 界            \e[38;2;192;128;80m█\e[0m
+ 42 a row that is never wrapped 界           \e[38;2;192;128;80m█\e[0m
+ 41 a row that is never wrapped 界          \e[38;2;192;128;80m█\e[0m
+ 40 a row that is never wrapped 界         \e[38;2;192;128;80m█\e[0m
+ 39 a row that is never wrapped 界        \e[38;2;192;128;80m█\e[0m
+ 38 a row that is never wrapped 界       \e[38;2;192;128;80m█\e[0m
+ 37 a row that is never wrapped 界      \e[38;2;192;128;80m█\e[0m
+ 36 a row that is never wrapped 界     \e[38;2;192;128;80m█\e[0m
+ 35 a row that is never wrapped 界    \e[38;2;192;128;80m█\e[0m
+ 34 a row that is never wrapped 界   \e[38;2;192;128;80m█\e[0m
+ 33 a row that is never wrapped 界  \e[38;2;192;128;80m█\e[0m
+ 32 a row that is never wrapped 界 \e[38;2;192;128;80m█\e[0m
+ 31 a row that is never wrapped … \e[38;2;192;128;80m█\e[0m
+ 30 a row that is never wrapped… \e[38;2;192;128;80m█\e[0m
+ 29 a row that is never wrappe… \e[38;2;192;128;80m█\e[0m
+ 28 a row that is never wrapp… \e[38;2;192;128;80m█\e[0m
+ 27 a row that is never wrap… \e[38;2;192;128;80m█\e[0m
+ 26 a row that is never wra… \e[38;2;192;128;80m█\e[0m
+ 25 a row that is never wr… \e[38;2;192;128;80m█\e[0m
+ 24 a row that is never w… \e[38;2;192;128;80m█\e[0m
+ 23 a row that is never … \e[38;2;192;128;80m█\e[0m
+ 22 a row that is never… \e[38;2;192;128;80m█\e[0m
+ 21 a row that is neve… \e[38;2;192;128;80m█\e[0m
+ 20 a row that is nev… \e[38;2;192;128;80m█\e[0m
+ 19 a row that is ne… \e[38;2;192;128;80m█\e[0m
+ 18 a row that is n… \e[38;2;192;128;80m█\e[0m
+ 17 a row that is … \e[38;2;192;128;80m█\e[0m
+ 16 a row that is… \e[38;2;192;128;80m█\e[0m
+ 15 a row that i… \e[38;2;192;128;80m█\e[0m
+ 14 a row that … \e[38;2;192;128;80m█\e[0m
+ 13 a row that… \e[38;2;192;128;80m█\e[0m
+ 12 a row tha… \e[38;2;192;128;80m█\e[0m
+ 11 a row th… \e[38;2;192;128;80m█\e[0m
+ 10 a row t… \e[38;2;192;128;80m█\e[0m
+  9 a row … \e[38;2;192;128;80m█\e[0m
+  8 a row… \e[38;2;192;128;80m█\e[0m
+  7 a ro… \e[38;2;192;128;80m█\e[0m
+  6 a r… \e[38;2;192;128;80m█\e[0m
+  5 a … \e[38;2;192;128;80m█\e[0m
+  4 a… \e[38;2;192;128;80m█\e[0m
+  3 … \e[38;2;192;128;80m█\e[0m
+  2 … 
+  1 …
+── row 6
+ 44 a row that is never wrapped 界             \e[38;2;150;152;150m░\e[0m
+ 43 a row that is never wrapped 界            \e[38;2;150;152;150m░\e[0m
+ 42 a row that is never wrapped 界           \e[38;2;150;152;150m░\e[0m
+ 41 a row that is never wrapped 界          \e[38;2;150;152;150m░\e[0m
+ 40 a row that is never wrapped 界         \e[38;2;150;152;150m░\e[0m
+ 39 a row that is never wrapped 界        \e[38;2;150;152;150m░\e[0m
+ 38 a row that is never wrapped 界       \e[38;2;150;152;150m░\e[0m
+ 37 a row that is never wrapped 界      \e[38;2;150;152;150m░\e[0m
+ 36 a row that is never wrapped 界     \e[38;2;150;152;150m░\e[0m
+ 35 a row that is never wrapped 界    \e[38;2;150;152;150m░\e[0m
+ 34 a row that is never wrapped 界   \e[38;2;150;152;150m░\e[0m
+ 33 a row that is never wrapped 界  \e[38;2;150;152;150m░\e[0m
+ 32 a row that is never wrapped 界 \e[38;2;150;152;150m░\e[0m
+ 31 a row that is never wrapped … \e[38;2;150;152;150m░\e[0m
+ 30 a row that is never wrapped… \e[38;2;150;152;150m░\e[0m
+ 29 a row that is never wrappe… \e[38;2;150;152;150m░\e[0m
+ 28 a row that is never wrapp… \e[38;2;150;152;150m░\e[0m
+ 27 a row that is never wrap… \e[38;2;150;152;150m░\e[0m
+ 26 a row that is never wra… \e[38;2;150;152;150m░\e[0m
+ 25 a row that is never wr… \e[38;2;150;152;150m░\e[0m
+ 24 a row that is never w… \e[38;2;150;152;150m░\e[0m
+ 23 a row that is never … \e[38;2;150;152;150m░\e[0m
+ 22 a row that is never… \e[38;2;150;152;150m░\e[0m
+ 21 a row that is neve… \e[38;2;150;152;150m░\e[0m
+ 20 a row that is nev… \e[38;2;150;152;150m░\e[0m
+ 19 a row that is ne… \e[38;2;150;152;150m░\e[0m
+ 18 a row that is n… \e[38;2;150;152;150m░\e[0m
+ 17 a row that is … \e[38;2;150;152;150m░\e[0m
+ 16 a row that is… \e[38;2;150;152;150m░\e[0m
+ 15 a row that i… \e[38;2;150;152;150m░\e[0m
+ 14 a row that … \e[38;2;150;152;150m░\e[0m
+ 13 a row that… \e[38;2;150;152;150m░\e[0m
+ 12 a row tha… \e[38;2;150;152;150m░\e[0m
+ 11 a row th… \e[38;2;150;152;150m░\e[0m
+ 10 a row t… \e[38;2;150;152;150m░\e[0m
+  9 a row … \e[38;2;150;152;150m░\e[0m
+  8 a row… \e[38;2;150;152;150m░\e[0m
+  7 a ro… \e[38;2;150;152;150m░\e[0m
+  6 a r… \e[38;2;150;152;150m░\e[0m
+  5 a … \e[38;2;150;152;150m░\e[0m
+  4 a… \e[38;2;150;152;150m░\e[0m
+  3 … \e[38;2;150;152;150m░\e[0m
+  2 … 
+  1 …
+── row 7
+ 44 a row that is never wrapped 界             \e[38;2;150;152;150m░\e[0m
+ 43 a row that is never wrapped 界            \e[38;2;150;152;150m░\e[0m
+ 42 a row that is never wrapped 界           \e[38;2;150;152;150m░\e[0m
+ 41 a row that is never wrapped 界          \e[38;2;150;152;150m░\e[0m
+ 40 a row that is never wrapped 界         \e[38;2;150;152;150m░\e[0m
+ 39 a row that is never wrapped 界        \e[38;2;150;152;150m░\e[0m
+ 38 a row that is never wrapped 界       \e[38;2;150;152;150m░\e[0m
+ 37 a row that is never wrapped 界      \e[38;2;150;152;150m░\e[0m
+ 36 a row that is never wrapped 界     \e[38;2;150;152;150m░\e[0m
+ 35 a row that is never wrapped 界    \e[38;2;150;152;150m░\e[0m
+ 34 a row that is never wrapped 界   \e[38;2;150;152;150m░\e[0m
+ 33 a row that is never wrapped 界  \e[38;2;150;152;150m░\e[0m
+ 32 a row that is never wrapped 界 \e[38;2;150;152;150m░\e[0m
+ 31 a row that is never wrapped … \e[38;2;150;152;150m░\e[0m
+ 30 a row that is never wrapped… \e[38;2;150;152;150m░\e[0m
+ 29 a row that is never wrappe… \e[38;2;150;152;150m░\e[0m
+ 28 a row that is never wrapp… \e[38;2;150;152;150m░\e[0m
+ 27 a row that is never wrap… \e[38;2;150;152;150m░\e[0m
+ 26 a row that is never wra… \e[38;2;150;152;150m░\e[0m
+ 25 a row that is never wr… \e[38;2;150;152;150m░\e[0m
+ 24 a row that is never w… \e[38;2;150;152;150m░\e[0m
+ 23 a row that is never … \e[38;2;150;152;150m░\e[0m
+ 22 a row that is never… \e[38;2;150;152;150m░\e[0m
+ 21 a row that is neve… \e[38;2;150;152;150m░\e[0m
+ 20 a row that is nev… \e[38;2;150;152;150m░\e[0m
+ 19 a row that is ne… \e[38;2;150;152;150m░\e[0m
+ 18 a row that is n… \e[38;2;150;152;150m░\e[0m
+ 17 a row that is … \e[38;2;150;152;150m░\e[0m
+ 16 a row that is… \e[38;2;150;152;150m░\e[0m
+ 15 a row that i… \e[38;2;150;152;150m░\e[0m
+ 14 a row that … \e[38;2;150;152;150m░\e[0m
+ 13 a row that… \e[38;2;150;152;150m░\e[0m
+ 12 a row tha… \e[38;2;150;152;150m░\e[0m
+ 11 a row th… \e[38;2;150;152;150m░\e[0m
+ 10 a row t… \e[38;2;150;152;150m░\e[0m
+  9 a row … \e[38;2;150;152;150m░\e[0m
+  8 a row… \e[38;2;150;152;150m░\e[0m
+  7 a ro… \e[38;2;150;152;150m░\e[0m
+  6 a r… \e[38;2;150;152;150m░\e[0m
+  5 a … \e[38;2;150;152;150m░\e[0m
+  4 a… \e[38;2;150;152;150m░\e[0m
+  3 … \e[38;2;150;152;150m░\e[0m
+  2 … 
+  1 …
+── row 8
+ 44 a row that is never wrapped 界             \e[38;2;150;152;150m░\e[0m
+ 43 a row that is never wrapped 界            \e[38;2;150;152;150m░\e[0m
+ 42 a row that is never wrapped 界           \e[38;2;150;152;150m░\e[0m
+ 41 a row that is never wrapped 界          \e[38;2;150;152;150m░\e[0m
+ 40 a row that is never wrapped 界         \e[38;2;150;152;150m░\e[0m
+ 39 a row that is never wrapped 界        \e[38;2;150;152;150m░\e[0m
+ 38 a row that is never wrapped 界       \e[38;2;150;152;150m░\e[0m
+ 37 a row that is never wrapped 界      \e[38;2;150;152;150m░\e[0m
+ 36 a row that is never wrapped 界     \e[38;2;150;152;150m░\e[0m
+ 35 a row that is never wrapped 界    \e[38;2;150;152;150m░\e[0m
+ 34 a row that is never wrapped 界   \e[38;2;150;152;150m░\e[0m
+ 33 a row that is never wrapped 界  \e[38;2;150;152;150m░\e[0m
+ 32 a row that is never wrapped 界 \e[38;2;150;152;150m░\e[0m
+ 31 a row that is never wrapped … \e[38;2;150;152;150m░\e[0m
+ 30 a row that is never wrapped… \e[38;2;150;152;150m░\e[0m
+ 29 a row that is never wrappe… \e[38;2;150;152;150m░\e[0m
+ 28 a row that is never wrapp… \e[38;2;150;152;150m░\e[0m
+ 27 a row that is never wrap… \e[38;2;150;152;150m░\e[0m
+ 26 a row that is never wra… \e[38;2;150;152;150m░\e[0m
+ 25 a row that is never wr… \e[38;2;150;152;150m░\e[0m
+ 24 a row that is never w… \e[38;2;150;152;150m░\e[0m
+ 23 a row that is never … \e[38;2;150;152;150m░\e[0m
+ 22 a row that is never… \e[38;2;150;152;150m░\e[0m
+ 21 a row that is neve… \e[38;2;150;152;150m░\e[0m
+ 20 a row that is nev… \e[38;2;150;152;150m░\e[0m
+ 19 a row that is ne… \e[38;2;150;152;150m░\e[0m
+ 18 a row that is n… \e[38;2;150;152;150m░\e[0m
+ 17 a row that is … \e[38;2;150;152;150m░\e[0m
+ 16 a row that is… \e[38;2;150;152;150m░\e[0m
+ 15 a row that i… \e[38;2;150;152;150m░\e[0m
+ 14 a row that … \e[38;2;150;152;150m░\e[0m
+ 13 a row that… \e[38;2;150;152;150m░\e[0m
+ 12 a row tha… \e[38;2;150;152;150m░\e[0m
+ 11 a row th… \e[38;2;150;152;150m░\e[0m
+ 10 a row t… \e[38;2;150;152;150m░\e[0m
+  9 a row … \e[38;2;150;152;150m░\e[0m
+  8 a row… \e[38;2;150;152;150m░\e[0m
+  7 a ro… \e[38;2;150;152;150m░\e[0m
+  6 a r… \e[38;2;150;152;150m░\e[0m
+  5 a … \e[38;2;150;152;150m░\e[0m
+  4 a… \e[38;2;150;152;150m░\e[0m
+  3 … \e[38;2;150;152;150m░\e[0m
+  2 … 
+  1 …
