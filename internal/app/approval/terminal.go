@@ -45,7 +45,7 @@ func answerFrom(ctx context.Context, keys <-chan key.Key, resizes <-chan os.Sign
 	screen.ReportStatus(output.BuildBlockedStatus(prompt.Label))
 
 	for {
-		rows := control.RenderRows(screen.GetColumns())
+		rows := control.RenderRows(screen.GetColumns(), screen.GetLinkRoots())
 		control.Show(screen, rows, len(rows)-1)
 		select {
 		case choice := <-request.answer:

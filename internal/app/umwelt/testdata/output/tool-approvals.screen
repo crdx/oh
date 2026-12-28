@@ -28,22 +28,22 @@ trailer:
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
 Commit these files?
 
-⋮ 30 more lines
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
+⋮ 34 more lines
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+
 trailer:
 
  Deny  [Allow]  Allow for 5m   Allow for session
@@ -52,22 +52,22 @@ trailer:
 ───────────── denies in 5m ─────────────
 Commit these files?
 
-⋮ 30 more lines
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
+⋮ 34 more lines
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+
 trailer:
 
 [Allow] ←/→
@@ -102,6 +102,51 @@ trailer:
 
  Allow  ←/→
 ────────────────────────────────────────
+=== a message beside a path, narrow ===
+───────────── denies in 5m ─────────────
+Commit?
+Committing the clearer prompt drawing
+
+• screen.go
+  missing.go
+
+message:
+
+Draw the prompt only on change
+
+- Keep the last rows in screen.go and
+compare the next ones
+  with them
+- Draw every row after a resize
+
+patch: cmd/oh/line/a-patch-path-that-is-
+       long-enough-to-wrap-after-leading
+       -indentation-and-remain-clickable
+       .patch
+
+[Allow] ←/→
+────────────────────────────────────────
+=== a message beside a path, wide ===
+─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
+Commit?
+Committing the clearer prompt drawing
+
+• screen.go
+  missing.go
+
+message:
+
+Draw the prompt only on change
+
+- Keep the last rows in screen.go and compare the next ones
+  with them
+- Draw every row after a resize
+
+patch: cmd/oh/line/a-patch-path-that-is-long-enough-to-wrap-after-leading-indentation-and-remain-cli
+       ckable.patch
+
+ Deny  [Allow]  Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────
 === a new line being edited, 100 columns ===
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
 Commit these files?
@@ -157,22 +202,22 @@ title: Release notes
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
 Commit these files?
 
-⋮ 15 more lines
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
+⋮ 19 more lines
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
 ⋮ 16 more lines
 
  Deny  [Allow]  Allow for 5m   Allow for session
@@ -181,22 +226,22 @@ Commit these files?
 ───────────── denies in 5m ─────────────
 Commit these files?
 
-⋮ 15 more lines
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
+⋮ 19 more lines
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
 ⋮ 16 more lines
 
 [Allow] ←/→
@@ -273,8 +318,12 @@ Commit these files?
   tool.go
 
 branch: main
-message: Fix    the build
-         日本語 👩‍👩‍👧 done
+
+message:
+
+Fix    the build
+日本語 👩‍👩‍👧 done
+
 trailer:
 
  Deny  [Allow]  Allow for 5m   Allow for session
@@ -287,8 +336,12 @@ Commit these files?
   tool.go
 
 branch: main
-message: Fix    the build
-         日本語 👩‍👩‍👧 done
+
+message:
+
+Fix    the build
+日本語 👩‍👩‍👧 done
+
 trailer:
 
 [Allow] ←/→
@@ -349,23 +402,23 @@ trailer:
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
 Commit these files?
 
-⋮ 30 more lines
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-trailer:
+⋮ 33 more lines
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+⋮ 2 more lines
 
  Deny   Allow   Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -373,23 +426,23 @@ trailer:
 ───────────── denies in 5m ─────────────
 Commit these files?
 
-⋮ 30 more lines
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-trailer:
+⋮ 33 more lines
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+⋮ 2 more lines
 
  Allow  ←/→
 ────────────────────────────────────────
@@ -397,22 +450,22 @@ trailer:
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
 Commit these files?
 
-⋮ 30 more lines
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
+⋮ 34 more lines
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+
 trailer:
 
  Deny   Allow   Allow for 5m   Allow for session
@@ -421,22 +474,22 @@ trailer:
 ───────────── denies in 5m ─────────────
 Commit these files?
 
-⋮ 30 more lines
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
+⋮ 34 more lines
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+
 trailer:
 
  Allow  ←/→
@@ -445,23 +498,23 @@ trailer:
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
 Commit these files?
 
-⋮ 10 more lines
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-⋮ 21 more lines
+⋮ 13 more lines
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+⋮ 22 more lines
 
  Deny   Allow   Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -469,23 +522,23 @@ Commit these files?
 ───────────── denies in 5m ─────────────
 Commit these files?
 
-⋮ 10 more lines
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-         and one more line
-⋮ 21 more lines
+⋮ 13 more lines
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+and one more line
+⋮ 22 more lines
 
  Allow  ←/→
 ────────────────────────────────────────

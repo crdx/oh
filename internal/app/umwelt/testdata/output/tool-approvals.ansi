@@ -28,22 +28,22 @@
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;150;152;150m⋮ 30 more lines\e[0m\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
+\e[38;2;150;152;150m⋮ 34 more lines\e[0m\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+\e[K\r
 \e[38;2;192;128;80mtrailer:\e[0m \e[K\r
 \e[K\r
 \e[38;2;150;152;150m Deny \e[0m \e[38;2;192;128;80m[Allow]\e[0m \e[38;2;150;152;150m Allow for 5m \e[0m \e[38;2;150;152;150m Allow for session \e[0m\e[K\r
@@ -52,22 +52,22 @@
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m─────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m─────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;150;152;150m⋮ 30 more lines\e[0m\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
+\e[38;2;150;152;150m⋮ 34 more lines\e[0m\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+\e[K\r
 \e[38;2;192;128;80mtrailer:\e[0m \e[K\r
 \e[K\r
 \e[38;2;192;128;80m[Allow]\e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r
@@ -102,6 +102,51 @@
 \e[38;2;207;173;0m────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[4A\r\e[7mmessage:\e[0m Fix the build and the next one\e[K\e[1B\r         a\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         an\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and \e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and t\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and th\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the \e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the n\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the ne\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the nex\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the next\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the next \e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the next o\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the next on\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the next one\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the next one \e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the next one a\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the next one an\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the next one and\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the next one and \e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the next one and t\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the next one and th\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the next one and the\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the next one and the \e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the next one and the n\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the next one and the ne\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the next one and the nex\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the next one and the next\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the next one and the next \e[7m \e[0m\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and the next one and the next o\e[1B\r         \e[7m \e[0m\e[K\e[1B\r\e[38;2;192;128;80mtrailer:\e[0m \e[K\e[1B\r\e[K\e[1B\r\e[38;2;150;152;150m Allow \e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r
 \e[38;2;207;173;0m────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[4A\r         and the next one and the next\e[K\e[1B\r         on\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one \e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one a\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one an\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and \e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and t\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and th\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the \e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the n\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the ne\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the nex\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the next\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the next \e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the next o\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the next on\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the next one\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the next one \e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the next one a\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the next one an\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the next one and\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the next one and \e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the next one and t\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the next one and th\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the next one and the\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the next one and the \e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the next one and the n\e[7m \e[0m\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         one and the next one and the ne\e[1B\r         \e[7m \e[0m\e[K\e[1B\r\e[38;2;192;128;80mtrailer:\e[0m \e[K\e[1B\r\e[K\e[1B\r\e[38;2;150;152;150m Allow \e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r
 \e[38;2;207;173;0m────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[4A\r         one and the next one and the\e[K\e[1B\r         nex\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next \e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next o\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next on\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next one\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next one \e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next one a\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next one an\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next one and\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next one and \e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next one and t\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next one and th\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next one and the\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next one and the \e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next one and the n\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next one and the ne\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next one and the nex\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next one and the next\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next one and the next \e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next one and the next o\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next one and the next on\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         next one and the next one\e[7m \e[0m\e[K\e[3B\r\e[?2026l
+=== a message beside a path, narrow ===
+\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0Pw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m─────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m─────────────\e[0m\r
+\e[38;2;207;173;0mCommit?\e[0m\e[K\r
+\e[3m\e[38;2;150;152;150mCommitting the clearer prompt drawing\e[0m\e[0m\e[K\r
+\e[K\r
+\e[38;2;192;128;80m•\e[0m \e]8;;file:///workspace/screen.go\e\\screen.go\e]8;;\e\\\e[K\r
+  missing.go\e[K\r
+\e[K\r
+\e[38;2;192;128;80mmessage:\e[0m\e[K\r
+\e[K\r
+Draw the prompt only on change\e[K\r
+\e[K\r
+- Keep the last rows in \e]8;;file:///workspace/screen.go\e\\screen.go\e]8;;\e\\ and\e[K\r
+compare the next ones\e[K\r
+  with them\e[K\r
+- Draw every row after a resize\e[K\r
+\e[K\r
+\e[38;2;150;152;150mpatch:\e[0m \e]8;;file:///workspace/cmd/oh/line/a-patch-path-that-is-long-enough-to-wrap-after-leading-indentation-and-remain-clickable.patch\e\\cmd/oh/line/a-patch-path-that-is-\e]8;;\e\\\r
+       \e]8;;file:///workspace/cmd/oh/line/a-patch-path-that-is-long-enough-to-wrap-after-leading-indentation-and-remain-clickable.patch\e\\long-enough-to-wrap-after-leading\e]8;;\e\\\r
+       \e]8;;file:///workspace/cmd/oh/line/a-patch-path-that-is-long-enough-to-wrap-after-leading-indentation-and-remain-clickable.patch\e\\-indentation-and-remain-clickable\e]8;;\e\\\r
+       \e]8;;file:///workspace/cmd/oh/line/a-patch-path-that-is-long-enough-to-wrap-after-leading-indentation-and-remain-clickable.patch\e\\.patch\e]8;;\e\\\e[K\r
+\e[K\r
+\e[38;2;192;128;80m[Allow]\e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r
+\e[38;2;207;173;0m────────────────────────────────────────\e[0m\e[1A\r\e[?2026l
+=== a message beside a path, wide ===
+\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0Pw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
+\e[38;2;207;173;0mCommit?\e[0m\e[K\r
+\e[3m\e[38;2;150;152;150mCommitting the clearer prompt drawing\e[0m\e[0m\e[K\r
+\e[K\r
+\e[38;2;192;128;80m•\e[0m \e]8;;file:///workspace/screen.go\e\\screen.go\e]8;;\e\\\e[K\r
+  missing.go\e[K\r
+\e[K\r
+\e[38;2;192;128;80mmessage:\e[0m\e[K\r
+\e[K\r
+Draw the prompt only on change\e[K\r
+\e[K\r
+- Keep the last rows in \e]8;;file:///workspace/screen.go\e\\screen.go\e]8;;\e\\ and compare the next ones\e[K\r
+  with them\e[K\r
+- Draw every row after a resize\e[K\r
+\e[K\r
+\e[38;2;150;152;150mpatch:\e[0m \e]8;;file:///workspace/cmd/oh/line/a-patch-path-that-is-long-enough-to-wrap-after-leading-indentation-and-remain-clickable.patch\e\\cmd/oh/line/a-patch-path-that-is-long-enough-to-wrap-after-leading-indentation-and-remain-cli\e]8;;\e\\\r
+       \e]8;;file:///workspace/cmd/oh/line/a-patch-path-that-is-long-enough-to-wrap-after-leading-indentation-and-remain-clickable.patch\e\\ckable.patch\e]8;;\e\\\e[K\r
+\e[K\r
+\e[38;2;150;152;150m Deny \e[0m \e[38;2;192;128;80m[Allow]\e[0m \e[38;2;150;152;150m Allow for 5m \e[0m \e[38;2;150;152;150m Allow for session \e[0m\e[K\r
+\e[38;2;207;173;0m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?2026l
 === a new line being edited, 100 columns ===
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
@@ -157,50 +202,50 @@
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;150;152;150m⋮ 30 more lines\e[0m\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
+\e[38;2;150;152;150m⋮ 34 more lines\e[0m\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+\e[K\r
 \e[38;2;192;128;80mtrailer:\e[0m \e[K\r
 \e[K\r
 \e[38;2;150;152;150m Deny \e[0m \e[38;2;192;128;80m[Allow]\e[0m \e[38;2;150;152;150m Allow for 5m \e[0m \e[38;2;150;152;150m Allow for session \e[0m\e[K\r
-\e[38;2;207;173;0m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 29 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 2 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 28 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 3 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 27 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 4 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 26 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 5 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 25 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 6 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 24 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 7 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 23 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 8 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 22 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 9 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 21 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 10 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 20 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 11 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 12 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 13 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 14 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 15 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 15 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 14 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 13 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 12 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 11 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 20 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 10 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 21 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 11 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 20 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 12 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 13 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 14 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 15 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[2B\r\e[?2026l
+\e[38;2;207;173;0m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 33 more lines\e[0m\e[K\e[15B\rand one more line\e[K\e[1B\r\e[38;2;150;152;150m⋮ 2 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 32 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 3 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 31 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 4 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 30 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 5 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 29 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 6 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 28 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 7 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 27 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 8 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 26 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 9 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 25 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 10 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 24 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 11 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 23 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 12 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 22 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 13 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 21 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 14 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 20 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 15 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 15 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 20 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 14 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 21 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 15 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 20 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[2B\r\e[?2026l
 === a tall field scrolled up, 40 columns ===
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m─────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m─────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;150;152;150m⋮ 30 more lines\e[0m\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
+\e[38;2;150;152;150m⋮ 34 more lines\e[0m\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+\e[K\r
 \e[38;2;192;128;80mtrailer:\e[0m \e[K\r
 \e[K\r
 \e[38;2;192;128;80m[Allow]\e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r
-\e[38;2;207;173;0m────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 29 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 2 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 28 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 3 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 27 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 4 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 26 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 5 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 25 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 6 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 24 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 7 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 23 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 8 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 22 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 9 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 21 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 10 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 20 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 11 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 12 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 13 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 14 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 15 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 15 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 14 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 13 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 12 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 11 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 20 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 10 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 21 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 11 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 20 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 12 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 13 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 14 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 15 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[2B\r\e[?2026l
+\e[38;2;207;173;0m────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 33 more lines\e[0m\e[K\e[15B\rand one more line\e[K\e[1B\r\e[38;2;150;152;150m⋮ 2 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 32 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 3 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 31 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 4 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 30 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 5 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 29 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 6 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 28 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 7 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 27 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 8 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 26 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 9 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 25 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 10 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 24 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 11 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 23 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 12 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 22 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 13 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 21 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 14 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 20 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 15 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 15 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 20 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 14 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 21 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 15 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 20 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[2B\r\e[?2026l
 === an empty field being edited, 100 columns ===
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
@@ -273,8 +318,12 @@
   tool.go\e[K\r
 \e[K\r
 \e[38;2;150;152;150mbranch:\e[0m main\e[K\r
-\e[38;2;192;128;80mmessage:\e[0m Fix    the build\e[K\r
-         日本語 👩‍👩‍👧 done\e[K\r
+\e[K\r
+\e[38;2;192;128;80mmessage:\e[0m\e[K\r
+\e[K\r
+Fix    the build\e[K\r
+日本語 👩‍👩‍👧 done\e[K\r
+\e[K\r
 \e[38;2;192;128;80mtrailer:\e[0m \e[K\r
 \e[K\r
 \e[38;2;150;152;150m Deny \e[0m \e[38;2;192;128;80m[Allow]\e[0m \e[38;2;150;152;150m Allow for 5m \e[0m \e[38;2;150;152;150m Allow for session \e[0m\e[K\r
@@ -287,8 +336,12 @@
   tool.go\e[K\r
 \e[K\r
 \e[38;2;150;152;150mbranch:\e[0m main\e[K\r
-\e[38;2;192;128;80mmessage:\e[0m Fix    the build\e[K\r
-         日本語 👩‍👩‍👧 done\e[K\r
+\e[K\r
+\e[38;2;192;128;80mmessage:\e[0m\e[K\r
+\e[K\r
+Fix    the build\e[K\r
+日本語 👩‍👩‍👧 done\e[K\r
+\e[K\r
 \e[38;2;192;128;80mtrailer:\e[0m \e[K\r
 \e[K\r
 \e[38;2;192;128;80m[Allow]\e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r
@@ -349,143 +402,143 @@
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;150;152;150m⋮ 30 more lines\e[0m\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
+\e[38;2;150;152;150m⋮ 34 more lines\e[0m\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+\e[K\r
 \e[38;2;192;128;80mtrailer:\e[0m \e[K\r
 \e[K\r
 \e[38;2;150;152;150m Deny \e[0m \e[38;2;192;128;80m[Allow]\e[0m \e[38;2;150;152;150m Allow for 5m \e[0m \e[38;2;150;152;150m Allow for session \e[0m\e[K\r
-\e[38;2;207;173;0m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and one more line\e[7m \e[0m\e[K\e[3B\r\e[38;2;150;152;150m Deny \e[0m \e[38;2;150;152;150m Allow \e[0m \e[38;2;150;152;150m Allow for 5m \e[0m \e[38;2;150;152;150m Allow for session \e[0m\e[K\r\e[?2026l
+\e[38;2;207;173;0m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 33 more lines\e[0m\e[K\e[15B\rand one more line\e[7m \e[0m\e[K\e[1B\r\e[38;2;150;152;150m⋮ 2 more lines\e[0m\e[K\e[2B\r\e[38;2;150;152;150m Deny \e[0m \e[38;2;150;152;150m Allow \e[0m \e[38;2;150;152;150m Allow for 5m \e[0m \e[38;2;150;152;150m Allow for session \e[0m\e[K\r\e[?2026l
 === the end of a tall field, 40 columns ===
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m─────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m─────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;150;152;150m⋮ 30 more lines\e[0m\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
+\e[38;2;150;152;150m⋮ 34 more lines\e[0m\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+\e[K\r
 \e[38;2;192;128;80mtrailer:\e[0m \e[K\r
 \e[K\r
 \e[38;2;192;128;80m[Allow]\e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r
-\e[38;2;207;173;0m────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and one more line\e[7m \e[0m\e[K\e[3B\r\e[38;2;150;152;150m Allow \e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r\e[?2026l
+\e[38;2;207;173;0m────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 33 more lines\e[0m\e[K\e[15B\rand one more line\e[7m \e[0m\e[K\e[1B\r\e[38;2;150;152;150m⋮ 2 more lines\e[0m\e[K\e[2B\r\e[38;2;150;152;150m Allow \e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r\e[?2026l
 === the field below a tall one, 100 columns ===
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;150;152;150m⋮ 30 more lines\e[0m\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
+\e[38;2;150;152;150m⋮ 34 more lines\e[0m\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+\e[K\r
 \e[38;2;192;128;80mtrailer:\e[0m \e[K\r
 \e[K\r
 \e[38;2;150;152;150m Deny \e[0m \e[38;2;192;128;80m[Allow]\e[0m \e[38;2;150;152;150m Allow for 5m \e[0m \e[38;2;150;152;150m Allow for session \e[0m\e[K\r
-\e[38;2;207;173;0m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and one more line\e[7m \e[0m\e[K\e[3B\r\e[38;2;150;152;150m Deny \e[0m \e[38;2;150;152;150m Allow \e[0m \e[38;2;150;152;150m Allow for 5m \e[0m \e[38;2;150;152;150m Allow for session \e[0m\e[K\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and one more line\e[K\e[1B\r\e[7mtrailer:\e[0m \e[7m \e[0m\e[K\e[2B\r\e[?2026l
+\e[38;2;207;173;0m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 33 more lines\e[0m\e[K\e[15B\rand one more line\e[7m \e[0m\e[K\e[1B\r\e[38;2;150;152;150m⋮ 2 more lines\e[0m\e[K\e[2B\r\e[38;2;150;152;150m Deny \e[0m \e[38;2;150;152;150m Allow \e[0m \e[38;2;150;152;150m Allow for 5m \e[0m \e[38;2;150;152;150m Allow for session \e[0m\e[K\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 34 more lines\e[0m\e[K\e[15B\r\e[K\e[1B\r\e[7mtrailer:\e[0m \e[7m \e[0m\e[K\e[2B\r\e[?2026l
 === the field below a tall one, 40 columns ===
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m─────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m─────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;150;152;150m⋮ 30 more lines\e[0m\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
+\e[38;2;150;152;150m⋮ 34 more lines\e[0m\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+\e[K\r
 \e[38;2;192;128;80mtrailer:\e[0m \e[K\r
 \e[K\r
 \e[38;2;192;128;80m[Allow]\e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r
-\e[38;2;207;173;0m────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and one more line\e[7m \e[0m\e[K\e[3B\r\e[38;2;150;152;150m Allow \e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and one more line\e[K\e[1B\r\e[7mtrailer:\e[0m \e[7m \e[0m\e[K\e[2B\r\e[?2026l
+\e[38;2;207;173;0m────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 33 more lines\e[0m\e[K\e[15B\rand one more line\e[7m \e[0m\e[K\e[1B\r\e[38;2;150;152;150m⋮ 2 more lines\e[0m\e[K\e[2B\r\e[38;2;150;152;150m Allow \e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 34 more lines\e[0m\e[K\e[15B\r\e[K\e[1B\r\e[7mtrailer:\e[0m \e[7m \e[0m\e[K\e[2B\r\e[?2026l
 === the middle of a tall field, 100 columns ===
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;150;152;150m⋮ 30 more lines\e[0m\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
+\e[38;2;150;152;150m⋮ 34 more lines\e[0m\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+\e[K\r
 \e[38;2;192;128;80mtrailer:\e[0m \e[K\r
 \e[K\r
 \e[38;2;150;152;150m Deny \e[0m \e[38;2;192;128;80m[Allow]\e[0m \e[38;2;150;152;150m Allow for 5m \e[0m \e[38;2;150;152;150m Allow for session \e[0m\e[K\r
-\e[38;2;207;173;0m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and one more line\e[7m \e[0m\e[K\e[3B\r\e[38;2;150;152;150m Deny \e[0m \e[38;2;150;152;150m Allow \e[0m \e[38;2;150;152;150m Allow for 5m \e[0m \e[38;2;150;152;150m Allow for session \e[0m\e[K\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 29 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 2 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 28 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 3 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 27 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 4 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 26 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 5 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 25 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 6 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 24 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 7 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 23 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 8 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 22 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 9 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 21 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 10 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 20 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 11 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 12 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 13 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 14 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 15 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 15 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 14 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 13 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 12 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 11 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 20 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 10 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 21 more lines\e[0m\e[K\e[2B\r\e[?2026l
+\e[38;2;207;173;0m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 33 more lines\e[0m\e[K\e[15B\rand one more line\e[7m \e[0m\e[K\e[1B\r\e[38;2;150;152;150m⋮ 2 more lines\e[0m\e[K\e[2B\r\e[38;2;150;152;150m Deny \e[0m \e[38;2;150;152;150m Allow \e[0m \e[38;2;150;152;150m Allow for 5m \e[0m \e[38;2;150;152;150m Allow for session \e[0m\e[K\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 32 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 3 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 31 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 4 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 30 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 5 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 29 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 6 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 28 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 7 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 27 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 8 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 26 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 9 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 25 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 10 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 24 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 11 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 23 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 12 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 22 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 13 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 21 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 14 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 20 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 15 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 15 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 20 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 14 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 21 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 13 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 22 more lines\e[0m\e[K\e[2B\r\e[?2026l
 === the middle of a tall field, 40 columns ===
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m─────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m─────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;150;152;150m⋮ 30 more lines\e[0m\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
-         and one more line\e[K\r
+\e[38;2;150;152;150m⋮ 34 more lines\e[0m\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+and one more line\e[K\r
+\e[K\r
 \e[38;2;192;128;80mtrailer:\e[0m \e[K\r
 \e[K\r
 \e[38;2;192;128;80m[Allow]\e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r
-\e[38;2;207;173;0m────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         and one more line\e[7m \e[0m\e[K\e[3B\r\e[38;2;150;152;150m Allow \e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 29 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 2 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 28 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 3 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 27 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 4 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 26 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 5 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 25 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 6 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 24 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 7 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 23 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 8 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 22 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 9 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 21 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 10 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 20 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 11 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 12 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 13 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 14 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 15 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 15 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 14 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 13 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 12 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 11 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 20 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 10 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 21 more lines\e[0m\e[K\e[2B\r\e[?2026l
+\e[38;2;207;173;0m────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 33 more lines\e[0m\e[K\e[15B\rand one more line\e[7m \e[0m\e[K\e[1B\r\e[38;2;150;152;150m⋮ 2 more lines\e[0m\e[K\e[2B\r\e[38;2;150;152;150m Allow \e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 32 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 3 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 31 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 4 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 30 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 5 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 29 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 6 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 28 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 7 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 27 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 8 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 26 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 9 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 25 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 10 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 24 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 11 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 23 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 12 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 22 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 13 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 21 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 14 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 20 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 15 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 17 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 18 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 16 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 19 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 15 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 20 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 14 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 21 more lines\e[0m\e[K\e[2B\r\e[?2026l\e[?2026h\e[?25l\e[18A\r\e[38;2;150;152;150m⋮ 13 more lines\e[0m\e[K\e[16B\r\e[38;2;150;152;150m⋮ 22 more lines\e[0m\e[K\e[2B\r\e[?2026l

@@ -193,8 +193,39 @@ func TestGoldenToolApprovalsShowTheirFields(t *testing.T) {
 			}
 		}
 	}
+	for name, columns := range map[string]int{"wide": replayColumns, "narrow": 40} {
+		pass := "a message beside a path, " + name
+		ansiPasses[pass] = func() string { return drawCommitApproval(t, columns) }
+		passes[pass] = func() string {
+			return strings.Join(playScreenOfSize(t, ansiPasses[pass](), columns, replayLines).text(), "\n")
+		}
+	}
 	compareWithGolden(t, "tool-approvals", ".screen", passes)
 	compareWithGolden(t, "tool-approvals", ".ansi", ansiPasses)
+}
+
+func drawCommitApproval(t *testing.T, columns int) string {
+	t.Helper()
+
+	rig := newReplayRig(t, columns)
+	standApproval(t, rig.chat, approval.ForTool("commit", "Committing the clearer prompt drawing", protocol.Approval{
+		Question: "Commit?",
+		Text:     "screen.go\nmissing.go",
+		Fields: []protocol.Field{
+			{
+				Name:       "message",
+				Value:      "Draw the prompt only on change\n\n- Keep the last rows in screen.go and compare the next ones\n  with them\n- Draw every row after a resize",
+				IsEditable: true,
+			},
+			{
+				Name:  "patch",
+				Value: "cmd/oh/line/a-patch-path-that-is-long-enough-to-wrap-after-leading-indentation-and-remain-clickable.patch",
+			},
+		},
+	}))
+	rig.chat.stopClock()
+	rig.chat.show(edit.NewInput(nil))
+	return rig.drawn()
 }
 
 func TestAnInteractiveTimedApprovalCoversOnlyTheSameTool(t *testing.T) {

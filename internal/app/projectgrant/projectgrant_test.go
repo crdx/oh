@@ -10,6 +10,7 @@ import (
 
 	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/config"
+	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/permission"
 	"crdx.org/oh/internal/app/shell"
 	"crdx.org/oh/internal/app/work"
@@ -108,7 +109,7 @@ func (self *fixture) draw(prompt approval.Prompt) {
 	go func() { _ = control.Broker.Ask(self.t.Context(), permission.Setting{}, prompt) }()
 	<-control.GetChanges()
 	control.Refresh(true)
-	for _, row := range append(control.RenderRows(72), "") {
+	for _, row := range append(control.RenderRows(72, link.Roots{}), "") {
 		self.screen.WriteString(row)
 		self.screen.WriteString("\n")
 	}

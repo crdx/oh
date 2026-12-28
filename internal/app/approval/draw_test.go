@@ -1,14 +1,19 @@
 package approval
 
 import (
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 	"testing/synctest"
 	"time"
 
+	"crdx.org/oh/internal/app/link"
+	"crdx.org/oh/pkg/tool/protocol"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 func standing(prompt Prompt) *Control {
@@ -26,7 +31,7 @@ func plainRows(rows []string) []string {
 func requireRows(t *testing.T, control *Control, columns int, want []string) {
 	t.Helper()
 
-	rows := plainRows(control.RenderRows(columns))
+	rows := plainRows(control.RenderRows(columns, link.Roots{}))
 	if !slices.Equal(rows, want) {
 		t.Errorf("got rows\n%s\nwant\n%s", strings.Join(rows, "\n"), strings.Join(want, "\n"))
 	}
@@ -63,7 +68,7 @@ func TestADestinationDrawsItsIntentAndAddresses(t *testing.T) {
 		"",
 		"[Allow] ←/→",
 	})
-	if pinned := control.draw(30).countPinnedRows(); pinned != 5 {
+	if pinned := control.draw(30, link.Roots{}).countPinnedRows(); pinned != 5 {
 		t.Errorf("got %d pinned rows, want the label, the intent, and the blank beneath them", pinned)
 	}
 }
@@ -136,12 +141,100 @@ func TestFieldsAreDrawnUnderTheDetail(t *testing.T) {
 		"• It goes to everyone.",
 		"",
 		"channel: general",
-		"message: hello there everyone",
-		"         and a second line",
+		"",
+		"message:",
+		"",
+		"hello there everyone",
+		"and a second line",
+		"",
 		"note: ",
 		"",
 		"[Allow] ←/→",
 	})
+}
+
+func TestAValueOfSeveralLinesStandsUnderItsName(t *testing.T) {
+	block := protocol.Field{Name: "message", Value: "Fix the build\r\n\n- One long point that wraps at the edge", IsEditable: true}
+	other := protocol.Field{Name: "patch", Value: "fix.patch"}
+	drawnBlock := []string{"message:", "", "Fix the build", "", "- One long point that wraps at", "the edge"}
+
+	for name, test := range map[string]struct {
+		fields []protocol.Field
+		want   []string
+	}{
+		"first":        {fields: []protocol.Field{block, other}, want: slices.Concat(drawnBlock, []string{"", "patch: fix.patch"})},
+		"last":         {fields: []protocol.Field{other, block}, want: slices.Concat([]string{"patch: fix.patch", ""}, drawnBlock)},
+		"in a row":     {fields: []protocol.Field{block, block}, want: slices.Concat(drawnBlock, []string{""}, drawnBlock)},
+		"one line":     {fields: []protocol.Field{other, other}, want: []string{"patch: fix.patch", "patch: fix.patch"}},
+		"a last break": {fields: []protocol.Field{{Name: "patch", Value: "fix.patch\n"}}, want: []string{"patch: fix.patch", "       "}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			control := standing(ForTool("commit", "", protocol.Approval{Question: "Commit?", Fields: test.fields}))
+			requireRows(t, control, 30, slices.Concat([]string{"Commit?", ""}, test.want, []string{"", "[Allow] ←/→"}))
+		})
+	}
+}
+
+func TestAnEditedValueKeepsItsPlaceUnderItsName(t *testing.T) {
+	control := standing(ForTool("commit", "", protocol.Approval{Fields: []protocol.Field{
+		{Name: "message", Value: "Fix the build\nand test it", IsEditable: true},
+	}}))
+	before := plainRows(control.draw(40, link.Roots{}).body)
+	control.Press(tab)
+	picture := control.draw(40, link.Roots{})
+	if row := picture.body[picture.caretRow]; row != "and test it"+style.Caret(" ") {
+		t.Errorf("got caret row %q, want the caret after the last line", row)
+	}
+	after := plainRows(picture.body)
+	after[picture.caretRow] = strings.TrimSuffix(after[picture.caretRow], " ")
+	if !slices.Equal(after, before) {
+		t.Errorf("got rows %q while editing, want %q", after, before)
+	}
+}
+
+func TestPathsInAToolsRequestAreLinked(t *testing.T) {
+	directory := t.TempDir()
+	path := filepath.Join(directory, "a-patch-that-is-too-long-for-one-row.patch")
+	for _, name := range []string{path, filepath.Join(directory, "main.go")} {
+		if err := os.WriteFile(name, nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	roots := link.Roots{Workspace: directory, Scratch: directory}
+	control := standing(ForTool("commit", "", protocol.Approval{
+		Text: "main.go\nmissing.go",
+		Fields: []protocol.Field{
+			{Name: "message", Value: "Change main.go\nand /tmp/main.go", IsEditable: true},
+			{Name: "patch", Value: path},
+		},
+	}))
+
+	const columns = 30
+	rows := control.RenderRows(columns, roots)
+	target := link.FormatPathURL(filepath.Join(directory, "main.go"))
+	for _, row := range rows {
+		plain := style.Strip(row)
+		if style.MeasureWidth(row) > columns {
+			t.Errorf("row %q is wider than %d columns", plain, columns)
+		}
+		if isLinked, wantsLink := strings.Contains(row, target), plain == "• main.go" || plain == "Change main.go"; isLinked != wantsLink {
+			t.Errorf("row %q is linked to main.go: %t, want %t", plain, isLinked, wantsLink)
+		}
+	}
+	patchRows := 0
+	for _, row := range rows {
+		if strings.Contains(row, link.FormatPathURL(path)) {
+			patchRows++
+		}
+	}
+	if want := len(width.Wrap(path, columns-len("patch: "))); patchRows != want {
+		t.Errorf("the patch is linked on %d rows, want all %d", patchRows, want)
+	}
+
+	control.Press(tab)
+	if editing := strings.Join(control.draw(columns, roots).body, "\n"); strings.Count(editing, target) != 1 {
+		t.Errorf("a value being edited is linked: %q", editing)
+	}
 }
 
 func TestNoChoiceIsChosenWhileAFieldIsEdited(t *testing.T) {
@@ -163,12 +256,12 @@ func TestNoChoiceIsChosenWhileAFieldIsEdited(t *testing.T) {
 func TestTheCaretIsDrawnInTheFieldBeingEdited(t *testing.T) {
 	control := standing(ForTool("post", "", postRequest()))
 	press(control, tab, key.Key{Code: key.Left})
-	picture := control.draw(80)
+	picture := control.draw(80, link.Roots{})
 	if row := picture.body[picture.caretRow]; !strings.Contains(row, "hell"+style.Caret("o")) {
 		t.Errorf("got caret row %q, want the caret on the last letter", row)
 	}
 	press(control, tab)
-	picture = control.draw(80)
+	picture = control.draw(80, link.Roots{})
 	if row := picture.body[picture.caretRow]; !strings.HasSuffix(row, " "+style.Caret(" ")) || !strings.HasPrefix(style.Strip(row), "note:") {
 		t.Errorf("got caret row %q, want the caret in the empty field", row)
 	}

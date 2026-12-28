@@ -7,10 +7,12 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/edit"
+	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/tool/protocol"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
@@ -59,15 +61,15 @@ func (self *Control) FormatHeading(at time.Time) string {
 	return style.Subtle(fmt.Sprintf(text, timeLeft))
 }
 
-func (self *Control) RenderRows(columns int) []string {
+func (self *Control) RenderRows(columns int, roots link.Roots) []string {
 	if self.request == nil {
 		return nil
 	}
-	return self.draw(columns).joinRows()
+	return self.draw(columns, roots).joinRows()
 }
 
 func (self *Control) Show(screen *output.Screen, rows []string, lastRow int) {
-	picture := self.draw(screen.GetColumns())
+	picture := self.draw(screen.GetColumns(), screen.GetLinkRoots())
 	firstRow := lastRow - (len(picture.joinRows()) - 1)
 	if self.editor != nil {
 		self.scroll = max(len(picture.body)-2-picture.caretRow, 0)
@@ -80,12 +82,13 @@ func (self *Control) Show(screen *output.Screen, rows []string, lastRow int) {
 	}, self.scroll)
 }
 
-func (self *Control) draw(columns int) drawing {
+func (self *Control) draw(columns int, roots link.Roots) drawing {
+	roots = roots.WithoutScratch()
 	prompt := self.request.Prompt
 	picture := drawing{
 		label:   drawLabel(prompt.Label, columns),
 		intent:  drawIntent(prompt.Intent, columns),
-		body:    prompt.kind.draw(prompt.Detail, columns),
+		body:    prompt.kind.draw(prompt.Detail, columns, roots),
 		choices: self.drawChoices(columns),
 	}
 	if len(picture.body) > 0 && len(prompt.Fields) > 0 {
@@ -93,6 +96,9 @@ func (self *Control) draw(columns int) drawing {
 	}
 	for index := range prompt.Fields {
 		field := &prompt.Fields[index]
+		if index > 0 && (hasSeveralLines(field.Value) || hasSeveralLines(prompt.Fields[index-1].Value)) {
+			picture.body = append(picture.body, "")
+		}
 		label := style.Subtle
 		if field.IsEditable {
 			label = style.Subject
@@ -102,7 +108,7 @@ func (self *Control) draw(columns int) drawing {
 			editor = self.GetEditor()
 			label = style.Caret
 		}
-		rows, caretRow := drawField(label, field.Name, field.Value, editor, columns)
+		rows, caretRow := drawField(label, *field, editor, columns, roots)
 		if editor != nil {
 			picture.caretRow = len(picture.body) + caretRow
 		}
@@ -126,23 +132,20 @@ func drawIntent(intent string, columns int) []string {
 	return width.Wrap(style.Reasoning(intent), columns)
 }
 
-func drawField(labelStyle style.Style, name string, value string, editor *edit.Input, columns int) ([]string, int) {
-	label := width.Elide(strutil.Flatten(name), max(columns/2, 1)) + ":"
-	indent := style.MeasureWidth(label) + 1
-	room := max(columns-indent, 1)
+func hasSeveralLines(value string) bool {
+	return strings.Contains(strings.TrimRight(edit.MakeDrawable(value), "\n"), "\n")
+}
 
-	var lines []string
-	caretRow := 0
-	if editor == nil {
-		for line := range strings.SplitSeq(edit.MakeDrawable(value), "\n") {
-			lines = append(lines, width.Wrap(line, room)...)
-		}
-	} else {
-		var caretColumn int
-		lines, caretRow, caretColumn = editor.LayOut(room)
-		lines[caretRow] = withCaret(lines[caretRow], caretColumn)
+func drawField(labelStyle style.Style, field protocol.Field, editor *edit.Input, columns int, roots link.Roots) ([]string, int) {
+	label := width.Elide(strutil.Flatten(field.Name), max(columns/2, 1)) + ":"
+	if hasSeveralLines(field.Value) {
+		heading := []string{labelStyle(label), ""}
+		lines, caretRow := drawValue(field.Value, editor, max(columns, 1), roots)
+		return slices.Concat(heading, lines), len(heading) + caretRow
 	}
 
+	indent := style.MeasureWidth(label) + 1
+	lines, caretRow := drawValue(field.Value, editor, max(columns-indent, 1), roots)
 	rows := make([]string, 0, len(lines))
 	lead := labelStyle(label) + " "
 	for _, line := range lines {
@@ -150,6 +153,20 @@ func drawField(labelStyle style.Style, name string, value string, editor *edit.I
 		lead = strings.Repeat(" ", indent)
 	}
 	return rows, caretRow
+}
+
+func drawValue(value string, editor *edit.Input, room int, roots link.Roots) ([]string, int) {
+	if editor != nil {
+		lines, caretRow, caretColumn := editor.LayOut(room)
+		lines[caretRow] = withCaret(lines[caretRow], caretColumn)
+		return lines, caretRow
+	}
+
+	var lines []string
+	for _, line := range renderLinkedLines(edit.MakeDrawable(value), roots) {
+		lines = append(lines, width.Wrap(line, room)...)
+	}
+	return lines, 0
 }
 
 func withCaret(row string, column int) string {

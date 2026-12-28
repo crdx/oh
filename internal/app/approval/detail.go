@@ -35,7 +35,7 @@ func (self detailKind) getMark() string {
 
 func (self detailKind) isList() bool { return self == addressDetail || self == settingDetail }
 
-func (self detailKind) draw(detail string, columns int) []string {
+func (self detailKind) draw(detail string, columns int, roots link.Roots) []string {
 	if detail == "" {
 		return nil
 	}
@@ -45,6 +45,9 @@ func (self detailKind) draw(detail string, columns int) []string {
 
 	mark := style.Subject(self.getMark())
 	lines := strings.Split(detail, "\n")
+	if self == textDetail {
+		lines = renderLinkedLines(detail, roots)
+	}
 	if !self.isList() {
 		return call.RenderGutterRows(mark, lines, max(columns, 1))
 	}
@@ -53,6 +56,14 @@ func (self detailKind) draw(detail string, columns int) []string {
 		rows = append(rows, call.RenderGutterRows(mark, []string{line}, max(columns, 1))...)
 	}
 	return rows
+}
+
+func renderLinkedLines(text string, roots link.Roots) []string {
+	lines := strings.Split(text, "\n")
+	for index, line := range lines {
+		lines[index] = link.Render(line, roots)
+	}
+	return lines
 }
 
 func findAddresses(command string, host string, port string) []string {

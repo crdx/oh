@@ -1223,7 +1223,7 @@ func (self *App) showInput(inputLine *edit.Input, draftColumns int) {
 		QueueHint:      queue.Hint,
 		IsQueueSending: queue.IsSending,
 		Feedback:       self.feedback.Render(tabWidth, self.getNow()),
-		Approval:       self.approvals.RenderRows(columns),
+		Approval:       self.approvals.RenderRows(columns, self.screen.GetLinkRoots()),
 		Rule:           self.chooseRuleStyle(),
 	}
 	block.Dropdown = self.renderDropdownRows(block, columns)
