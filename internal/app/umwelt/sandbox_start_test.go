@@ -2,53 +2,21 @@ package umwelt
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
-	"syscall"
 	"testing"
 
-	"crdx.org/oh/internal/sandbox"
+	"crdx.org/oh/internal/sandbox/keeper"
 )
 
-func TestAMachineWithoutNamespacesRefusesToStartUnlessUnconfined(t *testing.T) {
-	if err := sandbox.CheckAvailable(); err != nil {
-		t.Skip(err)
-	}
-
-	rig := newInteractiveRig(t, "Unconfined answer.")
-	run := func(arguments ...string) (string, error) {
-		withoutNamespaces := `echo 0 > /proc/sys/user/max_net_namespaces && exec "$0" "$@"`
-		command := exec.CommandContext(t.Context(), "/bin/sh", append([]string{"-c", withoutNamespaces, rig.binary}, arguments...)...) //nolint:gosec // running the binary under test
-		command.Env = rig.environment
-		command.Dir = rig.workspace
-		command.SysProcAttr = &syscall.SysProcAttr{
-			Cloneflags:  syscall.CLONE_NEWUSER,
-			UidMappings: []syscall.SysProcIDMap{{ContainerID: 0, HostID: os.Getuid(), Size: 1}},
-			GidMappings: []syscall.SysProcIDMap{{ContainerID: 0, HostID: os.Getgid(), Size: 1}},
-		}
-		output, err := command.CombinedOutput()
-		return string(output), err
-	}
-
-	output, err := run("-p", "-m", "opencode-go/fake", "a question")
-	if err == nil || !strings.Contains(output, "his machine cannot sandbox commands") || !strings.Contains(output, "--yolo") {
-		t.Errorf("got %v, want a refusal that says how to go on:\n%s", err, output)
-	}
-	if stored := rig.storedSessions(); len(stored) != 0 {
-		t.Errorf("a refused start stored %d sessions, want none", len(stored))
-	}
-
-	output, err = run("-p", "--yolo", "-m", "opencode-go/fake", "a question")
-	if err != nil || !strings.Contains(output, "Unconfined answer.") {
-		t.Errorf("got %v, want an unconfined session to need no namespaces:\n%s", err, output)
-	}
-}
-
 func TestSwitchingSessionsClosesTheSandboxOfTheLast(t *testing.T) {
-	if err := sandbox.CheckAvailable(); err != nil {
-		t.Skip(err)
+	keeperProcess, err := keeper.Open(t.Context())
+	if err != nil {
+		t.Skipf("the keeper is unavailable: %v", err)
+	}
+	if err := keeperProcess.Close(); err != nil {
+		t.Fatal(err)
 	}
 
 	rig := newInteractiveRig(t)

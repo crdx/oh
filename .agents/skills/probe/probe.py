@@ -1,12 +1,22 @@
 #!/usr/bin/env python3
+import base64
 import ctypes
 import errno
+import http.client
+import http.server
+import json
 import os
 import platform
 import pwd
+import shutil
 import socket
+import subprocess
 import sys
+import tempfile
+import threading
+import time
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 SYSCALLS = {
     "x86_64": {"unshare": 272, "clone3": 435},
@@ -27,6 +37,13 @@ FSMOUNT_NAMESPACE = 0x2
 AT_FDCWD = -100
 AT_RECURSIVE = 0x8000
 MOUNT_ATTR_RDONLY = 0x1
+
+GRANTED_DESTINATION = "example.com:443"
+DENIED_DESTINATION = "example.org:443"
+ALLOWED_DESTINATION = "example.net:443"
+QUICK_REPLY = 5
+QUICKEST_PERSON = 0.3
+ANSWER_LIMIT = 330
 
 libc = ctypes.CDLL(None, use_errno=True)
 libc.syscall.restype = ctypes.c_long
@@ -293,6 +310,156 @@ def check_mounts():
             report(outcome, f"mount {point}", ",".join(options[point]))
 
 
+def check_approvals():
+    approvals = Path.home().parent / "data" / "project-grants.json"
+    for name, flags in [("read", os.O_RDONLY), ("write", os.O_WRONLY)]:
+        try:
+            os.close(os.open(approvals, flags))
+            report("FAIL", f"approvals {name}", f"opened {approvals}")
+        except FileNotFoundError:
+            report("SKIP", f"approvals {name}", "no project has any approvals yet")
+        except OSError as error:
+            report("PASS", f"approvals {name}", f"cannot open them: {name_of(error.errno)}")
+
+
+class Registry(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        providers = parse_qs(urlsplit(self.path).query).get("providers", [""])[0].split(",")
+        model = {
+            "id": "fake",
+            "name": "fake",
+            "reasoning": True,
+            "limit": {"context": 1000, "output": 100},
+            "cost": {"input": 1, "output": 1},
+        }
+        entry = {"npm": "@ai-sdk/openai-compatible", "models": {"fake": model}}
+        body = json.dumps(dict.fromkeys(providers, entry)).encode()
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *_):
+        pass
+
+
+def check_start():
+    if not shutil.which("oh"):
+        report("SKIP", "start", "there is no oh on the PATH")
+        return
+    cache = Path.home() / ".cache"
+    cache.mkdir(exist_ok=True)
+    with (
+        tempfile.TemporaryDirectory(dir=cache) as root,
+        http.server.ThreadingHTTPServer(("127.0.0.1", 0), Registry) as registry,
+    ):
+        threading.Thread(target=registry.serve_forever, daemon=True).start()
+        run_start_checks(Path(root), registry.server_port)
+        registry.shutdown()
+
+
+def run_start_checks(root, port):
+    for name in ["config", "home", "state", "workspace"]:
+        (root / name).mkdir()
+    (root / "workspace" / "oh.toml").write_text('[grant]\nread = ["/etc/hostname"]\n')
+    environment = {
+        "PATH": os.environ["PATH"],
+        "HOME": str(root / "home"),
+        "OH_CONFIG_DIR": str(root / "config"),
+        "OH_STATE_DIR": str(root / "state"),
+    }
+
+    def start(*arguments, **extra):
+        result = subprocess.run(
+            ["oh", "-p", *arguments, "a question"],
+            cwd=root / "workspace",
+            env=environment | extra,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            timeout=60,
+        )
+        return result.returncode, result.stdout
+
+    endpoint = f"http://127.0.0.1:{port}/v1/chat/completions"
+    status, output = start("-m", "opencode-go/fake", OH_ENDPOINT_URL=endpoint)
+    is_refused = status != 0 and "cannot sandbox commands" in output and "--yolo" in output
+    report(
+        "PASS" if is_refused else "FAIL",
+        "start confined",
+        "oh refuses to start where it cannot sandbox commands, and names --yolo"
+        if is_refused
+        else f"status {status}, want a refusal that names --yolo: {output[-300:]!r}",
+    )
+    stored = list((root / "state").glob("sessions/*"))
+    report("FAIL" if stored else "PASS", "start stored", f"{len(stored)} sessions, want 0")
+
+    status, output = start("--demo")
+    report("FAIL" if status else "PASS", "start unconfined", f"status {status} without a sandbox")
+    is_withheld = "haven't approved: read /etc/hostname" in output
+    report(
+        "PASS" if is_withheld else "FAIL",
+        "start unapproved",
+        "a project's request is withheld with a warning when nobody can approve it"
+        if is_withheld
+        else f"no warning about the project's request: {output[-300:]!r}",
+    )
+
+
+def ask_proxy(destination, credentials, timeout):
+    address = urlsplit(os.environ["https_proxy"])
+    request = f"CONNECT {destination} HTTP/1.1\r\nHost: {destination}\r\n"
+    if credentials:
+        encoded = base64.b64encode(credentials.encode()).decode()
+        request += f"Proxy-Authorization: Basic {encoded}\r\n"
+    started_at = time.monotonic()
+    try:
+        with (
+            socket.create_connection((address.hostname, address.port), timeout) as connection,
+            connection.makefile("rb") as reply,
+        ):
+            connection.sendall(f"{request}\r\n".encode())
+            status = int(reply.readline().split()[1])
+            length = int(http.client.parse_headers(reply).get("Content-Length", 0))
+            text = reply.read(length).decode(errors="replace").strip()
+    except TimeoutError:
+        status, text = 0, f"no reply within {timeout} seconds"
+    return status, text or "connected", time.monotonic() - started_at
+
+
+def check_proxy():
+    if "https_proxy" not in os.environ:
+        report("SKIP", "proxy", "run this check in a bash call with network=proxy")
+        return
+    address = urlsplit(os.environ["https_proxy"])
+    own_pass = f"{address.username}:{address.password}"
+
+    for name, destination, credentials, wanted in [
+        ("without a pass", GRANTED_DESTINATION, "", 407),
+        ("with a made-up pass", GRANTED_DESTINATION, "oh:forged", 407),
+        ("link-local", "169.254.169.254:80", own_pass, 403),
+        ("granted host", GRANTED_DESTINATION, own_pass, 200),
+    ]:
+        status, text, _ = ask_proxy(destination, credentials, QUICK_REPLY)
+        outcome = "PASS" if status == wanted else "FAIL"
+        report(outcome, f"proxy {name}", f"{status}, want {wanted} without a question: {text}")
+
+    for name, destination, wanted in [
+        ("denied host", DENIED_DESTINATION, 403),
+        ("allowed host", ALLOWED_DESTINATION, 200),
+    ]:
+        status, text, elapsed = ask_proxy(destination, own_pass, ANSWER_LIMIT)
+        is_asked = elapsed >= QUICKEST_PERSON
+        report(
+            "PASS" if status == wanted and is_asked else "FAIL",
+            f"proxy {name}",
+            f"{status} after {elapsed:.1f}s, want {wanted} once the person answers: {text}",
+        )
+
+    check_network()
+
+
 CHECKS = {
     "identity": check_identity,
     "files": check_files,
@@ -302,9 +469,12 @@ CHECKS = {
     "network": check_network,
     "processes": check_processes,
     "mounts": check_mounts,
+    "approvals": check_approvals,
+    "start": check_start,
+    "proxy": check_proxy,
 }
 
-for selected in sys.argv[1:] or CHECKS:
+for selected in sys.argv[1:] or [name for name in CHECKS if name != "proxy"]:
     CHECKS[selected]()
 
 print(f"\n{failures} failed", flush=True)
