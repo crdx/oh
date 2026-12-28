@@ -37,7 +37,7 @@ func TestGoldenTaskCompletionsShowTheirOriginatingTool(t *testing.T) {
 				StartedAt:    startedAt,
 				EndedAt:      startedAt.Add(14*time.Second + test.questionWait),
 				QuestionWait: test.questionWait,
-				Invocation:   &tasks.Invocation{Arguments: `{"intent":"Rechecking offline command contracts"}`},
+				Invocation:   &tasks.Invocation{Arguments: `{"intent":"rechecking offline command contracts"}`},
 			},
 			IsFinal: true,
 		})

@@ -645,7 +645,7 @@ func drawTaskRow(snapshot tasks.Snapshot, isFinal bool, columns int) string {
 
 func TestATaskRowLeadsWithItsIntentLikeTheCallThatStartedIt(t *testing.T) {
 	snapshot := tasks.Snapshot{
-		Invocation: &tasks.Invocation{Arguments: `{"command":"go build ./...","intent":"Building every package once more"}`},
+		Invocation: &tasks.Invocation{Arguments: `{"command":"go build ./...","intent":"building every package once more"}`},
 		ID:         "build",
 		ToolName:   "bash",
 		Run:        1,

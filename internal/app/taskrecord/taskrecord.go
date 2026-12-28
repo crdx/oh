@@ -15,6 +15,7 @@ import (
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/tool"
 )
 
 const (
@@ -149,7 +150,7 @@ func (self Completion) GetIntent() string {
 	if json.Unmarshal([]byte(self.Snapshot.Invocation.Arguments), &arguments) != nil {
 		return ""
 	}
-	return strutil.Flatten(arguments.Intent)
+	return tool.FormatIntent(strutil.Flatten(arguments.Intent))
 }
 
 func (self Completion) GetTimeTaken() (time.Duration, bool) {
