@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.47.3] — 2026-12-28
+
+- Ask for approval by base domain
+- Use the best non-Astra model for lookup
+
 ## [0.47.2] — 2026-12-28
 
 - Stop auto-denying the project-level oh.toml approval
