@@ -68,6 +68,22 @@ func TestADestinationDrawsItsIntentAndAddresses(t *testing.T) {
 	}
 }
 
+func TestAnIntentIsDrawnAsReasoningOnEveryRow(t *testing.T) {
+	const text = "text"
+	opening, _, _ := strings.Cut(style.Reasoning(text), text)
+
+	rows := drawIntent("fetch the example page to check it answers", 24)
+	want := []string{"fetch the example page", "to check it answers"}
+	if !slices.Equal(plainRows(rows), want) {
+		t.Fatalf("got rows %q, want %q", rows, want)
+	}
+	for index, row := range rows {
+		if !strings.HasPrefix(row, opening+want[index]) {
+			t.Errorf("row %q is not drawn as reasoning", row)
+		}
+	}
+}
+
 func TestADestinationItsCommandDoesNotNameStandsAlone(t *testing.T) {
 	requireRows(t, standing(ForDestination("./deploy.sh", "", "example.com", "443")), 60, []string{
 		"Allow example.com?",

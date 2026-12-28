@@ -128,7 +128,7 @@ fetch both pages\e[K\r
 === network approval ===
 \e[?2026h\e[?25l\e[?7l\r\e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\r
 what is out there?\e[K\r
-\e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[18C\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\rChecking what the status endpoint reports\e[K\r
+\e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[18C\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\r\e[3m\e[38;2;150;152;150mChecking what the status endpoint reports\e[0m\e[0m\e[K\r
 \e[K\r
 \e[38;2;192;128;80m→\e[0m https://example.com/status\e[K\r
 \e[K\r

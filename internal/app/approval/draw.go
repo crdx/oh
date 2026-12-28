@@ -123,7 +123,7 @@ func drawIntent(intent string, columns int) []string {
 	if intent = strutil.Flatten(intent); intent == "" {
 		return nil
 	}
-	return width.Wrap(intent, columns)
+	return width.Wrap(style.Reasoning(intent), columns)
 }
 
 func drawField(labelStyle style.Style, name string, value string, editor *edit.Input, columns int) ([]string, int) {

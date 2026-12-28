@@ -1,9 +1,9 @@
 === 018 columns resolved=false ===
 \e[?2026h\e[?25l\e[?7l\r\e[38;2;150;152;150m───\e[0m GPTA\e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m%\e[0m \e[38;2;150;152;150m──\e[0m\r
 \e[K\r
-\e[38;2;150;152;150m──────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m──\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m──\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[1B\rChecking a fixed\e[K\r
-generic browser\e[K\r
-header\e[K\r
+\e[38;2;150;152;150m──────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m──\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m──\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[1B\r\e[3m\e[38;2;150;152;150mChecking a fixed\e[0m\e[K\r
+\e[3m\e[38;2;150;152;150mgeneric browser\e[0m\e[K\r
+\e[3m\e[38;2;150;152;150mheader\e[0m\e[0m\e[K\r
 \e[K\r
 \e[38;2;192;128;80m→\e[0m https://example.\r
       com\e[K\r
@@ -13,9 +13,9 @@ header\e[K\r
 === 018 columns resolved=true ===
 \e[?2026h\e[?25l\e[?7l\r\e[38;2;150;152;150m───\e[0m GPTA\e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m%\e[0m \e[38;2;150;152;150m──\e[0m\r
 \e[K\r
-\e[38;2;150;152;150m──────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m──\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m──\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[1B\rChecking a fixed\e[K\r
-generic browser\e[K\r
-header\e[K\r
+\e[38;2;150;152;150m──────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m──\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m──\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[1B\r\e[3m\e[38;2;150;152;150mChecking a fixed\e[0m\e[K\r
+\e[3m\e[38;2;150;152;150mgeneric browser\e[0m\e[K\r
+\e[3m\e[38;2;150;152;150mheader\e[0m\e[0m\e[K\r
 \e[K\r
 \e[38;2;192;128;80m→\e[0m https://example.\r
       com\e[K\r
@@ -25,9 +25,9 @@ header\e[K\r
 === 019 columns resolved=false ===
 \e[?2026h\e[?25l\e[?7l\r\e[38;2;150;152;150m────\e[0m GPTA\e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m%\e[0m \e[38;2;150;152;150m──\e[0m\r
 \e[K\r
-\e[38;2;150;152;150m───────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m──\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m───\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\rChecking a fixed\e[K\r
-generic browser\e[K\r
-header\e[K\r
+\e[38;2;150;152;150m───────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m──\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m───\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\r\e[3m\e[38;2;150;152;150mChecking a fixed\e[0m\e[K\r
+\e[3m\e[38;2;150;152;150mgeneric browser\e[0m\e[K\r
+\e[3m\e[38;2;150;152;150mheader\e[0m\e[0m\e[K\r
 \e[K\r
 \e[38;2;192;128;80m→\e[0m https://example.c\r
       om\e[K\r
@@ -37,9 +37,9 @@ header\e[K\r
 === 019 columns resolved=true ===
 \e[?2026h\e[?25l\e[?7l\r\e[38;2;150;152;150m────\e[0m GPTA\e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m%\e[0m \e[38;2;150;152;150m──\e[0m\r
 \e[K\r
-\e[38;2;150;152;150m───────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m──\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m───\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\rChecking a fixed\e[K\r
-generic browser\e[K\r
-header\e[K\r
+\e[38;2;150;152;150m───────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m──\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m───\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\r\e[3m\e[38;2;150;152;150mChecking a fixed\e[0m\e[K\r
+\e[3m\e[38;2;150;152;150mgeneric browser\e[0m\e[K\r
+\e[3m\e[38;2;150;152;150mheader\e[0m\e[0m\e[K\r
 \e[K\r
 \e[38;2;192;128;80m→\e[0m https://example.c\r
       om\e[K\r
@@ -49,8 +49,8 @@ header\e[K\r
 === 028 columns resolved=false ===
 \e[?2026h\e[?25l\e[?7l\r\e[38;2;150;152;150m\e[0m GPT Astra \e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m·▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m%\e[0m \e[38;2;150;152;150m──\e[0m\r
 \e[K\r
-\e[38;2;150;152;150m────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m──────\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m─\e[0m 37\e[38;2;150;152;150m%\e[0m \e[38;2;207;173;0m──\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\rChecking a fixed generic\e[K\r
-browser header\e[K\r
+\e[38;2;150;152;150m────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m──────\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m─\e[0m 37\e[38;2;150;152;150m%\e[0m \e[38;2;207;173;0m──\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\r\e[3m\e[38;2;150;152;150mChecking a fixed generic\e[0m\e[K\r
+\e[3m\e[38;2;150;152;150mbrowser header\e[0m\e[0m\e[K\r
 \e[K\r
 \e[38;2;192;128;80m→\e[0m https://example.com\e[K\r
 \e[K\r
@@ -59,8 +59,8 @@ browser header\e[K\r
 === 028 columns resolved=true ===
 \e[?2026h\e[?25l\e[?7l\r\e[38;2;150;152;150m\e[0m GPT Astra \e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m·▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m%\e[0m \e[38;2;150;152;150m──\e[0m\r
 \e[K\r
-\e[38;2;150;152;150m────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m──────\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m─\e[0m 37\e[38;2;150;152;150m%\e[0m \e[38;2;207;173;0m──\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\rChecking a fixed generic\e[K\r
-browser header\e[K\r
+\e[38;2;150;152;150m────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m──────\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m─\e[0m 37\e[38;2;150;152;150m%\e[0m \e[38;2;207;173;0m──\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\r\e[3m\e[38;2;150;152;150mChecking a fixed generic\e[0m\e[K\r
+\e[3m\e[38;2;150;152;150mbrowser header\e[0m\e[0m\e[K\r
 \e[K\r
 \e[38;2;192;128;80m→\e[0m https://example.com\e[K\r
 \e[K\r
@@ -69,7 +69,7 @@ browser header\e[K\r
 === 048 columns resolved=false ===
 \e[?2026h\e[?25l\e[?7l\r\e[38;2;150;152;150m──\e[0m ·✦· \e[38;2;150;152;150m───\e[0m GPT Astra \e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m·▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m% \e[0m337\e[38;2;150;152;150mK/\e[0m922\e[38;2;150;152;150mK\e[0m \e[38;2;150;152;150m──\e[0m\r
 \e[K\r
-\e[38;2;150;152;150m────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m─\e[0m GPT Astra \e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m·▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m% \e[0m337\e[38;2;150;152;150mK\e[0m \e[38;2;207;173;0m──\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\rChecking a fixed generic browser header\e[K\r
+\e[38;2;150;152;150m────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m─\e[0m GPT Astra \e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m·▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m% \e[0m337\e[38;2;150;152;150mK\e[0m \e[38;2;207;173;0m──\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\r\e[3m\e[38;2;150;152;150mChecking a fixed generic browser header\e[0m\e[0m\e[K\r
 \e[K\r
 \e[38;2;192;128;80m→\e[0m https://example.com\e[K\r
 \e[K\r
@@ -78,7 +78,7 @@ browser header\e[K\r
 === 048 columns resolved=true ===
 \e[?2026h\e[?25l\e[?7l\r\e[38;2;150;152;150m──\e[0m ·✦· \e[38;2;150;152;150m───\e[0m GPT Astra \e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m·▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m% \e[0m337\e[38;2;150;152;150mK/\e[0m922\e[38;2;150;152;150mK\e[0m \e[38;2;150;152;150m──\e[0m\r
 \e[K\r
-\e[38;2;150;152;150m────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m─\e[0m GPT Astra \e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m·▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m% \e[0m337\e[38;2;150;152;150mK\e[0m \e[38;2;207;173;0m──\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\rChecking a fixed generic browser header\e[K\r
+\e[38;2;150;152;150m────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m─\e[0m GPT Astra \e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m·▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m% \e[0m337\e[38;2;150;152;150mK\e[0m \e[38;2;207;173;0m──\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\r\e[3m\e[38;2;150;152;150mChecking a fixed generic browser header\e[0m\e[0m\e[K\r
 \e[K\r
 \e[38;2;192;128;80m→\e[0m https://example.com\e[K\r
 \e[K\r
@@ -87,7 +87,7 @@ browser header\e[K\r
 === 080 columns resolved=false ===
 \e[?2026h\e[?25l\e[?7l\r\e[38;2;150;152;150m──\e[0m ·✦· \e[38;2;150;152;150m─\e[0m rxw snlg c \e[38;2;150;152;150m─\e[0m fallback-1 \e[38;2;150;152;150m─────────\e[0m GPT Astra \e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m·▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m% \e[0m337\e[38;2;150;152;150mK/\e[0m922\e[38;2;150;152;150mK\e[0m \e[38;2;150;152;150m──\e[0m\r
 \e[K\r
-\e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m──\e[0m ·✦· \e[38;2;150;152;150m─\e[0m rxw snlg c \e[38;2;207;173;0m───────\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m─\e[0m GPT Astra \e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m·▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m% \e[0m337\e[38;2;150;152;150mK/\e[0m922\e[38;2;150;152;150mK\e[0m \e[38;2;207;173;0m──\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\rChecking a fixed generic browser header\e[K\r
+\e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m──\e[0m ·✦· \e[38;2;150;152;150m─\e[0m rxw snlg c \e[38;2;207;173;0m───────\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m─\e[0m GPT Astra \e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m·▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m% \e[0m337\e[38;2;150;152;150mK/\e[0m922\e[38;2;150;152;150mK\e[0m \e[38;2;207;173;0m──\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\r\e[3m\e[38;2;150;152;150mChecking a fixed generic browser header\e[0m\e[0m\e[K\r
 \e[K\r
 \e[38;2;192;128;80m→\e[0m https://example.com\e[K\r
 \e[K\r
@@ -96,7 +96,7 @@ browser header\e[K\r
 === 080 columns resolved=true ===
 \e[?2026h\e[?25l\e[?7l\r\e[38;2;150;152;150m──\e[0m ·✦· \e[38;2;150;152;150m─\e[0m rxw snlg c \e[38;2;150;152;150m─\e[0m fallback-1 \e[38;2;150;152;150m─────────\e[0m GPT Astra \e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m·▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m% \e[0m337\e[38;2;150;152;150mK/\e[0m922\e[38;2;150;152;150mK\e[0m \e[38;2;150;152;150m──\e[0m\r
 \e[K\r
-\e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m──\e[0m ·✦· \e[38;2;150;152;150m─\e[0m rxw snlg c \e[38;2;207;173;0m───────\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m─\e[0m GPT Astra \e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m·▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m% \e[0m337\e[38;2;150;152;150mK/\e[0m922\e[38;2;150;152;150mK\e[0m \e[38;2;207;173;0m──\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\rChecking a fixed generic browser header\e[K\r
+\e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m──\e[0m ·✦· \e[38;2;150;152;150m─\e[0m rxw snlg c \e[38;2;207;173;0m───────\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m─\e[0m GPT Astra \e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m·▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m% \e[0m337\e[38;2;150;152;150mK/\e[0m922\e[38;2;150;152;150mK\e[0m \e[38;2;207;173;0m──\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\r\e[3m\e[38;2;150;152;150mChecking a fixed generic browser header\e[0m\e[0m\e[K\r
 \e[K\r
 \e[38;2;192;128;80m→\e[0m https://example.com\e[K\r
 \e[K\r
@@ -105,7 +105,7 @@ browser header\e[K\r
 === 120 columns resolved=false ===
 \e[?2026h\e[?25l\e[?7l\r\e[38;2;150;152;150m──\e[0m ·✦· \e[38;2;150;152;150m─\e[0m rxw snlg c \e[38;2;150;152;150m─\e[0m fallback-1 \e[38;2;150;152;150m─\e[0m r[log] \e[38;2;150;152;150m─────────\e[0m ordinary centre \e[38;2;150;152;150m──────────────\e[0m GPT Astra \e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m·▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m% \e[0m337\e[38;2;150;152;150mK/\e[0m922\e[38;2;150;152;150mK\e[0m \e[38;2;150;152;150m──\e[0m\r
 \e[K\r
-\e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m──\e[0m ·✦· \e[38;2;150;152;150m─\e[0m rxw snlg c \e[38;2;150;152;150m─\e[0m fallback-1 \e[38;2;150;152;150m─\e[0m r[log] \e[38;2;207;173;0m───────────\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m───────────────\e[0m GPT Astra \e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m·▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m% \e[0m337\e[38;2;150;152;150mK/\e[0m922\e[38;2;150;152;150mK\e[0m \e[38;2;207;173;0m──\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\rChecking a fixed generic browser header\e[K\r
+\e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m──\e[0m ·✦· \e[38;2;150;152;150m─\e[0m rxw snlg c \e[38;2;150;152;150m─\e[0m fallback-1 \e[38;2;150;152;150m─\e[0m r[log] \e[38;2;207;173;0m───────────\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m───────────────\e[0m GPT Astra \e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m·▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m% \e[0m337\e[38;2;150;152;150mK/\e[0m922\e[38;2;150;152;150mK\e[0m \e[38;2;207;173;0m──\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\r\e[3m\e[38;2;150;152;150mChecking a fixed generic browser header\e[0m\e[0m\e[K\r
 \e[K\r
 \e[38;2;192;128;80m→\e[0m https://example.com\e[K\r
 \e[K\r
@@ -114,7 +114,7 @@ browser header\e[K\r
 === 120 columns resolved=true ===
 \e[?2026h\e[?25l\e[?7l\r\e[38;2;150;152;150m──\e[0m ·✦· \e[38;2;150;152;150m─\e[0m rxw snlg c \e[38;2;150;152;150m─\e[0m fallback-1 \e[38;2;150;152;150m─\e[0m r[log] \e[38;2;150;152;150m─────────\e[0m ordinary centre \e[38;2;150;152;150m──────────────\e[0m GPT Astra \e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m·▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m% \e[0m337\e[38;2;150;152;150mK/\e[0m922\e[38;2;150;152;150mK\e[0m \e[38;2;150;152;150m──\e[0m\r
 \e[K\r
-\e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m──\e[0m ·✦· \e[38;2;150;152;150m─\e[0m rxw snlg c \e[38;2;150;152;150m─\e[0m fallback-1 \e[38;2;150;152;150m─\e[0m r[log] \e[38;2;207;173;0m───────────\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m───────────────\e[0m GPT Astra \e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m·▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m% \e[0m337\e[38;2;150;152;150mK/\e[0m922\e[38;2;150;152;150mK\e[0m \e[38;2;207;173;0m──\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\rChecking a fixed generic browser header\e[K\r
+\e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[1A\r\e[38;2;207;173;0m──\e[0m ·✦· \e[38;2;150;152;150m─\e[0m rxw snlg c \e[38;2;150;152;150m─\e[0m fallback-1 \e[38;2;150;152;150m─\e[0m r[log] \e[38;2;207;173;0m───────────\e[0m \e[38;2;150;152;150mdenies in 1m\e[0m \e[38;2;207;173;0m───────────────\e[0m GPT Astra \e[38;2;150;152;150m6\e[0m \e[38;2;150;152;150m·▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m 37\e[38;2;150;152;150m% \e[0m337\e[38;2;150;152;150mK/\e[0m922\e[38;2;150;152;150mK\e[0m \e[38;2;207;173;0m──\e[0m\e[1B\r\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\e[1B\r\e[3m\e[38;2;150;152;150mChecking a fixed generic browser header\e[0m\e[0m\e[K\r
 \e[K\r
 \e[38;2;192;128;80m→\e[0m https://example.com\e[K\r
 \e[K\r
