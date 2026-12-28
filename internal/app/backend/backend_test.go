@@ -415,9 +415,6 @@ func TestEveryConnectionCarriesAWebSearchClient(t *testing.T) {
 		if client.Search.URL != address {
 			t.Errorf("%s: search asks %q, want %q", providerName, client.Search.URL, address)
 		}
-		if client.Search.Model != webSearchModel {
-			t.Errorf("%s: search asks %q, want %q", providerName, client.Search.Model, webSearchModel)
-		}
 	}
 }
 

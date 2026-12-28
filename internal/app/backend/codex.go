@@ -6,8 +6,6 @@ import (
 	"crdx.org/oh/internal/app/model"
 )
 
-const webSearchModel = "gpt-5.6-terra"
-
 func connectCodex(choice model.Choice, selection model.Selection, endpoint string) (*Connection, error) {
 	tokens, address := resolveCodexCredentials(endpoint)
 
@@ -18,12 +16,7 @@ func connectCodex(choice model.Choice, selection model.Selection, endpoint strin
 	client.URL = address
 	client.IsFast = selection.IsFast
 
-	search, err := newSearchClient(tokens, address)
-	if err != nil {
-		return nil, err
-	}
-
-	return &Connection{Client: client, ToolsText: codex.FormatTools, Search: search}, nil
+	return &Connection{Client: client, ToolsText: codex.FormatTools, Search: newSearchClient(tokens, address)}, nil
 }
 
 func resolveCodexCredentials(endpoint string) (codex.TokenSource, string) {
@@ -34,12 +27,9 @@ func resolveCodexCredentials(endpoint string) (codex.TokenSource, string) {
 	return codex.OpenStoredCredentials(), codex.Endpoint
 }
 
-func newSearchClient(tokens codex.TokenSource, address string) (*codex.SearchClient, error) {
-	search, err := codex.NewSearch(tokens, webSearchModel)
-	if err != nil {
-		return nil, err
-	}
+func newSearchClient(tokens codex.TokenSource, address string) *codex.SearchClient {
+	search := codex.NewSearch(tokens)
 	search.URL = address
 
-	return search, nil
+	return search
 }

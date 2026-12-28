@@ -1,5 +1,7 @@
 === large search ===
+GET /v1/codex/models
 POST /v1/codex/responses
+model: fake
 content-encoding: zstd
 query unchanged: true
 answer: Search works.

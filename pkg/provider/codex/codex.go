@@ -40,8 +40,8 @@ func Authenticate(model string, effort string) (*Client, error) {
 	return New(OpenStoredCredentials(), model, effort)
 }
 
-func NewSearch(tokens TokenSource, model string) (*SearchClient, error) {
-	return responses.NewSearch(tokens, model)
+func NewSearch(tokens TokenSource) *SearchClient {
+	return responses.NewSearch(tokens)
 }
 
 func SupportsResponses(id string) bool {

@@ -346,7 +346,8 @@ func (self *Client) buildHeaders(token Token) http.Header {
 }
 
 func (self *Client) buildCodexHeaders(token Token) http.Header {
-	header := buildRequestHeaders(token, self.session, formatRoutingHint(self.Model, self.getServiceTier()))
+	header := buildRequestHeaders(token, self.session)
+	header.Set(routingHintHeader, formatRoutingHint(self.Model, self.getServiceTier()))
 	header.Set(excludeHeader, excludedFields)
 	header.Set(excludeStreamFieldsHeader, excludedStreamFields)
 

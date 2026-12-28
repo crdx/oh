@@ -316,22 +316,23 @@ func TestGoldenCodexSearchCompression(t *testing.T) {
 		endpoint := sim.New(&sim.Scenario{Model: "fake", Turns: []sim.Turn{{Say: "Search works."}}})
 		requests := make(chan *http.Request, 1)
 		bodies := make(chan []byte, 1)
+		var sent []string
 		server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 			body, err := sim.ReadBody(request)
 			if err != nil {
 				t.Error(err)
 			}
-			requests <- request.Clone(request.Context())
-			bodies <- body
+			sent = append(sent, request.Method+" "+request.URL.Path)
+			if request.Method == http.MethodPost {
+				requests <- request.Clone(request.Context())
+				bodies <- body
+			}
 			request.Header.Del("Content-Encoding")
 			request.Body = io.NopCloser(bytes.NewReader(body))
 			endpoint.ServeHTTP(writer, request)
 		}))
 		defer server.Close()
-		client, err := codex.NewSearch(codex.BuildStatic("test-token", "test-account"), "fake")
-		if err != nil {
-			t.Fatal(err)
-		}
+		client := codex.NewSearch(codex.BuildStatic("test-token", "test-account"))
 		client.URL = endpoint.ListAddresses(server.URL)[sim.Responses]
 		answer, err := client.Search(t.Context(), query)
 		if err != nil {
@@ -340,6 +341,7 @@ func TestGoldenCodexSearchCompression(t *testing.T) {
 		request := <-requests
 		body := <-bodies
 		var payload struct {
+			Model string `json:"model"`
 			Input []struct {
 				Content string `json:"content"`
 			} `json:"input"`
@@ -351,7 +353,10 @@ func TestGoldenCodexSearchCompression(t *testing.T) {
 		if request.Header.Get("Content-Encoding") != "zstd" || !isQuerySame || answer != "Search works." {
 			t.Fatalf("unexpected search: encoding %q, query unchanged %t, answer %q", request.Header.Get("Content-Encoding"), isQuerySame, answer)
 		}
-		return fmt.Sprintf("POST %s\ncontent-encoding: %s\nquery unchanged: %t\nanswer: %s\n", request.URL.Path, request.Header.Get("Content-Encoding"), isQuerySame, answer)
+		return fmt.Sprintf(
+			"%s\nmodel: %s\ncontent-encoding: %s\nquery unchanged: %t\nanswer: %s\n",
+			strings.Join(sent, "\n"), payload.Model, request.Header.Get("Content-Encoding"), isQuerySame, answer,
+		)
 	}}
 	compareWithGolden(t, "codex-search-compression", ".txt", passes)
 }

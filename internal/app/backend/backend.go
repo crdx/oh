@@ -77,9 +77,7 @@ func Connect(choice model.Choice, selection model.Selection, endpoints EndpointS
 
 	if connection.Search == nil {
 		tokens, address := resolveCodexCredentials(endpoints.OverrideURL)
-		if connection.Search, err = newSearchClient(tokens, address); err != nil {
-			return nil, err
-		}
+		connection.Search = newSearchClient(tokens, address)
 	}
 
 	return connection, nil

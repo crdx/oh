@@ -2,8 +2,11 @@ package responses
 
 import (
 	"context"
+	"net/http"
+	"slices"
 	"strings"
 
+	"crdx.org/oh/internal/req"
 	"crdx.org/oh/pkg/agent"
 )
 
@@ -37,6 +40,7 @@ type listedModel struct {
 	Slug          string           `json:"slug"`
 	DisplayName   string           `json:"display_name"`
 	Visibility    string           `json:"visibility"`
+	Priority      int              `json:"priority"`
 	ContextWindow int              `json:"context_window"`
 	Levels        []reasoningLevel `json:"supported_reasoning_levels"`
 }
@@ -65,6 +69,46 @@ func (self listedModel) listEfforts() []string {
 	return efforts
 }
 
+func (self listedModel) takesEffort(effort string) bool {
+	return len(self.Levels) == 0 || slices.Contains(self.listEfforts(), effort)
+}
+
+func (self listedModel) isInFamily(family string) bool {
+	return slices.Contains(strings.Split(self.Slug, "-"), family)
+}
+
+type catalogue struct {
+	Models []listedModel `json:"models"`
+
+	Data []struct {
+		ID string `json:"id"`
+	} `json:"data"`
+}
+
+func (self catalogue) findBestModel(effort string, avoidedFamily string) (string, bool) {
+	var best listedModel
+
+	for _, model := range self.Models {
+		if !model.isPickable() || !model.takesEffort(effort) || model.isInFamily(avoidedFamily) {
+			continue
+		}
+		if best.Slug == "" || model.Priority < best.Priority {
+			best = model
+		}
+	}
+
+	return best.Slug, best.Slug != ""
+}
+
+func fetchCatalogue(
+	ctx context.Context, requests *req.Client, address string, header http.Header,
+) (catalogue, error) {
+	var listing catalogue
+	err := requests.Get(ctx, address+"?client_version="+ClientVersion, header, &listing)
+
+	return listing, err
+}
+
 func (self *Client) ListModels(ctx context.Context) ([]agent.Model, error) {
 	address, listable := resolveModelsAddress(self.URL)
 	if !listable {
@@ -76,22 +120,14 @@ func (self *Client) ListModels(ctx context.Context) ([]agent.Model, error) {
 		return nil, err
 	}
 
-	var payload struct {
-		Models []listedModel `json:"models"`
-
-		Data []struct {
-			ID string `json:"id"`
-		} `json:"data"`
-	}
-
-	address += "?client_version=" + ClientVersion
-	if err := self.buildObservedRequests().Get(ctx, address, self.buildHeaders(token), &payload); err != nil {
+	listing, err := fetchCatalogue(ctx, self.buildObservedRequests(), address, self.buildHeaders(token))
+	if err != nil {
 		return nil, err
 	}
 
-	models := make([]agent.Model, 0, len(payload.Models)+len(payload.Data))
+	models := make([]agent.Model, 0, len(listing.Models)+len(listing.Data))
 
-	for _, model := range payload.Models {
+	for _, model := range listing.Models {
 		if model.isPickable() {
 			models = append(models, agent.Model{
 				ID:                  model.Slug,
@@ -102,7 +138,7 @@ func (self *Client) ListModels(ctx context.Context) ([]agent.Model, error) {
 		}
 	}
 
-	for _, model := range payload.Data {
+	for _, model := range listing.Data {
 		if model.ID != "" {
 			models = append(models, agent.Model{ID: model.ID})
 		}
