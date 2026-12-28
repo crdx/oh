@@ -11,6 +11,7 @@ const message = "ask through internal/app/approval, so every approval uses the s
 var promptOwners = map[string]string{
 	"menu.ChooseIndex":         "internal/app/onboarding/",
 	"tr.DenyOption":            "internal/app/approval/",
+	"tr.AllowOption":           "internal/app/approval/",
 	"tr.AllowOnceOption":       "internal/app/approval/",
 	"tr.AllowForMinutesOption": "internal/app/approval/",
 	"tr.AllowForSessionOption": "internal/app/approval/",

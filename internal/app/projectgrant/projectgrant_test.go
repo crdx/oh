@@ -79,16 +79,26 @@ func (self *fixture) options(requested shell.Paths) Options {
 	}
 }
 
-func (self *fixture) answer(requested shell.Paths, isApproved bool) shell.Paths {
+func (self *fixture) answer(requested shell.Paths, choice approval.Choice) shell.Paths {
 	self.t.Helper()
 
 	options := self.options(requested)
 	options.CanAsk = true
-	options.Ask = func(prompt approval.Prompt) (bool, error) {
+	options.Ask = func(prompt approval.Prompt) (approval.Choice, error) {
 		self.draw(prompt)
-		return isApproved, nil
+		return choice, nil
 	}
 	return self.review(options)
+}
+
+func writeCommand(t *testing.T, setting any) config.ToolCommand {
+	t.Helper()
+
+	var command config.ToolCommand
+	if err := command.UnmarshalTOML(setting); err != nil {
+		t.Fatal(err)
+	}
+	return command
 }
 
 func (self *fixture) draw(prompt approval.Prompt) {
@@ -110,9 +120,9 @@ func (self *fixture) startQuietly(requested shell.Paths) shell.Paths {
 
 	options := self.options(requested)
 	options.CanAsk = true
-	options.Ask = func(approval.Prompt) (bool, error) {
+	options.Ask = func(approval.Prompt) (approval.Choice, error) {
 		self.t.Fatalf("approved access was asked about again:\n%s", self.screen.String())
-		return false, nil
+		return approval.Deny, nil
 	}
 	return self.review(options)
 }
@@ -157,17 +167,21 @@ func TestGoldenTheApprovalQuestion(t *testing.T) {
 	self.caps = "wna"
 	self.skills = []string{self.path("skills")}
 	self.hosts = []string{"proxy.golang.org", "*.example.com:443"}
-	self.tools = []config.ProjectTool{{Name: "deploy", Command: "./scripts/deploy.sh --all", Digest: "1"}}
+	self.tools = []config.ProjectTool{{Name: "deploy", Command: writeCommand(t, "./scripts/deploy.sh --all"), Digest: "1"}}
 	self.screen.WriteString("--- the first start, declined ---\n")
-	self.answer(requested, false)
+	self.answer(requested, approval.Deny)
 	self.screen.WriteString("--- the next start, approved ---\n")
-	self.answer(requested, true)
+	self.answer(requested, approval.Allow)
 	self.screen.WriteString("--- after additions, with an edited script ---\n")
 	self.tools[0].Digest = "2"
-	self.tools = append(self.tools, config.ProjectTool{Name: "lint", Command: "make lint\nrm -rf ~", Digest: "1"})
-	self.caps = "wnag"
+	self.tools = append(
+		self.tools,
+		config.ProjectTool{Name: "lint", Command: writeCommand(t, "make lint\nrm -rf ~"), Digest: "1"},
+		config.ProjectTool{Name: "a\x1b[2K b", Command: writeCommand(t, []any{"python3", "build.py", "a \"b\""}), Digest: "1"},
+	)
+	self.caps = "wnagl"
 	requested.Write = append(requested.Write, self.path(".ssh"), self.path("\x1b[2Ksafe\u202e\nread  ~/notes"))
-	self.answer(requested, false)
+	self.answer(requested, approval.Deny)
 	self.screen.WriteString("--- with nobody to ask ---\n")
 	self.startUnattended(requested)
 	self.screen.WriteString(style.Strip(self.warnings.String()))
@@ -180,22 +194,35 @@ func TestOnlyApprovedAccessIsGranted(t *testing.T) {
 	first := shell.Paths{Read: []string{self.path("notes")}, Write: []string{self.path("cache")}}
 
 	requirePaths(t, self.startUnattended(first), shell.Paths{})
-	requirePaths(t, self.answer(first, false), shell.Paths{})
-	requirePaths(t, self.answer(first, true), first)
+	requirePaths(t, self.answer(first, approval.Deny), shell.Paths{})
+	requirePaths(t, self.answer(first, approval.Allow), first)
 	requirePaths(t, self.startQuietly(first), first)
 
 	widened := shell.Paths{Read: first.Read, Write: []string{self.path("cache"), self.path("notes")}}
-	requirePaths(t, self.answer(widened, false), first)
+	requirePaths(t, self.answer(widened, approval.Deny), first)
 	requirePaths(t, self.startUnattended(widened), first)
 
 	narrowed := shell.Paths{Read: first.Read}
 	requirePaths(t, self.startQuietly(narrowed), narrowed)
 }
 
+func TestAccessAllowedOnceIsAskedAboutAgain(t *testing.T) {
+	self := newFixture(t)
+	first := shell.Paths{Read: []string{self.path("notes")}}
+	widened := shell.Paths{Read: first.Read, Write: []string{self.path("cache")}}
+
+	requirePaths(t, self.answer(first, approval.AllowOnce), first)
+	requirePaths(t, self.startUnattended(first), shell.Paths{})
+
+	requirePaths(t, self.answer(first, approval.Allow), first)
+	requirePaths(t, self.answer(widened, approval.AllowOnce), widened)
+	requirePaths(t, self.startUnattended(widened), first)
+}
+
 func TestOnlyApprovedCapabilitiesAreGranted(t *testing.T) {
 	self := newFixture(t)
 	self.caps = "w"
-	self.answer(shell.Paths{}, true)
+	self.answer(shell.Paths{}, approval.Allow)
 
 	options := self.options(shell.Paths{})
 	options.Request.Caps = "wn"
@@ -211,13 +238,13 @@ func TestOnlyApprovedCapabilitiesAreGranted(t *testing.T) {
 func TestAnApprovalBelongsToOneProject(t *testing.T) {
 	self := newFixture(t)
 	requested := shell.Paths{Read: []string{self.path("notes")}}
-	self.answer(requested, true)
+	self.answer(requested, approval.Allow)
 
 	original := self.workspace
 	self.makeDirectory("copy")
 	self.workspace = self.path("copy")
 	requirePaths(t, self.startUnattended(requested), shell.Paths{})
-	self.answer(requested, true)
+	self.answer(requested, approval.Allow)
 
 	self.workspace = original
 	requirePaths(t, self.startQuietly(requested), requested)
@@ -230,7 +257,7 @@ func TestAnApprovedLinkThatIsRepointedNeedsApprovingAgain(t *testing.T) {
 	self.pointOutputAt("cache")
 	requested := shell.Paths{Write: []string{self.path("project/out")}, Home: []string{self.path("project/out")}}
 
-	requirePaths(t, self.answer(requested, true), requested)
+	requirePaths(t, self.answer(requested, approval.Allow), requested)
 	if !strings.Contains(self.screen.String(), "~/cache") {
 		t.Errorf("the question did not name where the link leads:\n%s", self.screen.String())
 	}
@@ -245,7 +272,7 @@ func TestAPlainDirectoryReplacedByALinkNeedsApprovingAgain(t *testing.T) {
 	self.makeDirectory("secrets")
 	requested := shell.Paths{Write: []string{self.path("project/out")}}
 
-	requirePaths(t, self.answer(requested, true), requested)
+	requirePaths(t, self.answer(requested, approval.Allow), requested)
 	self.pointOutputAt("secrets")
 	requirePaths(t, self.startUnattended(requested), shell.Paths{})
 }
@@ -257,9 +284,9 @@ func TestALinkRepointedWhileTheQuestionIsOpenIsNotGranted(t *testing.T) {
 	self.pointOutputAt("cache")
 	options := self.options(shell.Paths{Write: []string{self.path("project/out")}})
 	options.CanAsk = true
-	options.Ask = func(approval.Prompt) (bool, error) {
+	options.Ask = func(approval.Prompt) (approval.Choice, error) {
 		self.pointOutputAt("secrets")
-		return true, nil
+		return approval.Allow, nil
 	}
 
 	requirePaths(t, self.review(options), shell.Paths{})

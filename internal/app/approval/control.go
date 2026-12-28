@@ -127,8 +127,9 @@ func (self *Control) AnnounceUnseen(at time.Time) {
 }
 
 func (self *Control) moveCursor(step int) {
-	count := len(self.request.Prompt.listChoices())
-	self.cursor = Choice((int(self.cursor) + step + count) % count)
+	choices := self.request.Prompt.listChoices()
+	at := slices.Index(choices, self.cursor)
+	self.cursor = choices[(at+step+len(choices))%len(choices)]
 }
 
 func (self *Control) canEdit() bool {

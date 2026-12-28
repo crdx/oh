@@ -15,21 +15,33 @@ import (
 	"crdx.org/oh/pkg/ui/key"
 )
 
-func askWith(t *testing.T, respond func(keys chan key.Key)) (string, error) {
+func askWith(t *testing.T, prompt Prompt, respond func(keys chan key.Key)) (string, Choice, error) {
 	t.Helper()
 
 	var terminal bytes.Buffer
 	keys := make(chan key.Key)
-	answers := make(chan error, 1)
+	type answer struct {
+		choice Choice
+		err    error
+	}
+	answers := make(chan answer, 1)
 	go func() {
 		screen := output.NewTerminalOfSize(&terminal, 40, 8)
-		prompt := Prompt{Label: "Allow this?", Detail: strings.Repeat("a row\n", 20) + "the last row"}
-		answers <- answerFrom(t.Context(), keys, nil, screen, prompt)
+		choice, err := answerFrom(t.Context(), keys, nil, screen, prompt)
+		answers <- answer{choice: choice, err: err}
 	}()
 	synctest.Wait()
 	respond(keys)
-	err := <-answers
-	return terminal.String(), err
+	settled := <-answers
+	return terminal.String(), settled.choice, settled.err
+}
+
+func tallPrompt() Prompt {
+	prompt := ForProject(nil)
+	prompt.Label = "Allow this?"
+	prompt.Detail = strings.Repeat("a row\n", 20) + "the last row"
+	prompt.kind = textDetail
+	return prompt
 }
 
 func TestATerminalWithoutASessionAnswersThroughTheSamePrompt(t *testing.T) {
@@ -42,21 +54,22 @@ func TestATerminalWithoutASessionAnswersThroughTheSamePrompt(t *testing.T) {
 		}
 	}
 	for name, test := range map[string]struct {
-		respond   func(chan key.Key)
-		isRefused bool
+		respond func(chan key.Key)
+		want    Choice
 	}{
-		"allow":    {respond: press(enter)},
-		"deny":     {respond: press(left, enter), isRefused: true},
-		"cancel":   {respond: press(key.Key{Code: key.Escape}), isRefused: true},
-		"paste":    {respond: press(key.Key{Code: key.Paste, Text: "\r"}, left, enter), isRefused: true},
-		"no reply": {respond: func(chan key.Key) { time.Sleep(permission.DefaultApprovalTimeout) }, isRefused: true},
+		"allow":      {respond: press(enter), want: Allow},
+		"allow once": {respond: press(right, enter), want: AllowOnce},
+		"deny":       {respond: press(left, enter), want: Deny},
+		"cancel":     {respond: press(key.Key{Code: key.Escape}), want: Deny},
+		"paste":      {respond: press(key.Key{Code: key.Paste, Text: "\r"}, left, enter), want: Deny},
+		"no reply":   {respond: func(chan key.Key) { time.Sleep(permission.DefaultApprovalTimeout) }, want: Deny},
 	} {
 		t.Run(name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
-				screen, err := askWith(t, test.respond)
-				if _, isRefused := errors.AsType[*tool.ExplanationError](err); isRefused != test.isRefused ||
-					!test.isRefused && err != nil {
-					t.Errorf("got answer %v, want it refused: %t", err, test.isRefused)
+				screen, choice, err := askWith(t, tallPrompt(), test.respond)
+				_, isRefused := errors.AsType[*tool.ExplanationError](err)
+				if choice != test.want || isRefused != (test.want == Deny) || !isRefused && err != nil {
+					t.Errorf("got answer %v, %v, want %v", choice, err, test.want)
 				}
 				for _, want := range []string{"Allow this?", "the last row", "denies in 5m", "[Allow]", "state=blocked:kind=permission"} {
 					if !strings.Contains(screen, want) {
@@ -70,7 +83,7 @@ func TestATerminalWithoutASessionAnswersThroughTheSamePrompt(t *testing.T) {
 
 func TestATerminalThatClosesLeavesThePromptUnanswered(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		if _, err := askWith(t, func(keys chan key.Key) { close(keys) }); !errors.Is(err, io.ErrUnexpectedEOF) {
+		if _, _, err := askWith(t, tallPrompt(), func(keys chan key.Key) { close(keys) }); !errors.Is(err, io.ErrUnexpectedEOF) {
 			t.Errorf("got %v, want the closed terminal to be reported", err)
 		}
 	})

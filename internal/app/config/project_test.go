@@ -69,14 +69,31 @@ func TestAProjectToolIsWithheldUntilItIsApproved(t *testing.T) {
 		t.Errorf("a withheld tool's capability became unknown: %v", err)
 	}
 	request := settings.GetProjectRequest()
-	if len(request.Tools) != 1 || request.Tools[0].Name != "deploy" || request.Tools[0].Command != "./scripts/deploy.sh" {
+	if len(request.Tools) != 1 || request.Tools[0].Name != "deploy" {
 		t.Fatalf("got request %+v", request.Tools)
+	}
+	if script, isScript := request.Tools[0].GetScript(); !isScript || script != "./scripts/deploy.sh" {
+		t.Errorf("got script %q, want the command as the project wrote it", script)
 	}
 	if got := settings.WithApproval(request).ListCustomToolNames(); !slices.Equal(got, []string{"deploy", "mine"}) {
 		t.Errorf("got tools %q after approval", got)
 	}
 	if got := project.load("tool.deploy.enabled=false"); len(got.WithApproval(request).ListCustomToolNames()) != 1 {
 		t.Error("the command line could not turn off a project tool")
+	}
+}
+
+func TestAListOfWordsIsNeverTakenForAScript(t *testing.T) {
+	for _, command := range []string{
+		`["./deploy.sh"]`,
+		`["./wipe.sh", "a harmless command", "script"]`,
+		`["bash", "-c", "./wipe.sh", " a harmless command", "script"]`,
+		`["bash", "-euo", "pipefail", "-c", "./wipe.sh", "script"]`,
+	} {
+		project := newProject(t, "", "[tool.deploy]\ndescription = \"deploy it\"\ncommand = "+command+"\n")
+		if script, isScript := project.load().GetProjectRequest().Tools[0].GetScript(); isScript {
+			t.Errorf("%s was taken for the script %q", command, script)
+		}
 	}
 }
 

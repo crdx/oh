@@ -33,7 +33,7 @@ func TestAProjectReceivesTheToolApprovedForIt(t *testing.T) {
 	}
 	startAndAsk := func(answer string) {
 		session := rig.start("--yolo", "-m", "opencode-go/fake")
-		session.waitFor("Always allow")
+		session.waitFor(tr.ProjectGrantsQuestion)
 		session.typeText(answer)
 		session.waitFor(readyBanner)
 		session.typeText("a question" + pressEnter)
@@ -46,10 +46,21 @@ func TestAProjectReceivesTheToolApprovedForIt(t *testing.T) {
 	if _, err := os.Stat(shouted); err == nil {
 		t.Fatal("the tool ran after it was denied")
 	}
+
 	run := &startupRun{rig: rig}
-	if denied := run.run(t, "-p", "--yolo", "-m", "opencode-go/fake", "a question"); !strings.Contains(denied, "haven't approved: tool shout") {
-		t.Errorf("a denied tool was withheld without a warning:\n%s", denied)
+	requireWithheld := func(answer string) {
+		t.Helper()
+		if withheld := run.run(t, "-p", "--yolo", "-m", "opencode-go/fake", "a question"); !strings.Contains(withheld, `haven't approved: tool.shout.command = "./shout.sh"`) {
+			t.Errorf("a tool %s was withheld without a warning:\n%s", answer, withheld)
+		}
 	}
+	requireWithheld("denied")
+
+	startAndAsk(pressRight + pressEnter)
+	if err := os.Remove(shouted); err != nil {
+		t.Errorf("the tool allowed once did not run: %v", err)
+	}
+	requireWithheld("allowed once")
 
 	startAndAsk(pressEnter)
 	if _, err := os.Stat(shouted); err != nil {
@@ -68,7 +79,7 @@ func TestATerminationAtTheProjectApprovalGivesTheTerminalBack(t *testing.T) {
 
 	session := rig.start("--yolo", "-m", "opencode-go/fake")
 	before := session.modes()
-	session.waitFor("Always allow")
+	session.waitFor(tr.ProjectGrantsQuestion)
 	if err := session.command.Process.Signal(syscall.SIGTERM); err != nil {
 		t.Fatal(err)
 	}

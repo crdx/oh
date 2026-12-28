@@ -20,6 +20,16 @@ type Prompt struct {
 	Denial string
 
 	kind    detailKind
+	choices []Choice
+}
+
+func ForProject(settings []string) Prompt {
+	return Prompt{
+		Label:   tr.ProjectGrantsQuestion,
+		Detail:  strings.Join(settings, "\n"),
+		kind:    settingDetail,
+		choices: []Choice{Deny, Allow, AllowOnce},
+	}
 }
 
 func ForLookup(query string) Prompt {
@@ -65,10 +75,14 @@ func ForTool(name string, request protocol.Approval) Prompt {
 func formatToolKey(name string) string { return "tool:" + name }
 
 func (self Prompt) listChoices() []Choice {
-	if self.Key == "" {
+	switch {
+	case len(self.choices) > 0:
+		return self.choices
+	case self.Key == "":
 		return []Choice{Deny, Allow}
+	default:
+		return []Choice{Deny, Allow, AllowForMinutes, AllowForSession}
 	}
-	return []Choice{Deny, Allow, AllowForMinutes, AllowForSession}
 }
 
 func (self Prompt) collectValues() map[string]string {

@@ -54,6 +54,8 @@ const (
 	notAPathStart = " "
 )
 
+var scriptShell = ToolCommand{"bash", "-euo", "pipefail", "-c"}
+
 type Permission struct {
 	Rule    string
 	Timeout time.Duration
@@ -73,7 +75,7 @@ func (self *ToolCommand) UnmarshalTOML(value any) error {
 	case string:
 		*self = nil
 		if strings.TrimSpace(setting) != "" {
-			*self = ToolCommand{"bash", "-euo", "pipefail", "-c", notAPathStart + setting, scriptName}
+			*self = append(slices.Clone(scriptShell), notAPathStart+setting, scriptName)
 		}
 		return nil
 	case []any:

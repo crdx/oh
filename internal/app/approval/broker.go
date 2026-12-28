@@ -84,6 +84,19 @@ func (self *Broker) AskForValues(
 		return prompt.collectValues(), nil
 	}
 
+	request, _, err := self.pose(ctx, setting, prompt)
+	if err != nil {
+		return nil, err
+	}
+	return request.Prompt.collectValues(), nil
+}
+
+func (self *Broker) AskForChoice(ctx context.Context, prompt Prompt) (Choice, error) {
+	_, choice, err := self.pose(ctx, permission.Setting{}, prompt)
+	return choice, err
+}
+
+func (self *Broker) pose(ctx context.Context, setting permission.Setting, prompt Prompt) (*Request, Choice, error) {
 	timeout := setting.GetTimeoutOr(permission.DefaultApprovalTimeout)
 	request := newRequest(ctx, prompt, timeout, self.presence)
 	request.finish = func() { self.finish(request) }
@@ -91,14 +104,14 @@ func (self *Broker) AskForValues(
 	choice, err := self.awaitAnswer(ctx, request)
 	switch {
 	case errors.Is(err, context.DeadlineExceeded):
-		return nil, tool.BuildRefusal(lapsed + util.FormatCompactDuration(timeout))
+		return nil, Deny, tool.BuildRefusal(lapsed + util.FormatCompactDuration(timeout))
 	case err != nil:
-		return nil, err
+		return nil, Deny, err
 	case choice == Deny:
-		return nil, tool.BuildRefusal(cmp.Or(prompt.Denial, denied))
+		return nil, Deny, tool.BuildRefusal(cmp.Or(prompt.Denial, denied))
 	}
 
-	return request.Prompt.collectValues(), nil
+	return request, choice, nil
 }
 
 func (self *Broker) setInteractive(isInteractive bool) {

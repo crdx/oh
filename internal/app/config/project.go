@@ -63,7 +63,7 @@ type ProjectRequest struct {
 
 type ProjectTool struct {
 	Name    string
-	Command string
+	Command ToolCommand
 	Digest  string
 
 	definition ToolConfig
@@ -137,7 +137,7 @@ func applyOverride(config *Config, source Source, displayPath string, data []byt
 			definition := config.Tools[name]
 			request.Tools = append(request.Tools, ProjectTool{
 				Name:    name,
-				Command: formatCommand(definition.Command),
+				Command: definition.Command,
 				Digest:  definition.calculateDigest(source.getDirectory()),
 
 				definition: definition,
@@ -199,11 +199,12 @@ func isProjectSetting(key toml.Key) bool {
 	})
 }
 
-func formatCommand(command ToolCommand) string {
-	if at := len(command) - 1; at > 0 && command[at] == scriptName {
-		return strings.TrimSpace(command[at-1])
+func (self ProjectTool) GetScript() (string, bool) {
+	at := len(scriptShell)
+	if len(self.Command) != at+2 || !slices.Equal(self.Command[:at], scriptShell) || self.Command[at+1] != scriptName {
+		return "", false
 	}
-	return strings.Join(command, " ")
+	return strings.CutPrefix(self.Command[at], notAPathStart)
 }
 
 func (self ToolConfig) calculateDigest(directory string) string {

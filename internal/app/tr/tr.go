@@ -632,11 +632,11 @@ const (
 // The question that opens a session when oh.toml asks for access that the user has not approved. It
 // stands above that access.
 const (
-	ProjectGrantsQuestion   = "Always allow %s this access?"         // as in "Always allow ~/proj/oh/oh.toml this access?"
-	ProjectGrantsChanged    = "%s (changed)"                         // an approved tool whose definition or script is no longer the same
+	ProjectGrantsQuestion   = "This project has the following configuration defined in oh.toml:"
+	ProjectGrantsChanged    = "changed"                              // beside an approved tool whose definition or script is no longer the same, as in `tool.deploy.command = "./deploy.sh"  # changed`
 	ProjectToolChanged      = "%s has changed since it was approved" // when the model calls a project's tool after its script was edited
 	ProjectToolApproval     = "The user can approve it again the next time oh starts."
-	ProjectGrantsUnapproved = "%s asks for access you haven't approved: %s" // when there is nobody to ask, as in "… approved: write ~/.cache/go"
+	ProjectGrantsUnapproved = "%s asks for access you haven't approved: %s" // when there is nobody to ask, as in `… approved: grant.write = ["~/.cache/go"]`
 )
 
 // The first run, which greets the person and signs in to a provider. A note follows the name of
@@ -692,9 +692,10 @@ const (
 	LookupQuestion        = "Look this up on the web?" // above a web lookup
 	CustomToolQuestion    = "Run the %s tool?"         // above the arguments of a custom tool, as in "Run the commit tool?"
 	DenyOption            = "Deny"                     // the first choice
-	AllowOnceOption       = "Allow"                    // the second choice, and the default
+	AllowOption           = "Allow"                    // the second choice, and the default. It approves once, but it approves a project's oh.toml for good
 	AllowForMinutesOption = "Allow for 5m"             // the third choice, which approves for 5 minutes
 	AllowForSessionOption = "Allow for session"        // the fourth choice, which approves until oh quits
+	AllowOnceOption       = "Allow once"               // the third choice for a project's oh.toml, which approves it for this session alone
 )
 
 // The countdown above an approval prompt, with the time left, such as "1m" or "4m 30s". It pauses

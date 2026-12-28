@@ -166,7 +166,8 @@ func withCaret(row string, column int) string {
 
 func (self *Control) drawChoices(columns int) string {
 	var labels []string
-	for _, choice := range self.request.Prompt.listChoices() {
+	options := self.request.Prompt.listChoices()
+	for _, choice := range options {
 		if choice == self.cursor && self.editor == nil {
 			labels = append(labels, style.ChosenRow("["+choice.String()+"]"))
 		} else {
@@ -178,6 +179,6 @@ func (self *Control) drawChoices(columns int) string {
 	if style.MeasureWidth(choices) <= columns {
 		return choices
 	}
-	return width.Elide(labels[self.cursor], max(columns-style.MeasureWidth(choiceNavigationHint), 1)) +
+	return width.Elide(labels[slices.Index(options, self.cursor)], max(columns-style.MeasureWidth(choiceNavigationHint), 1)) +
 		width.Elide(style.Subtle(choiceNavigationHint), max(columns-1, 0))
 }

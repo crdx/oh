@@ -10,16 +10,15 @@ import (
 
 	"crdx.org/oh/internal/app/interaction"
 	"crdx.org/oh/internal/app/output"
-	"crdx.org/oh/internal/app/permission"
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/tty"
 )
 
-func AskOnTerminal(ctx context.Context, terminal *os.File, writer io.Writer, prompt Prompt) (bool, error) {
+func AskOnTerminal(ctx context.Context, terminal *os.File, writer io.Writer, prompt Prompt) (Choice, error) {
 	restoreMode, err := tty.EnterRaw(terminal, writer)
 	if err != nil {
-		return false, err
+		return Deny, err
 	}
 
 	screen := output.New(writer)
@@ -39,32 +38,39 @@ func AskOnTerminal(ctx context.Context, terminal *os.File, writer io.Writer, pro
 	resizes := interaction.WatchResizes()
 	defer signal.Stop(resizes)
 
-	err = answerFrom(ctx, keys, resizes, screen, prompt)
+	choice, err := answerFrom(ctx, keys, resizes, screen, prompt)
 	if _, isRefused := errors.AsType[*tool.ExplanationError](err); isRefused {
-		return false, nil
+		return Deny, nil
 	}
-	return err == nil, err
+	return choice, err
 }
 
-func answerFrom(ctx context.Context, keys <-chan key.Key, resizes <-chan os.Signal, screen *output.Screen, prompt Prompt) error {
+func answerFrom(ctx context.Context, keys <-chan key.Key, resizes <-chan os.Signal, screen *output.Screen, prompt Prompt) (Choice, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	control := &Control{Broker: NewBroker()}
 	defer control.Open()()
 	screen.ReportStatus(output.BuildBlockedStatus(prompt.Label))
 
-	answers := make(chan error, 1)
-	go func() { answers <- control.Broker.Ask(ctx, permission.Setting{}, prompt) }()
+	type answer struct {
+		choice Choice
+		err    error
+	}
+	answers := make(chan answer, 1)
+	go func() {
+		choice, err := control.Broker.AskForChoice(ctx, prompt)
+		answers <- answer{choice: choice, err: err}
+	}()
 
 	ticker := time.NewTicker(time.Second)
 	defer ticker.Stop()
 	for {
 		select {
-		case err := <-answers:
-			return err
+		case answer := <-answers:
+			return answer.choice, answer.err
 		case keypress, isOpen := <-keys:
 			if !isOpen {
-				return io.ErrUnexpectedEOF
+				return Deny, io.ErrUnexpectedEOF
 			}
 			if control.IsStanding() {
 				control.Press(keypress)

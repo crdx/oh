@@ -3,6 +3,7 @@ package projectgrant
 import (
 	"fmt"
 	"io"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -27,6 +28,13 @@ const (
 	hostKind  = "host"
 )
 
+const (
+	questionNote = "  # %s"
+	warningNote  = " (%s)"
+)
+
+var bareKey = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
+
 type access map[string][]string
 
 type store struct {
@@ -35,9 +43,11 @@ type store struct {
 }
 
 type item struct {
-	kind  string
-	value string
-	label string
+	kind    string
+	value   string
+	setting string
+	text    string
+	note    string
 }
 
 type Options struct {
@@ -46,7 +56,7 @@ type Options struct {
 	Request   config.ProjectRequest
 	Warnings  io.Writer
 	CanAsk    bool
-	Ask       func(approval.Prompt) (bool, error)
+	Ask       func(approval.Prompt) (approval.Choice, error)
 }
 
 func Review(options Options) (config.ProjectRequest, error) {
@@ -63,24 +73,24 @@ func Review(options Options) (config.ProjectRequest, error) {
 	project := options.Workspace.GetResolvedDir()
 	current := approvals.Projects[project]
 	additions := current.findLacking(request)
-	source := disambiguate(pathutil.Shorten(options.Workspace.GetDir()) + "/oh.toml")
 
 	switch {
 	case len(additions) == 0:
 	case !options.CanAsk:
-		style.WriteWarningf(options.Warnings, tr.ProjectGrantsUnapproved, source, strings.Join(describe("%s %s", additions), ", "))
+		source := disambiguate(pathutil.Shorten(options.Workspace.GetDir()) + "/oh.toml")
+		style.WriteWarningf(options.Warnings, tr.ProjectGrantsUnapproved, source, strings.Join(formatSettings(additions, warningNote), ", "))
 	default:
-		isApproved, err := options.Ask(approval.Prompt{
-			Label:  fmt.Sprintf(tr.ProjectGrantsQuestion, source),
-			Detail: strings.Join(describe("%-5s  %s", additions), "\n"),
-		})
+		choice, err := options.Ask(approval.ForProject(formatSettings(additions, questionNote)))
 		if err != nil {
 			return config.ProjectRequest{}, err
 		}
-		if !isApproved {
+		if choice == approval.Deny {
 			break
 		}
 		current = buildAccess(request)
+		if choice == approval.AllowOnce {
+			break
+		}
 		if err := approve(options.StorePath, project, current); err != nil {
 			return config.ProjectRequest{}, err
 		}
@@ -103,30 +113,32 @@ func approve(path string, project string, approval access) error {
 func listItems(request config.ProjectRequest) []item {
 	var items []item
 	for _, flag := range request.Caps {
-		items = append(items, item{kind: capsKind, value: string(flag), label: caps.DescribeFlag(string(flag))})
-	}
-	for _, tool := range request.Tools {
 		items = append(items, item{
-			kind: toolKind, value: formatToolValue(tool), label: tool.Name + ": " + disambiguate(tool.Command),
+			kind: capsKind, value: string(flag), setting: "default.caps", text: string(flag), note: caps.DescribeFlag(string(flag)),
 		})
 	}
 	for _, path := range request.Skills {
-		items = append(items, buildPathItem(skillKind, path))
+		items = append(items, buildPathItem(skillKind, "skill.include", path))
 	}
 	for _, list := range shell.GetGrantLists(&request.Grants) {
 		for _, path := range *list.Paths {
-			items = append(items, buildPathItem(list.Kind, path))
+			items = append(items, buildPathItem(list.Kind, "grant."+list.Kind, path))
 		}
 	}
 	for _, host := range request.Hosts {
-		items = append(items, item{kind: hostKind, value: host, label: disambiguate(host)})
+		items = append(items, item{kind: hostKind, value: host, setting: "grant.host", text: host})
+	}
+	for _, tool := range request.Tools {
+		items = append(items, item{
+			kind: toolKind, value: formatToolValue(tool), setting: "tool." + formatKey(tool.Name) + ".command", text: formatCommand(tool),
+		})
 	}
 	return items
 }
 
-func buildPathItem(kind string, path string) item {
+func buildPathItem(kind string, setting string, path string) item {
 	value := pathutil.Canonicalise(path)
-	return item{kind: kind, value: value, label: disambiguate(pathutil.Shorten(value))}
+	return item{kind: kind, value: value, setting: setting, text: pathutil.Shorten(value)}
 }
 
 func formatToolValue(tool config.ProjectTool) string {
@@ -146,7 +158,7 @@ func (self access) findLacking(items []item) []item {
 	for _, item := range items {
 		if !slices.Contains(self[item.kind], item.value) {
 			if item.kind == toolKind && self.hasEarlier(item) {
-				item.label = fmt.Sprintf(tr.ProjectGrantsChanged, item.label)
+				item.note = tr.ProjectGrantsChanged
 			}
 			additions = append(additions, item)
 		}
@@ -181,12 +193,65 @@ func (self access) limit(request config.ProjectRequest) config.ProjectRequest {
 	return request
 }
 
-func describe(format string, items []item) []string {
-	rows := make([]string, 0, len(items))
-	for _, item := range items {
-		rows = append(rows, fmt.Sprintf(format, item.kind, item.label))
+func formatSettings(items []item, noteFormat string) []string {
+	var settings []string
+	for len(items) > 0 {
+		setting := items[0].setting
+		count := slices.IndexFunc(items, func(other item) bool { return other.setting != setting })
+		if count < 0 {
+			count = len(items)
+		}
+		settings = append(settings, formatSetting(items[:count], noteFormat))
+		items = items[count:]
 	}
-	return rows
+	return settings
+}
+
+func formatSetting(items []item, noteFormat string) string {
+	var texts, notes []string
+	for _, item := range items {
+		texts = append(texts, item.text)
+		if item.note != "" {
+			notes = append(notes, item.note)
+		}
+	}
+
+	var value string
+	switch items[0].kind {
+	case capsKind:
+		value = strconv.Quote(strings.Join(texts, ""))
+	case toolKind:
+		value = texts[0]
+	default:
+		value = formatList(texts)
+	}
+	setting := items[0].setting + " = " + value
+	if len(notes) > 0 {
+		setting += fmt.Sprintf(noteFormat, strings.Join(notes, ", "))
+	}
+	return setting
+}
+
+func formatCommand(tool config.ProjectTool) string {
+	if script, isScript := tool.GetScript(); isScript {
+		return strconv.Quote(script)
+	}
+	return formatList(tool.Command)
+}
+
+func formatList(values []string) string {
+	quotations := make([]string, 0, len(values))
+	for _, value := range values {
+		quotations = append(quotations, strconv.Quote(value))
+	}
+	return "[" + strings.Join(quotations, ", ") + "]"
+}
+
+func formatKey(name string) string {
+	if bareKey.MatchString(name) {
+		return name
+	}
+	return strconv.Quote(name)
 }
 
 func disambiguate(path string) string {

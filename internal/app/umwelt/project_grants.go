@@ -21,13 +21,13 @@ type grantQuestion struct {
 	timing   *startup.Timing
 }
 
-func (self grantQuestion) ask(ctx context.Context, prompt approval.Prompt) (bool, error) {
+func (self grantQuestion) ask(ctx context.Context, prompt approval.Prompt) (approval.Choice, error) {
 	self.screen.Close()
 
-	var isApproved bool
+	var choice approval.Choice
 	var err error
-	self.timing.Wait(func() { isApproved, err = approval.AskOnTerminal(ctx, self.keyboard, os.Stdout, prompt) })
-	return isApproved, err
+	self.timing.Wait(func() { choice, err = approval.AskOnTerminal(ctx, self.keyboard, os.Stdout, prompt) })
+	return choice, err
 }
 
 func approveProject(
@@ -48,7 +48,7 @@ func approveProject(
 		Request:   request,
 		Warnings:  os.Stderr,
 		CanAsk:    !inputArgs.IsPrinting && tty.Is(question.keyboard) && tty.Is(os.Stdout),
-		Ask:       func(prompt approval.Prompt) (bool, error) { return question.ask(ctx, prompt) },
+		Ask:       func(prompt approval.Prompt) (approval.Choice, error) { return question.ask(ctx, prompt) },
 	})
 	if err != nil {
 		return settings, err

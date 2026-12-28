@@ -18,6 +18,7 @@ const (
 	pressCtrlG        = "\x07"
 	pressCtrlC        = "\x03"
 	pressLeft         = "\x1b[D"
+	pressRight        = "\x1b[C"
 	fakeEditorBanner  = "~ fake editor ~"
 	resizedColumns    = 80
 	leftTheEditor     = "\x1b[?1049l"

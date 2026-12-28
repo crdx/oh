@@ -76,6 +76,28 @@ func TestADestinationItsCommandDoesNotNameStandsAlone(t *testing.T) {
 	})
 }
 
+func TestAProjectIsAllowedForGoodOrOnce(t *testing.T) {
+	control := standing(ForProject([]string{`grant.read = ["~/notes"]`, `grant.write = ["~/.cache/go", "~/.cache/pip"]`}))
+	requireRows(t, control, 40, []string{
+		"This project has the following",
+		"configuration defined in oh.toml:",
+		"",
+		`+ grant.read = ["~/notes"]`,
+		`+ grant.write = ["~/.cache/go",`,
+		`      "~/.cache/pip"]`,
+		"",
+		" Deny  [Allow]  Allow once ",
+	})
+	for _, want := range []string{"[Allow once]", "[Deny]", "[Allow]"} {
+		control.Press(right)
+		for _, columns := range []int{40, 20} {
+			if choices := style.Strip(control.drawChoices(columns)); !strings.Contains(choices, want) {
+				t.Errorf("got choices %q at %d columns, want %s", choices, columns, want)
+			}
+		}
+	}
+}
+
 func TestAPromptWithoutAKeyOffersOnlyDenyAndAllow(t *testing.T) {
 	requireRows(t, standing(Prompt{Label: "Approve this file?"}), 60, []string{
 		"Approve this file?",

@@ -1,49 +1,43 @@
 --- the first start, declined ---
-[38;2;207;173;0mAlways allow ~/project/oh.toml this access?[0m
+[38;2;207;173;0mThis project has the following configuration defined in oh.toml:[0m
 
-[38;2;192;128;80m❯[0m caps   write
-  caps   network
-  caps   tool group a
-  tool   deploy: ./scripts/deploy.sh --all
-  skill  ~/skills
-  read   ~/notes
-  write  ~/.cache/go
-  exec   ~/tools
-  path   ~/bin
-  home   ~/.gitconfig
-  host   proxy.golang.org
-  host   *.example.com:443
+[38;2;192;128;80m+[0m default.caps = [38;2;181;189;104m"wna"[0m  [38;2;150;152;150m# write, network, tool group a[0m
+[38;2;192;128;80m+[0m skill.include = [[38;2;181;189;104m"~/skills"[0m]
+[38;2;192;128;80m+[0m grant.read = [[38;2;181;189;104m"~/notes"[0m]
+[38;2;192;128;80m+[0m grant.write = [[38;2;181;189;104m"~/.cache/go"[0m]
+[38;2;192;128;80m+[0m grant.exec = [[38;2;181;189;104m"~/tools"[0m]
+[38;2;192;128;80m+[0m grant.path = [[38;2;181;189;104m"~/bin"[0m]
+[38;2;192;128;80m+[0m grant.home = [[38;2;181;189;104m"~/.gitconfig"[0m]
+[38;2;192;128;80m+[0m grant.host = [[38;2;181;189;104m"proxy.golang.org"[0m, [38;2;181;189;104m"*.example.com:443"[0m]
+[38;2;192;128;80m+[0m tool.deploy.command = [38;2;181;189;104m"./scripts/deploy.sh --all"[0m
 
-[38;2;150;152;150m Deny [0m [38;2;192;128;80m[Allow][0m
+[38;2;150;152;150m Deny [0m [38;2;192;128;80m[Allow][0m [38;2;150;152;150m Allow once [0m
 
 --- the next start, approved ---
-[38;2;207;173;0mAlways allow ~/project/oh.toml this access?[0m
+[38;2;207;173;0mThis project has the following configuration defined in oh.toml:[0m
 
-[38;2;192;128;80m❯[0m caps   write
-  caps   network
-  caps   tool group a
-  tool   deploy: ./scripts/deploy.sh --all
-  skill  ~/skills
-  read   ~/notes
-  write  ~/.cache/go
-  exec   ~/tools
-  path   ~/bin
-  home   ~/.gitconfig
-  host   proxy.golang.org
-  host   *.example.com:443
+[38;2;192;128;80m+[0m default.caps = [38;2;181;189;104m"wna"[0m  [38;2;150;152;150m# write, network, tool group a[0m
+[38;2;192;128;80m+[0m skill.include = [[38;2;181;189;104m"~/skills"[0m]
+[38;2;192;128;80m+[0m grant.read = [[38;2;181;189;104m"~/notes"[0m]
+[38;2;192;128;80m+[0m grant.write = [[38;2;181;189;104m"~/.cache/go"[0m]
+[38;2;192;128;80m+[0m grant.exec = [[38;2;181;189;104m"~/tools"[0m]
+[38;2;192;128;80m+[0m grant.path = [[38;2;181;189;104m"~/bin"[0m]
+[38;2;192;128;80m+[0m grant.home = [[38;2;181;189;104m"~/.gitconfig"[0m]
+[38;2;192;128;80m+[0m grant.host = [[38;2;181;189;104m"proxy.golang.org"[0m, [38;2;181;189;104m"*.example.com:443"[0m]
+[38;2;192;128;80m+[0m tool.deploy.command = [38;2;181;189;104m"./scripts/deploy.sh --all"[0m
 
-[38;2;150;152;150m Deny [0m [38;2;192;128;80m[Allow][0m
+[38;2;150;152;150m Deny [0m [38;2;192;128;80m[Allow][0m [38;2;150;152;150m Allow once [0m
 
 --- after additions, with an edited script ---
-[38;2;207;173;0mAlways allow ~/project/oh.toml this access?[0m
+[38;2;207;173;0mThis project has the following configuration defined in oh.toml:[0m
 
-[38;2;192;128;80m❯[0m caps   git
-  tool   deploy: ./scripts/deploy.sh --all (changed)
-  tool   lint: "make lint\nrm -rf ~"
-  write  ~/.ssh
-  write  "~/\x1b[2Ksafe\u202e\nread  ~/notes"
+[38;2;192;128;80m+[0m default.caps = [38;2;181;189;104m"gl"[0m  [38;2;150;152;150m# git, lookup[0m
+[38;2;192;128;80m+[0m grant.write = [[38;2;181;189;104m"~/.ssh"[0m, [38;2;181;189;104m"~/\x1b[2Ksafe\u202e\nread  ~/notes"[0m]
+[38;2;192;128;80m+[0m tool.deploy.command = [38;2;181;189;104m"./scripts/deploy.sh --all"[0m  [38;2;150;152;150m# changed[0m
+[38;2;192;128;80m+[0m tool.lint.command = [38;2;181;189;104m"make lint\nrm -rf ~"[0m
+[38;2;192;128;80m+[0m tool.[38;2;181;189;104m"a\x1b[2K b"[0m.command = [[38;2;181;189;104m"python3"[0m, [38;2;181;189;104m"build.py"[0m, [38;2;181;189;104m"a \"b\""[0m]
 
-[38;2;150;152;150m Deny [0m [38;2;192;128;80m[Allow][0m
+[38;2;150;152;150m Deny [0m [38;2;192;128;80m[Allow][0m [38;2;150;152;150m Allow once [0m
 
 --- with nobody to ask ---
-warning: ~/project/oh.toml asks for access you haven't approved: caps git, tool deploy: ./scripts/deploy.sh --all (changed), tool lint: "make lint\nrm -rf ~", write ~/.ssh, write "~/\x1b[2Ksafe\u202e\nread  ~/notes"
+warning: ~/project/oh.toml asks for access you haven't approved: default.caps = "gl" (git, lookup), grant.write = ["~/.ssh", "~/\x1b[2Ksafe\u202e\nread  ~/notes"], tool.deploy.command = "./scripts/deploy.sh --all" (changed), tool.lint.command = "make lint\nrm -rf ~", tool."a\x1b[2K b".command = ["python3", "build.py", "a \"b\""]
