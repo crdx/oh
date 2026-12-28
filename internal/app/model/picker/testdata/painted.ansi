@@ -54,15 +54,15 @@
 \e[38;2;192;128;80m› OpenCode Go   DeepSeek Flash Vision Exp 4   high            1M  \e[38;2;150;152;150m\e[38;2;192;128;80mdeepseek-v4-f…\e[0m\e[38;2;192;128;80m\e[0m\e[K\e[J\e[?2026l
 === a narrow terminal, with the columns clipped ===
 \e[?2026h\e[H/\e[38;2;150;152;150m filter\e[0m\e[K\r
-\e[4m\e[38;2;150;152;150m  Provider      Model                        …\e[0m\e[0m\e[K\r
-\e[38;2;192;128;80m› Anthropic     Sonnet 5                     …\e[0m\e[K\r
-  Codex         Codex 5.3                    …\e[K\r
-  OpenCode Go   DeepSeek Flash Vision Exp 4  …\e[K\r
-  Anthropic     Opus 5                       …\e[K\r
-  Codex         Sol Pro                      …\e[K\r
-  OpenCode Go   MiniMax M3                   …\e[K\r
-  OpenCode Go   Step Preview Free 5          …\e[K\r
-  Ollama        Qwen Coder 3 30B             …\e[K\r
+\e[4m\e[38;2;150;152;150m  Provider      Model\e[0m\e[0m\e[K\r
+\e[38;2;192;128;80m› Anthropic     Sonnet 5\e[0m\e[K\r
+  Codex         Codex 5.3\e[K\r
+  OpenCode Go   DeepSeek Flash Vision Exp 4\e[K\r
+  Anthropic     Opus 5\e[K\r
+  Codex         Sol Pro\e[K\r
+  OpenCode Go   MiniMax M3\e[K\r
+  OpenCode Go   Step Preview Free 5\e[K\r
+  Ollama        Qwen Coder 3 30B\e[K\r
 \e[K\r
 \e[K\r
 \e[K\r

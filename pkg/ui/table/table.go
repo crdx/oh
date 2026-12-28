@@ -1,9 +1,10 @@
 package table
 
 import (
-	"slices"
+	"math"
 	"strings"
 
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
@@ -66,94 +67,32 @@ func (self *Table) RenderRow(cells []string, room int) string {
 }
 
 func (self *Table) renderLine(cells []string, room int, isPainted bool) string {
-	shownIndexes := self.listShownColumns(room)
-
-	flexAt := -1
-	for at, index := range shownIndexes {
-		if self.columns[index].IsFlex {
-			flexAt = at
-		}
-	}
-
-	if flexAt < 0 || flexAt == len(shownIndexes)-1 {
-		return clip(self.join(shownIndexes, cells, isPainted), room)
-	}
-
-	trailingText := self.join(shownIndexes[flexAt+1:], cells, isPainted)
-	trailingRoom := width.Of(trailingText)
-
-	leadingRoom := room - trailingRoom - Gap
-	if leadingRoom <= 0 {
-		return clip(self.join(shownIndexes[:flexAt+1], cells, isPainted), room)
-	}
-
-	leadingText := clip(self.join(shownIndexes[:flexAt+1], cells, isPainted), leadingRoom)
-	padding := max(room-width.Of(leadingText)-trailingRoom, 0)
-
-	return strings.TrimRight(leadingText+strings.Repeat(" ", padding)+trailingText, " ")
-}
-
-func (self *Table) listShownColumns(room int) []int {
-	shownIndexes := make([]int, len(self.columns))
-	highestRank := 0
+	parts := make([]fit.Part, len(self.columns))
 	for index, column := range self.columns {
-		shownIndexes[index] = index
-		highestRank = max(highestRank, column.Rank)
+		parts[index] = column.buildPart(getCell(cells, index), isPainted)
 	}
 
-	for rank := highestRank; rank > 0 && room > 0 && self.measureRoom(shownIndexes) > room; rank-- {
-		shownIndexes = slices.DeleteFunc(shownIndexes, func(index int) bool { return self.columns[index].Rank == rank })
-	}
-
-	return shownIndexes
+	return fit.Line(room, strings.Repeat(" ", Gap), parts...)
 }
 
-func (self *Table) measureRoom(shownIndexes []int) int {
-	room := Gap * (len(shownIndexes) - 1)
-	for _, index := range shownIndexes {
-		room += self.columns[index].Width
+func (self Column) buildPart(text string, isPainted bool) fit.Part {
+	if !self.IsFlex {
+		text = fit.Cut(self.Width, text)
+	}
+	padding := strings.Repeat(" ", max(self.Width-width.Of(text), 0))
+	if isPainted && self.Style != nil {
+		text = self.Style.Over(text)
 	}
 
-	return room
-}
-
-func (self *Table) join(shownIndexes []int, cells []string, isPainted bool) string {
-	parts := make([]string, 0, len(shownIndexes))
-	for at, index := range shownIndexes {
-		isLast := at == len(shownIndexes)-1
-		parts = append(parts, self.renderCell(index, getCell(cells, index), isPainted, isLast))
+	if self.IsFlex {
+		return fit.Part{Text: text, Least: self.Width, Yields: math.MaxInt, IsEssential: true, Fills: true}
 	}
-
-	return strings.Join(parts, strings.Repeat(" ", Gap))
-}
-
-func (self *Table) renderCell(index int, text string, isPainted bool, isLast bool) string {
-	column := self.columns[index]
-
-	if column.Width > 0 && !column.IsFlex {
-		text = clip(text, column.Width)
-
-		switch {
-		case column.Align == Right:
-			text = strings.Repeat(" ", column.Width-width.Of(text)) + text
-		case !isLast:
-			text += strings.Repeat(" ", column.Width-width.Of(text))
-		}
+	if self.Align == Right {
+		text = padding + text
+	} else {
+		text += padding
 	}
-
-	if isPainted && column.Style != nil {
-		return column.Style.Over(text)
-	}
-
-	return text
-}
-
-func clip(text string, room int) string {
-	if room <= 0 {
-		return text
-	}
-
-	return width.Elide(text, room)
+	return fit.Part{Text: text, Yields: self.Rank, IsEssential: self.Rank == 0}
 }
 
 func getCell(cells []string, index int) string {
