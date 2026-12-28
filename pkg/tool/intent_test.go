@@ -16,7 +16,7 @@ func TestTheIntentOpensWithACapitalLikeReasoning(t *testing.T) {
 		"API checks only":     "API checks only",
 		"":                    "",
 	} {
-		if got := tool.FormatSpokenIntent(intent); got != want {
+		if got := tool.FormatIntent(intent); got != want {
 			t.Errorf("%q: got %q, want %q", intent, got, want)
 		}
 	}

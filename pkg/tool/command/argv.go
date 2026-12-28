@@ -50,7 +50,7 @@ func runArgv(
 
 	question, text, _ := strings.Cut(attempt.request, "\n")
 	request := protocol.Approval{Question: question, Text: text}
-	if _, err := options.Approve(ctx, declaration.Name, request, declaration.ApprovalTimeout); err != nil {
+	if _, err := options.ask(ctx, declaration, arguments, request); err != nil {
 		return "", stop.NotRunFrom(ctx, err)
 	}
 	if output := tool.GetLiveOutput(ctx); output != nil {

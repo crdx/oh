@@ -27,13 +27,13 @@ func requireRefusal(t *testing.T, err error, reason string) {
 }
 
 func TestNobodyIsAskedOutsideInteractiveMode(t *testing.T) {
-	for _, prompt := range []Prompt{{}, ForLookup("weather")} {
+	for _, prompt := range []Prompt{{}, ForLookup("weather", "")} {
 		requireRefusal(t, NewBroker().Ask(t.Context(), askingForMinute, prompt), unavailable)
 	}
 }
 
 func TestAnAllowedSettingAsksNobody(t *testing.T) {
-	prompt := ForTool("post", protocol.Approval{Fields: []protocol.Field{{Name: "message", Value: "hello"}}})
+	prompt := ForTool("post", "", protocol.Approval{Fields: []protocol.Field{{Name: "message", Value: "hello"}}})
 	values, err := NewBroker().AskForValues(t.Context(), permission.Setting{Rule: permission.Allow}, prompt)
 	if err != nil || !maps.Equal(values, map[string]string{"message": "hello"}) {
 		t.Errorf("got %v, %v, want the values as they were proposed", values, err)
@@ -48,8 +48,8 @@ func TestAnAnswerSettlesOneRequest(t *testing.T) {
 	}{
 		{prompt: Prompt{Label: "Continue?"}, choice: Allow},
 		{prompt: Prompt{Label: "Continue?"}, choice: Deny, wantReason: denied},
-		{prompt: ForLookup("weather"), choice: Allow},
-		{prompt: ForLookup("weather"), choice: Deny, wantReason: denied},
+		{prompt: ForLookup("weather", ""), choice: Allow},
+		{prompt: ForLookup("weather", ""), choice: Deny, wantReason: denied},
 		{prompt: ForDestination("curl example.com", "", "example.com", "443"), choice: Deny, wantReason: "user denied it example.com:443"},
 	} {
 		broker := NewBroker()

@@ -3,6 +3,7 @@ package lookup
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 
@@ -28,7 +29,7 @@ func (self *searchStub) Search(_ context.Context, query string) (string, error) 
 	return self.output, self.err
 }
 
-func allowLookup(context.Context, string) error { return nil }
+func allowLookup(context.Context, string, string) error { return nil }
 
 func TestACancelledLookupStopsBeforeItSearches(t *testing.T) {
 	searcher := &searchStub{output: "cited answer"}
@@ -154,7 +155,7 @@ func TestARefusedLookupSearchesForNothing(t *testing.T) {
 
 	call, err := New(
 		func() bool { return true },
-		func(context.Context, string) error { return refusal },
+		func(context.Context, string, string) error { return refusal },
 		searcher,
 	).Parse(`{"query":"weather","intent":"Checking the weather for today"}`)
 	if err != nil {
@@ -169,17 +170,17 @@ func TestARefusedLookupSearchesForNothing(t *testing.T) {
 	}
 }
 
-func TestALookupIsAskedAboutTheQueryItWasGiven(t *testing.T) {
-	asked := ""
+func TestALookupIsAskedAboutTheQueryAndIntentItWasGiven(t *testing.T) {
+	var asked []string
 
 	call, err := New(
 		func() bool { return true },
-		func(_ context.Context, query string) error {
-			asked = query
+		func(_ context.Context, query string, intent string) error {
+			asked = append(asked, query, intent)
 			return nil
 		},
 		&searchStub{output: "cited answer"},
-	).Parse(`{"query":"current weather","intent":"Checking the weather for today"}`)
+	).Parse(`{"query":"current weather","intent":"checking the weather for today"}`)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -187,8 +188,8 @@ func TestALookupIsAskedAboutTheQueryItWasGiven(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	if asked != "current weather" {
-		t.Errorf("got approval for %q, want the query", asked)
+	if want := []string{"current weather", "Checking the weather for today"}; !slices.Equal(asked, want) {
+		t.Errorf("got approval for %q, want %q", asked, want)
 	}
 }
 

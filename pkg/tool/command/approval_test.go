@@ -22,7 +22,7 @@ const (
 	askToPost    = `read -r hello; echo working >&2; echo '` + postApproval + `'; read -r reply; `
 )
 
-type approve func(ctx context.Context, name string, request protocol.Approval, timeout time.Duration) (map[string]string, error)
+type approve func(ctx context.Context, name string, intent string, request protocol.Approval, timeout time.Duration) (map[string]string, error)
 
 func postingTool(t *testing.T, body string, timeLimit time.Duration, approve approve) tool.Tool {
 	t.Helper()
@@ -52,7 +52,7 @@ func answering(request protocol.Approval, edits map[string]string) map[string]st
 func TestARunningToolCanAskForApproval(t *testing.T) {
 	var asked protocol.Approval
 	subject := postingTool(t, askToPost+`goodbye posted`, 0,
-		func(_ context.Context, name string, request protocol.Approval, timeout time.Duration) (map[string]string, error) {
+		func(_ context.Context, name string, _ string, request protocol.Approval, timeout time.Duration) (map[string]string, error) {
 			if name != "post" || timeout != time.Minute {
 				t.Errorf("asked for %q within %s", name, timeout)
 			}
@@ -73,7 +73,7 @@ func TestARunningToolCanAskForApproval(t *testing.T) {
 }
 
 func TestAToolIsSentEditedValuesAndTheModelIsToldOfThem(t *testing.T) {
-	approve := func(_ context.Context, _ string, request protocol.Approval, _ time.Duration) (map[string]string, error) {
+	approve := func(_ context.Context, _ string, _ string, request protocol.Approval, _ time.Duration) (map[string]string, error) {
 		return answering(request, map[string]string{"message": "goodbye"}), nil
 	}
 	const note = "The user edited message before approving. It is now:\ngoodbye"
@@ -98,7 +98,7 @@ func TestAToolIsSentEditedValuesAndTheModelIsToldOfThem(t *testing.T) {
 func TestADenialStopsTheToolThatAsked(t *testing.T) {
 	marker := filepath.Join(t.TempDir(), "posted")
 	subject := postingTool(t, askToPost+`touch `+marker+`; goodbye posted`, 0,
-		func(context.Context, string, protocol.Approval, time.Duration) (map[string]string, error) {
+		func(context.Context, string, string, protocol.Approval, time.Duration) (map[string]string, error) {
 			return nil, tool.BuildRefusal("user denied it")
 		},
 	)
@@ -123,7 +123,7 @@ func TestAToolThatAsksWithNobodyToAskIsStopped(t *testing.T) {
 
 func TestTheTimeLimitWaitsWhileThePersonDecides(t *testing.T) {
 	const timeLimit = 400 * time.Millisecond
-	approve := func(ctx context.Context, _ string, request protocol.Approval, _ time.Duration) (map[string]string, error) {
+	approve := func(ctx context.Context, _ string, _ string, request protocol.Approval, _ time.Duration) (map[string]string, error) {
 		defer waiting.Begin(ctx)()
 		time.Sleep(2 * timeLimit)
 		return answering(request, nil), nil
@@ -138,7 +138,7 @@ func TestTheTimeLimitWaitsWhileThePersonDecides(t *testing.T) {
 
 func TestAPromptIsWithdrawnWhenItsToolEnds(t *testing.T) {
 	subject := postingTool(t, `read -r hello; echo '`+postApproval+`'; exit 3`, 0,
-		func(ctx context.Context, _ string, _ protocol.Approval, _ time.Duration) (map[string]string, error) {
+		func(ctx context.Context, _ string, _ string, _ protocol.Approval, _ time.Duration) (map[string]string, error) {
 			<-ctx.Done()
 			return nil, ctx.Err()
 		},
@@ -150,7 +150,7 @@ func TestAPromptIsWithdrawnWhenItsToolEnds(t *testing.T) {
 
 func TestAToolThatDoesNotReadItsAnswerStillFinishes(t *testing.T) {
 	subject := postingTool(t, `read -r hello; echo '`+postApproval+`'; exec 0<&-; goodbye posted`, 0,
-		func(_ context.Context, _ string, request protocol.Approval, _ time.Duration) (map[string]string, error) {
+		func(_ context.Context, _ string, _ string, request protocol.Approval, _ time.Duration) (map[string]string, error) {
 			return answering(request, map[string]string{"message": strings.Repeat("goodbye", 1<<16)}), nil
 		},
 	)
@@ -162,7 +162,7 @@ func TestAToolThatDoesNotReadItsAnswerStillFinishes(t *testing.T) {
 func TestStoppingACallWithdrawsItsPrompt(t *testing.T) {
 	asked := make(chan struct{})
 	subject := postingTool(t, askToPost+`goodbye posted`, 0,
-		func(ctx context.Context, _ string, _ protocol.Approval, _ time.Duration) (map[string]string, error) {
+		func(ctx context.Context, _ string, _ string, _ protocol.Approval, _ time.Duration) (map[string]string, error) {
 			close(asked)
 			<-ctx.Done()
 			return nil, ctx.Err()

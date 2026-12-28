@@ -1209,7 +1209,7 @@ func TestGoldenQueuedApprovalsAdvanceAfterAnAnswerCancellationOrLapse(t *testing
 		"after the first is answered":          func() string { return queuedApprovalStream(t, firstApprovalAnswer, fetchApproval, false) },
 		"after the first is cancelled with ^C": func() string { return queuedApprovalStream(t, firstApprovalCancellation, fetchApproval, false) },
 		"after the first lapses":               func() string { return queuedApprovalStream(t, firstApprovalLapse, fetchApproval, false) },
-		"between different tools":              func() string { return queuedApprovalStream(t, firstApprovalAnswer, approval.ForLookup, false) },
+		"between different tools":              func() string { return queuedApprovalStream(t, firstApprovalAnswer, lookupApproval, false) },
 		"after a remembered answer":            func() string { return queuedApprovalStream(t, firstApprovalRemembered, fetchApproval, false) },
 		"in a batch, after the first is answered": func() string {
 			return queuedApprovalStream(t, firstApprovalAnswer, fetchApproval, true)
@@ -1221,7 +1221,7 @@ func TestGoldenQueuedApprovalsAdvanceAfterAnAnswerCancellationOrLapse(t *testing
 			return queuedApprovalStream(t, firstApprovalLapse, fetchApproval, true)
 		},
 		"in a batch, after the first lapses between different tools": func() string {
-			return queuedApprovalStream(t, firstApprovalLapse, approval.ForLookup, true)
+			return queuedApprovalStream(t, firstApprovalLapse, lookupApproval, true)
 		},
 		"in a batch, after a remembered answer": func() string {
 			return queuedApprovalStream(t, firstApprovalRemembered, fetchApproval, true)
@@ -13197,7 +13197,7 @@ func typedForFeedback(scenario feedbackScenario) string {
 func showDeclaredToolApproval(t *testing.T, self *App, inputLine *edit.Input) {
 	t.Helper()
 
-	standApproval(t, self, approval.ForTool("note", protocol.Approval{
+	standApproval(t, self, approval.ForTool("note", "", protocol.Approval{
 		Text: "/opt/toolbox/notes.py --action add --text 'the toolbox works' --tag oh --tag test",
 	}))
 	self.stopClock()
@@ -17939,8 +17939,8 @@ func newSessionGoldenTools(
 			broker := newRefusingQuestionBroker(t)
 			tools = append(tools, lookup.New(
 				func() bool { return true },
-				func(ctx context.Context, query string) error {
-					return broker.Ask(ctx, permission.Setting{Rule: permission.Ask}, approval.ForLookup(query))
+				func(ctx context.Context, query string, intent string) error {
+					return broker.Ask(ctx, permission.Setting{Rule: permission.Ask}, approval.ForLookup(query, intent))
 				},
 				sessionGoldenSearcher{answer: specification.LookupAnswer},
 			))
@@ -18471,7 +18471,7 @@ func newSessionGoldenShell(t *testing.T, grantedCaps caps.Set, isYolo bool) tool
 	)
 }
 
-func allowApproval(context.Context, string) error { return nil }
+func allowApproval(context.Context, string, string) error { return nil }
 
 func allowDestination(context.Context, string, string, string) error { return nil }
 
@@ -23678,7 +23678,7 @@ func TestAnAllowedPermissionAsksNobody(t *testing.T) {
 			return broker.Ask(t.Context(), permission.Setting{Rule: permission.Allow}, approval.ForDestination("curl example.com", "", "example.com", "443"))
 		},
 		"lookup": func() error {
-			return broker.Ask(t.Context(), permission.Setting{Rule: permission.Allow}, approval.ForLookup("weather"))
+			return broker.Ask(t.Context(), permission.Setting{Rule: permission.Allow}, approval.ForLookup("weather", ""))
 		},
 		"fetch": func() error {
 			return broker.Ask(t.Context(), permission.Setting{Rule: permission.Allow}, fetchApproval("https://example.com"))
@@ -23705,7 +23705,7 @@ func TestEveryPermissionRefusalSaysTheUserDeniedIt(t *testing.T) {
 		},
 		"lookup": {
 			ask: func(broker *approval.Broker) error {
-				return broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.ForLookup("weather"))
+				return broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.ForLookup("weather", ""))
 			},
 			want: deniedApproval,
 		},

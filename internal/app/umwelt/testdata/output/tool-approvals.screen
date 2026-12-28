@@ -130,6 +130,29 @@ trailer:
 
  Allow  ←/→
 ────────────────────────────────────────
+=== a request under an intent, 100 columns ===
+─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
+Publish these notes?
+Sharing the notes with everyone on the list
+
+• notes.md
+
+title: Release notes
+
+ Deny   Allow   Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a request under an intent, 40 columns ===
+───────────── denies in 5m ─────────────
+Publish these notes?
+Sharing the notes with everyone on the
+list
+
+• notes.md
+
+title: Release notes
+
+ Allow  ←/→
+────────────────────────────────────────
 === a tall field scrolled up, 100 columns ===
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
 Commit these files?
@@ -216,6 +239,26 @@ tag: release, stable
 === arguments that cannot be edited, 40 columns ===
 ───────────── denies in 5m ─────────────
 Run the deploy tool?
+
+environment: live
+tag: release, stable
+
+[Allow] ←/→
+────────────────────────────────────────
+=== arguments under an intent, 100 columns ===
+─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
+Run the deploy tool?
+Shipping the fix to every customer
+
+environment: live
+tag: release, stable
+
+ Deny  [Allow]  Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== arguments under an intent, 40 columns ===
+───────────── denies in 5m ─────────────
+Run the deploy tool?
+Shipping the fix to every customer
 
 environment: live
 tag: release, stable

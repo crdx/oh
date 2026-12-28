@@ -130,6 +130,29 @@
 \e[38;2;192;128;80m[Allow]\e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r
 \e[38;2;207;173;0m────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[3A\r\e[7mmessage:\e[0m Fix the build\e[7m \e[0m\e[K\e[3B\r\e[38;2;150;152;150m Allow \e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r\e[?2026l\e[?2026h\e[?25l\e[3A\r\e[7mmessage:\e[0m Fix the build\e[K\e[1B\r         \e[7m \e[0m\e[K\e[1B\r\e[38;2;192;128;80mtrailer:\e[0m \e[K\e[1B\r\e[K\e[1B\r\e[38;2;150;152;150m Allow \e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r
 \e[38;2;207;173;0m────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         o\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         on\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         on \e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         on a\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         on ar\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         on arm\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         on arm6\e[7m \e[0m\e[K\e[3B\r\e[?2026l\e[?2026h\e[?25l\e[3A\r         on arm64\e[7m \e[0m\e[K\e[3B\r\e[?2026l
+=== a request under an intent, 100 columns ===
+\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=UHVibGlzaCB0aGVzZSBub3Rlcz8=\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
+\e[38;2;207;173;0mPublish these notes?\e[0m\e[K\r
+\e[3m\e[38;2;150;152;150mSharing the notes with everyone on the list\e[0m\e[0m\e[K\r
+\e[K\r
+\e[38;2;192;128;80m•\e[0m notes.md\e[K\r
+\e[K\r
+\e[38;2;192;128;80mtitle:\e[0m Release notes\e[K\r
+\e[K\r
+\e[38;2;150;152;150m Deny \e[0m \e[38;2;192;128;80m[Allow]\e[0m \e[38;2;150;152;150m Allow for 5m \e[0m \e[38;2;150;152;150m Allow for session \e[0m\e[K\r
+\e[38;2;207;173;0m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[2A\r\e[7mtitle:\e[0m Release notes\e[7m \e[0m\e[K\e[2B\r\e[38;2;150;152;150m Deny \e[0m \e[38;2;150;152;150m Allow \e[0m \e[38;2;150;152;150m Allow for 5m \e[0m \e[38;2;150;152;150m Allow for session \e[0m\e[K\r\e[?2026l
+=== a request under an intent, 40 columns ===
+\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=UHVibGlzaCB0aGVzZSBub3Rlcz8=\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m─────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m─────────────\e[0m\r
+\e[38;2;207;173;0mPublish these notes?\e[0m\e[K\r
+\e[3m\e[38;2;150;152;150mSharing the notes with everyone on the\e[0m\e[K\r
+\e[3m\e[38;2;150;152;150mlist\e[0m\e[0m\e[K\r
+\e[K\r
+\e[38;2;192;128;80m•\e[0m notes.md\e[K\r
+\e[K\r
+\e[38;2;192;128;80mtitle:\e[0m Release notes\e[K\r
+\e[K\r
+\e[38;2;192;128;80m[Allow]\e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r
+\e[38;2;207;173;0m────────────────────────────────────────\e[0m\e[1A\r\e[?2026l\e[?2026h\e[?25l\e[2A\r\e[7mtitle:\e[0m Release notes\e[7m \e[0m\e[K\e[2B\r\e[38;2;150;152;150m Allow \e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r\e[?2026l
 === a tall field scrolled up, 100 columns ===
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
@@ -216,6 +239,26 @@
 === arguments that cannot be edited, 40 columns ===
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=UnVuIHRoZSBkZXBsb3kgdG9vbD8=\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m─────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m─────────────\e[0m\r
 \e[38;2;207;173;0mRun the deploy tool?\e[0m\e[K\r
+\e[K\r
+\e[38;2;150;152;150menvironment:\e[0m live\e[K\r
+\e[38;2;150;152;150mtag:\e[0m release, stable\e[K\r
+\e[K\r
+\e[38;2;192;128;80m[Allow]\e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r
+\e[38;2;207;173;0m────────────────────────────────────────\e[0m\e[1A\r\e[?2026l
+=== arguments under an intent, 100 columns ===
+\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=UnVuIHRoZSBkZXBsb3kgdG9vbD8=\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
+\e[38;2;207;173;0mRun the deploy tool?\e[0m\e[K\r
+\e[3m\e[38;2;150;152;150mShipping the fix to every customer\e[0m\e[0m\e[K\r
+\e[K\r
+\e[38;2;150;152;150menvironment:\e[0m live\e[K\r
+\e[38;2;150;152;150mtag:\e[0m release, stable\e[K\r
+\e[K\r
+\e[38;2;150;152;150m Deny \e[0m \e[38;2;192;128;80m[Allow]\e[0m \e[38;2;150;152;150m Allow for 5m \e[0m \e[38;2;150;152;150m Allow for session \e[0m\e[K\r
+\e[38;2;207;173;0m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?2026l
+=== arguments under an intent, 40 columns ===
+\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=UnVuIHRoZSBkZXBsb3kgdG9vbD8=\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m─────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m─────────────\e[0m\r
+\e[38;2;207;173;0mRun the deploy tool?\e[0m\e[K\r
+\e[3m\e[38;2;150;152;150mShipping the fix to every customer\e[0m\e[0m\e[K\r
 \e[K\r
 \e[38;2;150;152;150menvironment:\e[0m live\e[K\r
 \e[38;2;150;152;150mtag:\e[0m release, stable\e[K\r

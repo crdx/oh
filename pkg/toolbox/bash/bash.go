@@ -76,7 +76,7 @@ func New(
 				return "", tool.ToolCallMetrics{}, stop.NotRunFrom(ctx, err)
 			}
 			if hasNetworkChoice && args.Network == ProxyNetwork {
-				address, closeProxy, err := openProxy(ctx, args.Command, tool.FormatSpokenIntent(args.Intent))
+				address, closeProxy, err := openProxy(ctx, args.Command, tool.FormatIntent(args.Intent))
 				if err != nil {
 					return "", tool.ToolCallMetrics{}, stop.NotRunFrom(ctx, err)
 				}
@@ -112,7 +112,7 @@ func ProtectPolicy(policy sandbox.Policy) sandbox.Policy {
 
 func Describe(args Args) tool.CallRendering {
 	rendering := DescribeCommand(args.Command)
-	rendering.Intent = tool.FormatSpokenIntent(args.Intent)
+	rendering.Intent = tool.FormatIntent(args.Intent)
 	if args.Network == ProxyNetwork {
 		rendering.Kind = proxyRenderingKind
 	}

@@ -143,7 +143,7 @@ func renderTools(workspace *work.Space) []tool.Tool {
 
 var errRenderRunsNoTools = errors.New("a rendering runs no tools")
 
-func refuseRenderCall(context.Context, string) error {
+func refuseRenderCall(context.Context, string, string) error {
 	return errRenderRunsNoTools
 }
 

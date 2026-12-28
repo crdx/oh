@@ -126,7 +126,7 @@ func TestFieldsAreDrawnUnderTheDetail(t *testing.T) {
 	request := postRequest()
 	request.Text = "It goes to everyone."
 	request.Fields[1].Value = "hello there everyone\nand a second line"
-	control := standing(ForTool("post", request))
+	control := standing(ForTool("post", "", request))
 	control.Press(tab)
 	control.Press(escape)
 
@@ -145,7 +145,7 @@ func TestFieldsAreDrawnUnderTheDetail(t *testing.T) {
 }
 
 func TestNoChoiceIsChosenWhileAFieldIsEdited(t *testing.T) {
-	control := standing(ForTool("post", postRequest()))
+	control := standing(ForTool("post", "", postRequest()))
 	if choices := style.Strip(control.drawChoices(80)); !strings.Contains(choices, "[Allow]") {
 		t.Errorf("got choices %q, want Allow chosen", choices)
 	}
@@ -161,7 +161,7 @@ func TestNoChoiceIsChosenWhileAFieldIsEdited(t *testing.T) {
 }
 
 func TestTheCaretIsDrawnInTheFieldBeingEdited(t *testing.T) {
-	control := standing(ForTool("post", postRequest()))
+	control := standing(ForTool("post", "", postRequest()))
 	press(control, tab, key.Key{Code: key.Left})
 	picture := control.draw(80)
 	if row := picture.body[picture.caretRow]; !strings.Contains(row, "hell"+style.Caret("o")) {
@@ -212,7 +212,7 @@ func TestTheHeadingCountsDown(t *testing.T) {
 }
 
 func TestALongDetailIsWrappedUnderItsMark(t *testing.T) {
-	requireRows(t, standing(ForLookup("what the weather will be tomorrow")), 30, []string{
+	requireRows(t, standing(ForLookup("what the weather will be tomorrow", "")), 30, []string{
 		"Look this up on the web?",
 		"",
 		"? what the weather will be",
@@ -222,8 +222,29 @@ func TestALongDetailIsWrappedUnderItsMark(t *testing.T) {
 	})
 }
 
+func TestALookupAndAToolDrawTheirIntentUnderTheQuestion(t *testing.T) {
+	requireRows(t, standing(ForLookup("weather", "Checking whether to\npack a coat")), 60, []string{
+		"Look this up on the web?",
+		"Checking whether to pack a coat",
+		"",
+		"? weather",
+		"",
+		" Deny  [Allow]  Allow for 5m   Allow for session ",
+	})
+	requireRows(t, standing(ForTool("post", "Telling everyone about it", postRequest())), 60, []string{
+		"Post this message?",
+		"Telling everyone about it",
+		"",
+		"channel: general",
+		"message: hello",
+		"note: ",
+		"",
+		" Deny  [Allow]  Allow for 5m   Allow for session ",
+	})
+}
+
 func TestTheSelectedChoiceStaysInViewWhenNarrow(t *testing.T) {
-	control := standing(ForLookup("weather"))
+	control := standing(ForLookup("weather", ""))
 	control.Press(left)
 	control.Press(left)
 	choices := style.Strip(control.drawChoices(24))

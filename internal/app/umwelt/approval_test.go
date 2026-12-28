@@ -39,6 +39,10 @@ func fetchApproval(address string) approval.Prompt {
 	return approval.ForFetch(address, "example.com", "443")
 }
 
+func lookupApproval(query string) approval.Prompt {
+	return approval.ForLookup(query, "Finding the page that follows")
+}
+
 func standApproval(t *testing.T, chat *App, prompt approval.Prompt) <-chan error {
 	t.Helper()
 
@@ -124,7 +128,7 @@ func TestGoldenToolApprovalsShowTheirFields(t *testing.T) {
 		return keys
 	}
 	commit := func(message string) approval.Prompt {
-		return approval.ForTool("commit", protocol.Approval{
+		return approval.ForTool("commit", "", protocol.Approval{
 			Question: "Commit these files?",
 			Text:     "main.go\ntool.go",
 			Fields: []protocol.Field{
@@ -134,10 +138,17 @@ func TestGoldenToolApprovalsShowTheirFields(t *testing.T) {
 			},
 		})
 	}
-	arguments := approval.ForTool("deploy", protocol.Approval{Fields: []protocol.Field{
-		{Name: "environment", Value: "live"},
-		{Name: "tag", Value: "release, stable"},
-	}})
+	deploy := func(intent string) approval.Prompt {
+		return approval.ForTool("deploy", intent, protocol.Approval{Fields: []protocol.Field{
+			{Name: "environment", Value: "live"},
+			{Name: "tag", Value: "release, stable"},
+		}})
+	}
+	publish := approval.ForTool("publish", "Sharing the notes with everyone on the list", protocol.Approval{
+		Question: "Publish these notes?",
+		Text:     "notes.md",
+		Fields:   []protocol.Field{{Name: "title", Value: "Release notes", IsEditable: true}},
+	})
 	tall := commit("Fix the build" + strings.Repeat("\nand one more line", 40))
 
 	ansiPasses := map[string]func() string{}
@@ -147,7 +158,9 @@ func TestGoldenToolApprovalsShowTheirFields(t *testing.T) {
 			prompt approval.Prompt
 			keys   []key.Key
 		}{
-			"arguments that cannot be edited": {prompt: arguments},
+			"arguments that cannot be edited": {prompt: deploy("")},
+			"arguments under an intent":       {prompt: deploy("Shipping the fix to every customer")},
+			"a request under an intent":       {prompt: publish, keys: []key.Key{tab}},
 			"nothing being edited":            {prompt: commit("Fix the build")},
 			"a field being edited":            {prompt: commit("Fix the build"), keys: slices.Concat([]key.Key{tab}, typeKeys(" on arm64"))},
 			"an empty field being edited":     {prompt: commit("Fix the build"), keys: []key.Key{backTab}},

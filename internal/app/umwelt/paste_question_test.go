@@ -95,7 +95,7 @@ func newFieldPasteRig(t *testing.T) *pasteQuestionRig {
 	t.Helper()
 
 	rig := newPasteQuestionRig(t)
-	rig.prompt = approval.ForTool("post", protocol.Approval{
+	rig.prompt = approval.ForTool("post", "", protocol.Approval{
 		Question: "Post this?",
 		Fields:   []protocol.Field{{Name: "message", Value: "hello", IsEditable: true}},
 	})

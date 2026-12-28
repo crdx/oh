@@ -32,8 +32,14 @@ func ForProject(settings []string) Prompt {
 	}
 }
 
-func ForLookup(query string) Prompt {
-	return Prompt{Key: formatToolKey("lookup"), Label: tr.LookupQuestion, Detail: query, kind: queryDetail}
+func ForLookup(query string, intent string) Prompt {
+	return Prompt{
+		Key:    formatToolKey("lookup"),
+		Label:  tr.LookupQuestion,
+		Intent: intent,
+		Detail: query,
+		kind:   queryDetail,
+	}
 }
 
 func ForFetch(address string, host string, port string) Prompt {
@@ -63,10 +69,11 @@ func forDestination(host string, port string) Prompt {
 	}
 }
 
-func ForTool(name string, request protocol.Approval) Prompt {
+func ForTool(name string, intent string, request protocol.Approval) Prompt {
 	return Prompt{
 		Key:    formatToolKey(name),
 		Label:  cmp.Or(strutil.Flatten(request.Question), fmt.Sprintf(tr.CustomToolQuestion, name)),
+		Intent: intent,
 		Detail: strings.Trim(strutil.MakeLinesPrintable(request.Text), " \n"),
 		Fields: request.Fields,
 	}

@@ -63,9 +63,9 @@ func TestGoldenTheTerminalIsToldTheStatus(t *testing.T) {
 			self.onTurnEnd()
 			self.onSubagentEvent(subagentrecord.BuildFinishedEvent("tame-adder", subagentrecord.Stopped, "", nil, subagentrecord.Outcome{}))
 		},
-		"a lookup approval":      approveDuringATurn(approval.ForLookup("the subject")),
-		"a custom tool approval": approveDuringATurn(approval.ForTool("commit", protocol.Approval{})),
-		"a custom tool approval with a long question": approveDuringATurn(approval.ForTool("commit", protocol.Approval{
+		"a lookup approval":      approveDuringATurn(approval.ForLookup("the subject", "")),
+		"a custom tool approval": approveDuringATurn(approval.ForTool("commit", "", protocol.Approval{})),
+		"a custom tool approval with a long question": approveDuringATurn(approval.ForTool("commit", "", protocol.Approval{
 			Question: strings.Repeat("Commit these files? ", 200),
 		})),
 		"an approval nobody answers": func(t *testing.T, self *App) {
@@ -73,7 +73,7 @@ func TestGoldenTheTerminalIsToldTheStatus(t *testing.T) {
 
 			self.currentTurn = Turn{Stream: testRunningTurnStream(), painter: self.newPainter(true)}
 			self.reportStatus()
-			result := standApproval(t, self, approval.ForLookup("the subject"))
+			result := standApproval(t, self, approval.ForLookup("the subject", ""))
 			if err := <-result; err == nil {
 				t.Fatal("an unanswered approval was granted")
 			}

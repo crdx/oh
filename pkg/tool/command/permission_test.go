@@ -24,7 +24,7 @@ func TestAToolThatMustAskShowsItsArgumentsAndCanBeRefused(t *testing.T) {
 	var asked protocol.Approval
 
 	subject, err := command.New(declaration, command.Options{
-		Approve: func(_ context.Context, name string, request protocol.Approval, timeout time.Duration) (map[string]string, error) {
+		Approve: func(_ context.Context, name string, _ string, request protocol.Approval, timeout time.Duration) (map[string]string, error) {
 			asked = request
 			return nil, refusal
 		},
@@ -51,6 +51,78 @@ func TestAToolThatMustAskShowsItsArgumentsAndCanBeRefused(t *testing.T) {
 	}
 }
 
+func TestEveryQuestionAboutAToolCarriesItsIntentApartFromItsArguments(t *testing.T) {
+	intent := command.Parameter{Name: "intent", Kind: command.KindIntent}
+	channel := command.Parameter{Name: "channel", Kind: command.KindString, Description: "where to post"}
+	request := protocol.Approval{Question: "Post it?"}
+	arguments := protocol.Approval{Fields: []protocol.Field{{Name: "channel", Value: "general"}}}
+
+	for name, test := range map[string]struct {
+		body       string
+		parameters []command.Parameter
+		subject    string
+		mustAsk    bool
+		isArgv     bool
+		calledWith string
+		wantIntent string
+		want       protocol.Approval
+	}{
+		"before it runs": {
+			body: "read -r hello; goodbye posted", parameters: []command.Parameter{intent, channel}, mustAsk: true,
+			calledWith: `{"intent":"telling everyone","channel":"general"}`, wantIntent: "Telling everyone", want: arguments,
+		},
+		"before it runs, with the intent as its subject": {
+			body: "read -r hello; goodbye posted", parameters: []command.Parameter{channel, intent}, subject: "intent", mustAsk: true,
+			calledWith: `{"intent":"telling everyone","channel":"general"}`, wantIntent: "Telling everyone", want: arguments,
+		},
+		"before it runs, with no intent": {
+			body: "read -r hello; goodbye posted", parameters: []command.Parameter{channel}, mustAsk: true,
+			calledWith: `{"channel":"general"}`, want: arguments,
+		},
+		"while it runs": {
+			body:       `read -r hello; echo '{"type":"approval","question":"Post it?"}'; read -r reply; goodbye posted`,
+			parameters: []command.Parameter{intent, channel},
+			calledWith: `{"intent":"telling everyone","channel":"general"}`, wantIntent: "Telling everyone", want: request,
+		},
+		"by its exit status": {
+			body: `if [[ "${OH_APPROVED-}" != 1 ]]; then echo "Post it?"; exit 75; fi; echo posted`, isArgv: true,
+			parameters: []command.Parameter{intent, channel},
+			calledWith: `{"intent":"telling everyone","channel":"general"}`, wantIntent: "Telling everyone", want: request,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var askedIntent string
+			var asked protocol.Approval
+			subject, err := command.New(command.Declaration{
+				Name:        "post",
+				Description: "post a message",
+				Command:     []string{writeScript(t, test.body)},
+				Parameters:  test.parameters,
+				Subject:     test.subject,
+				MustAsk:     test.mustAsk,
+				IsArgv:      test.isArgv,
+			}, command.Options{
+				Approve: func(_ context.Context, _ string, intent string, request protocol.Approval, _ time.Duration) (map[string]string, error) {
+					askedIntent, asked = intent, request
+					return map[string]string{}, nil
+				},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if output, err := call(t, subject, test.calledWith); err != nil || output != "posted" {
+				t.Fatalf("got %q, %v", output, err)
+			}
+			if askedIntent != test.wantIntent {
+				t.Errorf("asked with intent %q, want %q", askedIntent, test.wantIntent)
+			}
+			if !reflect.DeepEqual(asked, test.want) {
+				t.Errorf("asked %+v, want %+v", asked, test.want)
+			}
+		})
+	}
+}
+
 func TestAnApprovedToolRunsAndItsConfiguredTimeoutIsUsed(t *testing.T) {
 	declaration := echoingDeclaration(t)
 	declaration.MustAsk = true
@@ -58,7 +130,7 @@ func TestAnApprovedToolRunsAndItsConfiguredTimeoutIsUsed(t *testing.T) {
 	var askedTimeout time.Duration
 
 	subject, err := command.New(declaration, command.Options{
-		Approve: func(_ context.Context, _ string, _ protocol.Approval, timeout time.Duration) (map[string]string, error) {
+		Approve: func(_ context.Context, _ string, _ string, _ protocol.Approval, timeout time.Duration) (map[string]string, error) {
 			askedTimeout = timeout
 			return map[string]string{}, nil
 		},
@@ -76,7 +148,7 @@ func TestAnApprovedToolRunsAndItsConfiguredTimeoutIsUsed(t *testing.T) {
 
 func TestAToolThatNeedNotAskIsNeverAskedAbout(t *testing.T) {
 	subject, err := command.New(echoingDeclaration(t), command.Options{
-		Approve: func(context.Context, string, protocol.Approval, time.Duration) (map[string]string, error) {
+		Approve: func(context.Context, string, string, protocol.Approval, time.Duration) (map[string]string, error) {
 			t.Error("the tool was asked about")
 			return map[string]string{}, nil
 		},
@@ -101,7 +173,7 @@ func TestACommandDoesNotStartIfItsGroupIsWithdrawnDuringApproval(t *testing.T) {
 	isAllowed := true
 	subject, err := command.New(declaration, command.Options{
 		IsGroupAllowed: func(string) bool { return isAllowed },
-		Approve: func(context.Context, string, protocol.Approval, time.Duration) (map[string]string, error) {
+		Approve: func(context.Context, string, string, protocol.Approval, time.Duration) (map[string]string, error) {
 			isAllowed = false
 			return map[string]string{}, nil
 		},

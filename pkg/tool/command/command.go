@@ -76,7 +76,7 @@ type Options struct {
 	Workspace      string
 	Scratch        string
 	Session        string
-	Approve        func(ctx context.Context, name string, request protocol.Approval, timeout time.Duration) (map[string]string, error)
+	Approve        func(ctx context.Context, name string, intent string, request protocol.Approval, timeout time.Duration) (map[string]string, error)
 	GroupForTool   func(name string) string
 	IsGroupAllowed func(group string) bool
 	Caps           func() string
@@ -263,25 +263,30 @@ func joinKinds() string {
 	return strings.Join(names, ", ")
 }
 
+func isIntent(parameter tool.Parameter) bool {
+	return parameter.Name == tool.IntentName && parameter.Type == tool.TypeString
+}
+
+func getIntent(arguments tool.Arguments) string {
+	parameter := arguments.GetSchema().Find(tool.IntentName)
+	if parameter == nil || !isIntent(*parameter) || !arguments.IsPresent(tool.IntentName) {
+		return ""
+	}
+	return tool.FormatIntent(arguments.GetString(tool.IntentName))
+}
+
 func describe(arguments tool.Arguments, subject string) tool.CallRendering {
-	rendering := tool.CallRendering{}
+	rendering := tool.CallRendering{Intent: getIntent(arguments)}
 	var values []string
 
 	for _, parameter := range arguments.GetSchema() {
-		isIntent := parameter.Name == tool.IntentName && parameter.Type == tool.TypeString
 		isCommand := parameter.Name == "command" && parameter.Type == tool.TypeString
-		if isIntent || isCommand {
+		if isIntent(parameter) || isCommand {
 			if subject == parameter.Name {
 				subject = ""
 			}
-			if !arguments.IsPresent(parameter.Name) {
-				continue
-			}
-			text := arguments.GetString(parameter.Name)
-			if isIntent {
-				rendering.Intent = tool.FormatSpokenIntent(text)
-			} else {
-				rendering.Continuation = []tool.CallRendering{bash.DescribeCommand(text)}
+			if isCommand && arguments.IsPresent(parameter.Name) {
+				rendering.Continuation = []tool.CallRendering{bash.DescribeCommand(arguments.GetString(parameter.Name))}
 			}
 			continue
 		}
@@ -358,7 +363,7 @@ func run(
 	}
 	if options.Approve != nil {
 		call.Approve = func(ctx context.Context, request protocol.Approval) (map[string]string, error) {
-			return options.Approve(ctx, declaration.Name, request, declaration.ApprovalTimeout)
+			return options.ask(ctx, declaration, arguments, request)
 		}
 	}
 	return execute(ctx, call)

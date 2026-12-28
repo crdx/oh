@@ -25,7 +25,7 @@ type Searcher interface {
 
 func New(
 	isAllowed func() bool,
-	approve func(context.Context, string) error,
+	approve func(ctx context.Context, query string, intent string) error,
 	searcher Searcher,
 ) tool.Tool {
 	return tool.Implement(
@@ -48,7 +48,7 @@ func New(
 			if ctx.Err() != nil {
 				return "", tool.ToolCallMetrics{}, stop.NotRun(ctx)
 			}
-			if err := approve(ctx, args.Query); err != nil {
+			if err := approve(ctx, args.Query, tool.FormatIntent(args.Intent)); err != nil {
 				return "", tool.ToolCallMetrics{}, stop.NotRunFrom(ctx, err)
 			}
 
@@ -82,7 +82,7 @@ func New(
 }
 
 func Describe(args Args) tool.CallRendering {
-	return tool.CallRendering{Kind: Name, Subject: args.Query, Intent: tool.FormatSpokenIntent(args.Intent)}
+	return tool.CallRendering{Kind: Name, Subject: args.Query, Intent: tool.FormatIntent(args.Intent)}
 }
 
 func validate(args Args) error {

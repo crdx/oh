@@ -122,7 +122,7 @@ func act(ctx context.Context, manager Manager, args Args) (string, error) {
 	case Start:
 		tasks := slices.Clone(args.Subagents)
 		for index := range tasks {
-			tasks[index].Intent = tool.FormatSpokenIntent(tasks[index].Intent)
+			tasks[index].Intent = tool.FormatIntent(tasks[index].Intent)
 			tasks[index].Alias = strings.TrimSpace(tasks[index].Alias)
 		}
 		return manager.Start(ctx, args.SystemPrompt, tasks)
@@ -155,7 +155,7 @@ func Describe(args Args) tool.CallRendering {
 	switch args.Action {
 	case Start:
 		rendering.Subject = formatStartSubject(args)
-		rendering.Intent = tool.FormatSpokenIntent(args.Intent)
+		rendering.Intent = tool.FormatIntent(args.Intent)
 	case Send:
 		rendering.Subject = args.Name
 		rendering.Mentions = listMentions([]string{args.Name})

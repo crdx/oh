@@ -117,7 +117,7 @@ func pausedBatchStream(t *testing.T, isBatched bool) string {
 		self.onApprovalChange()
 		secondResult := make(chan error, 1)
 		go func() {
-			secondResult <- broker.Ask(ctx, permission.Setting{Rule: permission.Ask}, approval.ForLookup("second query"))
+			secondResult <- broker.Ask(ctx, permission.Setting{Rule: permission.Ask}, approval.ForLookup("second query", ""))
 		}()
 		synctest.Wait()
 

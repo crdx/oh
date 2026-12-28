@@ -110,7 +110,7 @@ func TestAnArgvToolStopsAtItsTimeLimit(t *testing.T) {
 func TestAnArgvToolAsksWithItsRequestStatusAndRunsAgainOnceApproved(t *testing.T) {
 	var asked []string
 	subject, err := command.New(requestingDeclaration(t, requestingScript), command.Options{
-		Approve: func(_ context.Context, name string, request protocol.Approval, timeout time.Duration) (map[string]string, error) {
+		Approve: func(_ context.Context, name string, _ string, request protocol.Approval, timeout time.Duration) (map[string]string, error) {
 			asked = append(asked, name, request.Question, request.Text, timeout.String())
 			return map[string]string{}, nil
 		},
@@ -141,7 +141,7 @@ func TestARefusedRequestDoesNotRunTheArgvToolAgain(t *testing.T) {
 	subject, err := command.New(
 		requestingDeclaration(t, "echo run >> "+runs+"\n"+requestingScript),
 		command.Options{
-			Approve: func(context.Context, string, protocol.Approval, time.Duration) (map[string]string, error) {
+			Approve: func(context.Context, string, string, protocol.Approval, time.Duration) (map[string]string, error) {
 				return nil, refusal
 			},
 		},
@@ -162,7 +162,7 @@ func TestAnArgvToolApprovedBeforeItRunsIsToldSoAndNeverAskedAgain(t *testing.T) 
 	declaration.MustAsk = true
 	asked := 0
 	subject, err := command.New(declaration, command.Options{
-		Approve: func(context.Context, string, protocol.Approval, time.Duration) (map[string]string, error) {
+		Approve: func(context.Context, string, string, protocol.Approval, time.Duration) (map[string]string, error) {
 			asked++
 			return map[string]string{}, nil
 		},
@@ -192,7 +192,7 @@ func TestARequestNobodyCanAnswerFailsWithItsStatus(t *testing.T) {
 func TestAnArgvToolThatAsksAgainAfterApprovalFails(t *testing.T) {
 	asked := 0
 	subject, err := command.New(requestingDeclaration(t, "echo again; exit 75"), command.Options{
-		Approve: func(context.Context, string, protocol.Approval, time.Duration) (map[string]string, error) {
+		Approve: func(context.Context, string, string, protocol.Approval, time.Duration) (map[string]string, error) {
 			asked++
 			return map[string]string{}, nil
 		},

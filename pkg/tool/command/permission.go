@@ -15,20 +15,29 @@ func askFirst(ctx context.Context, declaration Declaration, arguments tool.Argum
 		return false, nil
 	}
 	request := protocol.Approval{Fields: listArgumentFields(declaration.Subject, arguments)}
-	if _, err := options.Approve(ctx, declaration.Name, request, declaration.ApprovalTimeout); err != nil {
+	if _, err := options.ask(ctx, declaration, arguments, request); err != nil {
 		return false, stop.NotRunFrom(ctx, err)
 	}
 	return true, nil
 }
 
+func (self Options) ask(
+	ctx context.Context,
+	declaration Declaration,
+	arguments tool.Arguments,
+	request protocol.Approval,
+) (map[string]string, error) {
+	return self.Approve(ctx, declaration.Name, getIntent(arguments), request, declaration.ApprovalTimeout)
+}
+
 func listArgumentFields(subject string, arguments tool.Arguments) []protocol.Field {
 	schema := arguments.GetSchema()
 	var fields []protocol.Field
-	if parameter := schema.Find(subject); parameter != nil && arguments.IsPresent(subject) {
+	if parameter := schema.Find(subject); parameter != nil && !isIntent(*parameter) && arguments.IsPresent(subject) {
 		fields = append(fields, buildArgumentField(arguments, *parameter))
 	}
 	for _, parameter := range schema {
-		if parameter.Name != subject && arguments.IsPresent(parameter.Name) {
+		if parameter.Name != subject && !isIntent(parameter) && arguments.IsPresent(parameter.Name) {
 			fields = append(fields, buildArgumentField(arguments, parameter))
 		}
 	}

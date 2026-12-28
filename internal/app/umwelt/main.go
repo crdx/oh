@@ -1346,8 +1346,8 @@ func run(
 		toolsAfterShell,
 		lookup.New(
 			func() bool { return mode.GetCurrent().Has(caps.Lookup) },
-			func(ctx context.Context, query string) error {
-				return approvals.Ask(ctx, permissions.GetLookup(), approval.ForLookup(query))
+			func(ctx context.Context, query string, intent string) error {
+				return approvals.Ask(ctx, permissions.GetLookup(), approval.ForLookup(query, intent))
 			},
 			client.Search,
 		),
@@ -1377,9 +1377,9 @@ func run(
 		IsGroupAllowed: mode.Allows,
 		Caps:           func() string { return mode.GetCurrent().FormatFlags() },
 		Canvas:         panel,
-		Approve: func(ctx context.Context, name string, request protocol.Approval, timeout time.Duration) (map[string]string, error) {
+		Approve: func(ctx context.Context, name string, intent string, request protocol.Approval, timeout time.Duration) (map[string]string, error) {
 			setting := permission.Setting{Rule: permission.Ask, Timeout: timeout}
-			return approvals.AskForValues(ctx, setting, approval.ForTool(name, request))
+			return approvals.AskForValues(ctx, setting, approval.ForTool(name, intent, request))
 		},
 	})
 	if err != nil {

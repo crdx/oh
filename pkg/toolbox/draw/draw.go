@@ -94,7 +94,7 @@ func New(root *file.Root, canvas drawing.Canvas) tool.Tool {
 }
 
 func Describe(args Args) tool.CallRendering {
-	return tool.CallRendering{Kind: Name, Subject: strings.TrimSpace(args.Title), Intent: tool.FormatSpokenIntent(args.Intent)}
+	return tool.CallRendering{Kind: Name, Subject: strings.TrimSpace(args.Title), Intent: tool.FormatIntent(args.Intent)}
 }
 
 func validate(args Args) error {

@@ -22,7 +22,7 @@ func DeclareIntent(question string, example string) Parameter {
 	return DeclareString(IntentName, fmt.Sprintf(intentDescription, question, example))
 }
 
-func FormatSpokenIntent(intent string) string {
+func FormatIntent(intent string) string {
 	runes := []rune(strings.TrimSpace(intent))
 	if len(runes) == 0 {
 		return ""

@@ -94,7 +94,7 @@ func TestTheKeysPickAChoice(t *testing.T) {
 		"letters do nothing":             {keys: append(typeKeys("yn"), enter)},
 	} {
 		t.Run(name, func(t *testing.T) {
-			control, answers := raise(t, ForLookup("tides"))
+			control, answers := raise(t, ForLookup("tides", ""))
 			press(control, test.keys...)
 			requireRefusal(t, (<-answers).err, test.wantReason)
 
@@ -139,7 +139,7 @@ func TestEditedFieldsComeBackWithTheApproval(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			control, answers := raise(t, ForTool("post", postRequest()))
+			control, answers := raise(t, ForTool("post", "", postRequest()))
 			press(control, test.keys...)
 			if control.GetEditor() != nil {
 				t.Fatal("a field still takes the keys")
@@ -156,7 +156,7 @@ func TestAFieldThatWasOnlyVisitedKeepsItsValue(t *testing.T) {
 	const value = "build:\r\n\tgo build"
 	request := postRequest()
 	request.Fields[1].Value = value
-	control, answers := raise(t, ForTool("post", request))
+	control, answers := raise(t, ForTool("post", "", request))
 	press(control, tab, escape, enter)
 
 	if answer := <-answers; answer.err != nil || answer.values["message"] != value {
@@ -165,7 +165,7 @@ func TestAFieldThatWasOnlyVisitedKeepsItsValue(t *testing.T) {
 }
 
 func TestEscapeLeavesAFieldBeforeItDenies(t *testing.T) {
-	control, answers := raise(t, ForTool("post", postRequest()))
+	control, answers := raise(t, ForTool("post", "", postRequest()))
 	press(control, tab)
 	if control.GetEditor() == nil {
 		t.Fatal("tab did not reach the field")
@@ -180,7 +180,7 @@ func TestEscapeLeavesAFieldBeforeItDenies(t *testing.T) {
 
 func TestEditsStayOutOfTheRequestThatWasRaised(t *testing.T) {
 	request := postRequest()
-	control, answers := raise(t, ForTool("post", request))
+	control, answers := raise(t, ForTool("post", "", request))
 	press(control, slices.Concat([]key.Key{tab}, typeKeys("!"), []key.Key{escape, enter})...)
 	<-answers
 	if request.Fields[1].Value != "hello" {
@@ -189,7 +189,7 @@ func TestEditsStayOutOfTheRequestThatWasRaised(t *testing.T) {
 }
 
 func TestARememberedApprovalDoesNotRememberEdits(t *testing.T) {
-	control, answers := raise(t, ForTool("post", postRequest()))
+	control, answers := raise(t, ForTool("post", "", postRequest()))
 	press(control, slices.Concat([]key.Key{tab}, typeKeys("!"), []key.Key{escape, right, right, enter})...)
 	if got := <-answers; got.values["message"] != "hello!" {
 		t.Fatalf("got %q, %v", got.values, got.err)
@@ -197,18 +197,18 @@ func TestARememberedApprovalDoesNotRememberEdits(t *testing.T) {
 
 	next := postRequest()
 	next.Fields[1].Value = "goodbye"
-	values, err := control.Broker.AskForValues(t.Context(), askingForMinute, ForTool("post", next))
+	values, err := control.Broker.AskForValues(t.Context(), askingForMinute, ForTool("post", "", next))
 	if err != nil || values["message"] != "goodbye" {
 		t.Errorf("got %q, %v, want the message this call proposed", values, err)
 	}
 }
 
 func TestTheNextPromptStartsAfresh(t *testing.T) {
-	control, first := raise(t, ForTool("post", postRequest()))
+	control, first := raise(t, ForTool("post", "", postRequest()))
 	press(control, slices.Concat([]key.Key{tab}, typeKeys("!"))...)
 	second := make(chan answer, 1)
 	go func() {
-		values, err := control.Broker.AskForValues(t.Context(), askingForMinute, ForTool("send", postRequest()))
+		values, err := control.Broker.AskForValues(t.Context(), askingForMinute, ForTool("send", "", postRequest()))
 		second <- answer{values: values, err: err}
 	}()
 	<-control.GetChanges()
@@ -265,7 +265,7 @@ func TestAnUnseenPromptIsAnnouncedOnceAndWithdrawn(t *testing.T) {
 
 func TestTheCountdownIsRedrawnEverySecondUntilTheDeadline(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		control, answers := raise(t, ForLookup("tides"))
+		control, answers := raise(t, ForLookup("tides", ""))
 		defer func() {
 			control.Press(escape)
 			<-answers
@@ -292,8 +292,8 @@ func TestEachPromptIsRememberedUnderItsOwnKey(t *testing.T) {
 		prompt Prompt
 		want   string
 	}{
-		{prompt: ForLookup("tides"), want: "tool:lookup"},
-		{prompt: ForTool("post", postRequest()), want: "tool:post"},
+		{prompt: ForLookup("tides", ""), want: "tool:lookup"},
+		{prompt: ForTool("post", "", postRequest()), want: "tool:post"},
 		{prompt: ForFetch("https://example.com/tides", "example.com", "443"), want: "proxy:example.com:443"},
 		{prompt: ForDestination("curl example.com", "", "example.com", "443"), want: "proxy:example.com:443"},
 	} {
@@ -310,11 +310,11 @@ func TestAToolAsksItsOwnQuestionOrToRun(t *testing.T) {
 		"Post\nthis\x1b[31m message": "Post this message",
 		"\x1b[31m":                   "Run the post tool?",
 	} {
-		if got := ForTool("post", protocol.Approval{Question: question}).Label; got != want {
+		if got := ForTool("post", "", protocol.Approval{Question: question}).Label; got != want {
 			t.Errorf("got %q for %q, want %q", got, question, want)
 		}
 	}
-	if detail := ForTool("post", protocol.Approval{Text: "\none\x1b[31m\ntwo\n"}).Detail; strings.ContainsRune(detail, '\x1b') || !strings.HasPrefix(detail, "one") {
+	if detail := ForTool("post", "", protocol.Approval{Text: "\none\x1b[31m\ntwo\n"}).Detail; strings.ContainsRune(detail, '\x1b') || !strings.HasPrefix(detail, "one") {
 		t.Errorf("got detail %q, want it printable", detail)
 	}
 }
