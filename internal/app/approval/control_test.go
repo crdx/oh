@@ -1,6 +1,7 @@
 package approval
 
 import (
+	"cmp"
 	"fmt"
 	"maps"
 	"slices"
@@ -294,12 +295,52 @@ func TestEachPromptIsRememberedUnderItsOwnKey(t *testing.T) {
 	}{
 		{prompt: ForLookup("tides", ""), want: "tool:lookup"},
 		{prompt: ForTool("post", "", postRequest()), want: "tool:post"},
-		{prompt: ForFetch("https://example.com/tides", "example.com", "443"), want: "proxy:example.com:443"},
-		{prompt: ForDestination("curl example.com", "", "example.com", "443"), want: "proxy:example.com:443"},
+		{prompt: ForFetch("https://example.com/tides", "example.com", "443"), want: "proxy:example.com"},
+		{prompt: ForDestination("curl example.com", "", "example.com", "443"), want: "proxy:example.com"},
 	} {
 		if test.prompt.Key != test.want {
 			t.Errorf("got %q remembered as %q, want %q", test.prompt.Label, test.prompt.Key, test.want)
 		}
+	}
+}
+
+func TestADestinationIsNamedByItsDomain(t *testing.T) {
+	for name, test := range map[string]struct {
+		host string
+		port string
+		want string
+	}{
+		"a domain":                            {host: "github.com", want: "github.com"},
+		"a subdomain":                         {host: "api.github.com", want: "github.com"},
+		"a deep subdomain":                    {host: "one.two.github.com", want: "github.com"},
+		"another port":                        {host: "api.github.com", port: "8443", want: "github.com:8443"},
+		"a suffix of two labels":              {host: "www.example.co.uk", want: "example.co.uk"},
+		"a site under a shared domain":        {host: "tuna.github.io", want: "tuna.github.io"},
+		"a page of a site on a shared domain": {host: "www.tuna.github.io", want: "tuna.github.io"},
+		"a shared domain itself":              {host: "github.io", want: "github.io"},
+		"a domain posing as another":          {host: "github.com.evil.example.com", want: "example.com"},
+		"the user's machine":                  {host: "host.oh.internal", want: "host.oh.internal"},
+		"a port of the user's machine":        {host: "host.oh.internal", port: "8080", want: "host.oh.internal:8080"},
+		"an unlisted suffix":                  {host: "wiki.reef.lan", want: "wiki.reef.lan"},
+		"a single label":                      {host: "localhost", want: "localhost"},
+		"a trailing dot":                      {host: "api.github.com.", want: "api.github.com."},
+		"an IPv4 address":                     {host: "192.0.2.14", want: "192.0.2.14"},
+		"a short IPv4 address":                {host: "192.0.14", want: "192.0.14"},
+		"an IPv6 address":                     {host: "2001:db8::1", want: "2001:db8::1"},
+		"a port of an IPv6 address":           {host: "2001:db8::1", port: "80", want: "[2001:db8::1]:80"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			got := ForDestination("", "", test.host, cmp.Or(test.port, "443"))
+			if want := fmt.Sprintf(tr.DestinationQuestion, test.want); got.Label != want {
+				t.Errorf("got the question %q, want %q", got.Label, want)
+			}
+			if want := "proxy:" + test.want; got.Key != want {
+				t.Errorf("got the key %q, want %q", got.Key, want)
+			}
+			if want := denied + " " + test.want; got.Denial != want {
+				t.Errorf("got the denial %q, want %q", got.Denial, want)
+			}
+		})
 	}
 }
 

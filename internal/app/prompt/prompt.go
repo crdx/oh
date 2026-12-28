@@ -741,7 +741,7 @@ func formatProxyRules(isNetworkGranted bool, isInteractive bool) []string {
 	if isInteractive {
 		lines = append(
 			lines,
-			"- The user can be asked to approve each new host, and can refuse it or let it time out",
+			"- The user can be asked to approve each new domain, and can refuse it or let it time out",
 		)
 	} else {
 		lines = append(

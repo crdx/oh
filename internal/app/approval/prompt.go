@@ -6,6 +6,8 @@ import (
 	"net"
 	"strings"
 
+	"golang.org/x/net/publicsuffix"
+
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tool/protocol"
@@ -56,17 +58,26 @@ func ForDestination(command string, intent string, host string, port string) Pro
 }
 
 func forDestination(host string, port string) Prompt {
-	destination := net.JoinHostPort(host, port)
-	name := destination
-	if port == defaultPorts["https"] {
-		name = host
+	destination := findDomain(host)
+	if port != defaultPorts["https"] {
+		destination = net.JoinHostPort(destination, port)
 	}
 	return Prompt{
 		Key:    "proxy:" + destination,
-		Label:  fmt.Sprintf(tr.DestinationQuestion, name),
+		Label:  fmt.Sprintf(tr.DestinationQuestion, destination),
 		Denial: denied + " " + destination,
 		kind:   addressDetail,
 	}
+}
+
+func findDomain(host string) string {
+	suffix, isManaged := publicsuffix.PublicSuffix(host)
+	isListed := isManaged || strings.Contains(suffix, ".")
+	domain, err := publicsuffix.EffectiveTLDPlusOne(host)
+	if err != nil || !isListed {
+		return host
+	}
+	return domain
 }
 
 func ForTool(name string, intent string, request protocol.Approval) Prompt {

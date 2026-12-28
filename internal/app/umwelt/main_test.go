@@ -832,7 +832,7 @@ const (
 )
 
 var (
-	notifiedFetch = approval.ForFetch("https://news.example.com/", "news.example.com", "443")
+	notifiedFetch = approval.ForFetch("https://news.example.org/", "news.example.org", "443")
 	notifiedCurl  = approval.ForDestination("curl -sI https://example.com", "", "example.com", "443")
 )
 
@@ -2030,7 +2030,7 @@ func TestARefusedDestinationSaysSoInWordsTheModelCanAct(t *testing.T) {
 
 				return t.Context()
 			},
-			want: "user denied it example.com:443",
+			want: "user denied it example.com",
 		},
 		"unanswered": {
 			prepare: func(t *testing.T, broker *approval.Broker) context.Context {
@@ -23701,7 +23701,7 @@ func TestEveryPermissionRefusalSaysTheUserDeniedIt(t *testing.T) {
 			ask: func(broker *approval.Broker) error {
 				return broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.ForDestination("curl example.com", "", "example.com", "443"))
 			},
-			want: "The tool call did not run (user denied it example.com:443).",
+			want: "The tool call did not run (user denied it example.com).",
 		},
 		"lookup": {
 			ask: func(broker *approval.Broker) error {

@@ -268,8 +268,8 @@ Grant the narrowest set that does the job. Leave `default.caps` to the user: pro
 `[tool.<name>]` configures a built-in tool or, under a new name, declares a custom one. An unknown field fails startup rather than warning, and so does any field but these on a built-in tool:
 
 - `[tool.lookup] permission` (`allow`)
-- `[tool.fetch] permission` (`ask`) — asks about each new destination, redirects included, through the same check as the proxy: a name on the internet, or `host.oh.internal` for the user's machine. `allow` covers the internet only, so `fetch` still asks about the user's machine and local network unless `grant.host` names the host
-- `[tool.bash] proxy` (`ask`) — asks about each new destination of a `network = "proxy"` call, which still requires `n`
+- `[tool.fetch] permission` (`ask`) — asks about each new domain, redirects included, through the same check as the proxy: `github.com` for `api.github.com`, or `host.oh.internal` for the user's machine. An approval covers every subdomain, and any port but 443 asks separately. `allow` covers the internet only, so `fetch` still asks about the user's machine and local network unless `grant.host` names the host
+- `[tool.bash] proxy` (`ask`) — asks about each new domain in a `network = "proxy"` call, which still requires `n`
 - `[tool.draw] enabled` (`false`) — offers the `draw` tool, for the side panel, to new sessions
 
 `permission` and `proxy` each take `"ask"`, `"allow"`, or a rule with how long its question waits:
@@ -540,7 +540,7 @@ Beyond `[grant]`, whatever the capabilities, only these are reachable:
 - Path tools alone get clipboard drops, and the prompt says so
 - Each enabled global skill's directory is open to path tools, and to a confined shell to read and execute, so its bundled scripts need no grant. A project skill gets only the workspace's own access
 
-The shell stays on private loopback networking. Only a call that asks for `network=proxy` gets a proxy out of it, which asks before each new host: by name on the internet, or as `host.oh.internal` on the user's machine.
+The shell stays on private loopback networking. Only a call that asks for `network=proxy` gets a proxy out of it, which asks before each new domain on the internet, or `host.oh.internal` on the user's machine.
 
 Under `--yolo`, shell commands are unconfined and `deny` applies to no tool, but path tools keep their mounted root.
 

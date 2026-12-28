@@ -684,7 +684,7 @@ const (
 
 // The approval prompt. The choices show from left to right in this order.
 const (
-	DestinationQuestion   = "Allow %s?"                // above the addresses a command or a fetch would access, as in "Allow example.com?", or "Allow example.com:8443?" for any port but 443
+	DestinationQuestion   = "Allow %s?"                // above the addresses a command or a fetch would access. It names the domain, as in "Allow github.com?" for api.github.com, with any port but 443, as in "Allow github.com:8443?"
 	LookupQuestion        = "Look this up on the web?" // above a web lookup
 	CustomToolQuestion    = "Run the %s tool?"         // above the arguments of a custom tool, as in "Run the commit tool?"
 	DenyOption            = "Deny"                     // the first choice

@@ -153,45 +153,45 @@ ok
 === cancelled ===
 Initial status: bash-1: waiting for user approval
 Prompt: Allow example.com?
-After prompt: bash-1: failed — The tool call did not run (user denied it example.com:443).
-Settled status: bash-1: failed — The tool call did not run (user denied it example.com:443).
+After prompt: bash-1: failed — The tool call did not run (user denied it example.com).
+Settled status: bash-1: failed — The tool call did not run (user denied it example.com).
 
 Terminal:
- 🤖 bash-1 ✗ The tool call did not run (user denied it example.com:443).
+ 🤖 bash-1 ✗ The tool call did not run (user denied it example.com).
 
 Transcript:
-Task `bash-1` failed after 0.0s: The tool call did not run (user denied it example.com:443).
+Task `bash-1` failed after 0.0s: The tool call did not run (user denied it example.com).
 
 Anthropic:
 <system-reminder>
-Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (user denied it example.com:443).
+Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (user denied it example.com).
 </system-reminder>
 
 Codex:
 <codex_internal_context source="task">
-Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (user denied it example.com:443).
+Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (user denied it example.com).
 </codex_internal_context>
 
 === denied ===
 Initial status: bash-1: waiting for user approval
 Prompt: Allow example.com?
-After prompt: bash-1: failed — The tool call did not run (user denied it example.com:443).
-Settled status: bash-1: failed — The tool call did not run (user denied it example.com:443).
+After prompt: bash-1: failed — The tool call did not run (user denied it example.com).
+Settled status: bash-1: failed — The tool call did not run (user denied it example.com).
 
 Terminal:
- 🤖 bash-1 ✗ The tool call did not run (user denied it example.com:443).
+ 🤖 bash-1 ✗ The tool call did not run (user denied it example.com).
 
 Transcript:
-Task `bash-1` failed after 0.0s: The tool call did not run (user denied it example.com:443).
+Task `bash-1` failed after 0.0s: The tool call did not run (user denied it example.com).
 
 Anthropic:
 <system-reminder>
-Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (user denied it example.com:443).
+Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (user denied it example.com).
 </system-reminder>
 
 Codex:
 <codex_internal_context source="task">
-Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (user denied it example.com:443).
+Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (user denied it example.com).
 </codex_internal_context>
 
 === expired ===

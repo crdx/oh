@@ -1,8 +1,8 @@
 === announced then left again ===
 ───────────────────────────────────────── denies in 4m 45s ─────────────────────────────────────────
-Allow news.example.com?
+Allow example.org?
 
-→ https://news.example.com/
+→ https://news.example.org/
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -16,25 +16,25 @@ Allow news.example.com?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === arriving focused then left ===
 ───────────────────────────────────────── denies in 4m 43s ─────────────────────────────────────────
-Allow news.example.com?
+Allow example.org?
 
-→ https://news.example.com/
+→ https://news.example.org/
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === arriving unfocused ===
 ───────────────────────────────────────── denies in 4m 49s ─────────────────────────────────────────
-Allow news.example.com?
+Allow example.org?
 
-→ https://news.example.com/
+→ https://news.example.org/
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === focus returning within the grace ===
 ───────────────────────────────────────── denies in 4m 46s ─────────────────────────────────────────
-Allow news.example.com?
+Allow example.org?
 
-→ https://news.example.com/
+→ https://news.example.org/
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────

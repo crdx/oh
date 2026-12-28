@@ -93,14 +93,14 @@ func TestTheSegmentTakesNoOptions(t *testing.T) {
 }
 
 func TestEachApprovalShowsItsKeyAndATimedOneItsTimeLeft(t *testing.T) {
-	approvals := []approval.Approval{forSession("network:host"), timed("tool:fetch", 5*time.Minute)}
+	approvals := []approval.Approval{forSession("proxy:github.com"), timed("tool:fetch", 5*time.Minute)}
 	built := buildSegment(t, &approvals, &clock{at: startedAt})
 
 	got := built.Render(segment.Context{})
-	if plain := style.Strip(got); plain != "network:host, tool:fetch 5m" {
+	if plain := style.Strip(got); plain != "proxy:github.com, tool:fetch 5m" {
 		t.Errorf("got %q", plain)
 	}
-	want := style.Normal("network:host") + style.Subtle(", ") + style.Normal("tool:fetch") + " " + style.Dim("5m")
+	want := style.Normal("proxy:github.com") + style.Subtle(", ") + style.Normal("tool:fetch") + " " + style.Dim("5m")
 	if got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
@@ -172,7 +172,7 @@ func TestTheHourChangesToMinutesAtTheLastFullHour(t *testing.T) {
 }
 
 func TestASessionApprovalNeverAsksForARedraw(t *testing.T) {
-	approvals := []approval.Approval{forSession("network:host")}
+	approvals := []approval.Approval{forSession("proxy:github.com")}
 	built := buildSegment(t, &approvals, &clock{at: startedAt})
 	if got := built.GetNextRefresh(segment.Phase{}); !got.IsZero() {
 		t.Errorf("got a redraw at %v", got)
@@ -188,9 +188,9 @@ func TestTheSoonestChangeDecidesTheNextRedraw(t *testing.T) {
 }
 
 func TestTheSegmentReadsTheCurrentApprovalsEveryTime(t *testing.T) {
-	approvals := []approval.Approval{forSession("network:host")}
+	approvals := []approval.Approval{forSession("proxy:github.com")}
 	built := buildSegment(t, &approvals, &clock{at: startedAt})
-	if got := style.Strip(built.Render(segment.Context{})); got != "network:host" {
+	if got := style.Strip(built.Render(segment.Context{})); got != "proxy:github.com" {
 		t.Errorf("got %q", got)
 	}
 
@@ -201,14 +201,14 @@ func TestTheSegmentReadsTheCurrentApprovalsEveryTime(t *testing.T) {
 }
 
 func TestApprovalsAreHiddenBehindTheirCountWhenSpaceRunsOut(t *testing.T) {
-	approvals := []approval.Approval{forSession("network:host"), forSession("tool:fetch")}
+	approvals := []approval.Approval{forSession("proxy:github.com"), forSession("tool:fetch")}
 	ladder := buildSegment(t, &approvals, &clock{at: startedAt}).BuildLadder(segment.Context{})
 
 	var got []string
 	for _, rung := range ladder {
 		got = append(got, style.Strip(rung))
 	}
-	if want := []string{"network:host, tool:fetch", "network:host, +1", "+2", "+"}; !slices.Equal(got, want) {
+	if want := []string{"proxy:github.com, tool:fetch", "proxy:github.com, +1", "+2", "+"}; !slices.Equal(got, want) {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }

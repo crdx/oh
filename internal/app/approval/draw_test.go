@@ -43,7 +43,7 @@ func requireRows(t *testing.T, control *Control, columns int, want []string) {
 }
 
 func TestADestinationDrawsItsIntentAndAddresses(t *testing.T) {
-	command := "curl https://example.com/one https://other.example/ https://example.com/two https://packages.example.com:8443"
+	command := "curl https://example.com/one https://other.example/ https://example.com/two https://cdn.example-packages.com:8443"
 	intent := "fetch the example\npage to check it\x1b[31m answers"
 	control := standing(ForDestination(command, intent, "example.com", "443"))
 
@@ -56,21 +56,31 @@ func TestADestinationDrawsItsIntentAndAddresses(t *testing.T) {
 		"",
 		" Deny  [Allow]  Allow for 5m   Allow for session ",
 	})
-	control = standing(ForDestination(command, intent, "packages.example.com", "8443"))
+	control = standing(ForDestination(command, intent, "cdn.example-packages.com", "8443"))
 	requireRows(t, control, 30, []string{
 		"Allow",
-		"packages.example.com:8443?",
+		"example-packages.com:8443?",
 		"fetch the example page to",
 		"check it answers",
 		"",
-		"→ https://packages.example.com",
-		"      :8443",
+		"→ https://cdn.example-packages",
+		"      .com:8443",
 		"",
 		"[Allow] ←/→",
 	})
 	if pinned := control.draw(30, link.Roots{}).countPinnedRows(); pinned != 5 {
 		t.Errorf("got %d pinned rows, want the label, the intent, and the blank beneath them", pinned)
 	}
+}
+
+func TestASubdomainIsAskedAboutByItsDomain(t *testing.T) {
+	requireRows(t, standing(ForDestination("curl https://api.github.com/zen https://github.com/", "", "api.github.com", "443")), 60, []string{
+		"Allow github.com?",
+		"",
+		"→ https://api.github.com/zen",
+		"",
+		" Deny  [Allow]  Allow for 5m   Allow for session ",
+	})
 }
 
 func TestAnIntentIsDrawnAsReasoningOnEveryRow(t *testing.T) {

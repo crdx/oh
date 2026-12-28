@@ -45,7 +45,7 @@
 - A network=proxy call stays on the private loopback, with http_proxy and https_proxy set to a proxy beyond it
 - Through the proxy it can access the hosts the user allows: on the internet by name, and on the user's machine as host.oh.internal
 - Only programs that honour those variables get through; nothing else leaves the sandbox
-- The user can be asked to approve each new host, and can refuse it or let it time out
+- The user can be asked to approve each new domain, and can refuse it or let it time out
 - Use network=proxy only when the work needs it, and say why in the call
 
 # /tmp

@@ -159,7 +159,7 @@ func drawsOverSpan(instance segment.Segment, isRunning bool) (int, bool) {
 
 func refreshRegistry(workspaceDir string, world refreshWorld) segment.Registry {
 	approvals := []approval.Approval{
-		{Key: "network:host", Choice: approval.AllowForSession},
+		{Key: "proxy:github.com", Choice: approval.AllowForSession},
 		{Key: "tool:fetch", Choice: approval.AllowForMinutes, ExpiresAt: time.Now().Add(refreshSpan / 2)},
 	}
 

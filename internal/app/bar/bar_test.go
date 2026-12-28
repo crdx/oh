@@ -223,7 +223,7 @@ func TestInfoLeavesTheStylingOfEveryRealSegmentToTheSegment(t *testing.T) {
 	registry[localTimeSegment] = localTime.New(func() time.Time { return drawnAt })
 	registry[approvalsSegment] = approvals.New(func() []approval.Approval {
 		return []approval.Approval{
-			{Key: "network:host", Choice: approval.AllowForSession},
+			{Key: "proxy:github.com", Choice: approval.AllowForSession},
 			{Key: "tool:fetch", Choice: approval.AllowForMinutes, ExpiresAt: drawnAt.Add(4 * time.Minute)},
 		}
 	}, func() time.Time { return drawnAt })

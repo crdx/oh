@@ -86,7 +86,7 @@ func TestGoldenRememberedApprovalsAppearInGrantsAndLeaveWhenExpired(t *testing.T
 		broker := approval.NewBroker()
 		t.Cleanup(broker.Open())
 		rememberApproval(t, broker, "tool:fetch", approval.AllowForMinutes)
-		rememberApproval(t, broker, "network:host", approval.AllowForSession)
+		rememberApproval(t, broker, "proxy:github.com", approval.AllowForSession)
 		grants, _ := fixturePathGrants()
 		registry := newRevocations(grants, Forwards{}, []revocation.Source{ApprovalRevocations{Broker: broker}})
 		context := newCommandTestContext(t)
@@ -95,7 +95,7 @@ func TestGoldenRememberedApprovalsAppearInGrantsAndLeaveWhenExpired(t *testing.T
 			case "expired":
 				time.Sleep(5 * time.Minute)
 			case "forgotten":
-				broker.Forget("network:host")
+				broker.Forget("proxy:github.com")
 			}
 			if err := buildGrantsCommand(grants, Forwards{}, broker).Run(context, slash.Arguments{}); err != nil {
 				t.Fatal(err)
@@ -122,7 +122,7 @@ func TestApprovalRevocationsUseTheirKeysWithoutAnExtraPrefix(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		broker := approval.NewBroker()
 		t.Cleanup(broker.Open())
-		keys := []string{"network:host", "tool:commit", "tool:fetch", "tool:lookup"}
+		keys := []string{"proxy:github.com", "tool:commit", "tool:fetch", "tool:lookup"}
 		for _, key := range keys {
 			rememberApproval(t, broker, key, approval.AllowForSession)
 		}

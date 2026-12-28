@@ -50,7 +50,7 @@ func TestAnAnswerSettlesOneRequest(t *testing.T) {
 		{prompt: Prompt{Label: "Continue?"}, choice: Deny, wantReason: denied},
 		{prompt: ForLookup("weather", ""), choice: Allow},
 		{prompt: ForLookup("weather", ""), choice: Deny, wantReason: denied},
-		{prompt: ForDestination("curl example.com", "", "example.com", "443"), choice: Deny, wantReason: "user denied it example.com:443"},
+		{prompt: ForDestination("curl example.com", "", "example.com", "443"), choice: Deny, wantReason: "user denied it example.com"},
 	} {
 		broker := NewBroker()
 		closeBroker := broker.Open()

@@ -492,7 +492,7 @@ func TestTheEnvironmentDisclosesTheProxyACallCanAskFor(t *testing.T) {
 		"The bash tool takes network=loopback (the default) or network=proxy",
 		"A network=proxy call stays on the private loopback",
 		"Only programs that honour those variables get through",
-		"The user can be asked to approve each new host",
+		"The user can be asked to approve each new domain",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("environment context does not contain %q: %q", want, got)
