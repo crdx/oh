@@ -141,7 +141,7 @@ func (self *App) recordChildFact(event agent.Event) {
 	painter.IntroduceSubagent(self.introductions, event)
 	self.children.spend.record(event)
 	self.trackRunningChild(event)
-	self.recordedEvents = append(self.recordedEvents, event)
+	self.appendRecordedEvent(event)
 	if self.currentTurn.IsRunning() && self.currentTurn.painter != nil {
 		self.currentTurn.painter.CountUndrawnEvent()
 	}

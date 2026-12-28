@@ -1094,7 +1094,7 @@ func (self *App) settlePendingInput() {
 			continue
 		}
 		self.metrics.Record(item.state)
-		self.recordedEvents = append(self.recordedEvents, item.state)
+		self.appendRecordedEvent(item.state)
 		self.storeEvent(item.state)
 		if !wasShown {
 			self.chooseNoticePainter().DrawEvent(item.state)
@@ -1538,7 +1538,7 @@ func (self *App) recordTaskFact(conclusion tasks.Conclusion) error {
 }
 
 func (self *App) recordUndrawnFact(event agent.Event) error {
-	self.recordedEvents = append(self.recordedEvents, event)
+	self.appendRecordedEvent(event)
 	if self.currentTurn.IsRunning() && self.currentTurn.painter != nil {
 		self.currentTurn.painter.CountUndrawnEvent()
 	}
@@ -2423,8 +2423,12 @@ func (self *App) onTurn(turnEvent TurnEvent) bool {
 	return true
 }
 
-func (self *App) recordEvent(event agent.Event) {
+func (self *App) appendRecordedEvent(event agent.Event) {
 	event.RecordedAt = time.Now()
+	self.recordedEvents = append(self.recordedEvents, event)
+}
+
+func (self *App) recordEvent(event agent.Event) {
 	self.metrics.Record(event)
 	self.takeSessionTitle(event)
 
@@ -2432,7 +2436,7 @@ func (self *App) recordEvent(event agent.Event) {
 		self.queuedTurn.MarkSilentTurn()
 	}
 
-	self.recordedEvents = append(self.recordedEvents, event)
+	self.appendRecordedEvent(event)
 	self.currentTurn.painter.DrawEvent(event)
 
 	if self.currentTurn.painter.IsStale() {
@@ -2476,7 +2480,7 @@ func (self *App) releaseHeldNotices() {
 }
 
 func (self *App) recordNotice(event agent.Event) {
-	self.recordedEvents = append(self.recordedEvents, event)
+	self.appendRecordedEvent(event)
 
 	picasso := self.chooseNoticePainter()
 	picasso.DrawEvent(event)
