@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.47.4] — 2026-12-29
+
+- Charge usage at the correct prices
+- Add thousands separators to money and drop the pence from large amounts
+
 ## [0.47.3] — 2026-12-28
 
 - Ask for approval by base domain
