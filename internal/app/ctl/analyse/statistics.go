@@ -81,6 +81,8 @@ type ModelStatistics struct {
 	OutputTokens  int64   `json:"outputTokens"`
 	Spend         float64 `json:"spend"`
 	IsPriced      bool    `json:"isPriced"`
+
+	UnpricedSessions int `json:"unpricedSessions"`
 }
 
 type usageReport struct {
@@ -206,6 +208,7 @@ func (self *ModelStatistics) add(statisticsToAdd ModelStatistics) {
 	self.OutputTokens += statisticsToAdd.OutputTokens
 	self.Spend += statisticsToAdd.Spend
 	self.IsPriced = self.IsPriced || statisticsToAdd.IsPriced
+	self.UnpricedSessions += statisticsToAdd.UnpricedSessions
 }
 
 func (self *SessionStatistics) MeasureDuration() time.Duration {

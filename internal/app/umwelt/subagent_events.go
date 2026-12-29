@@ -8,7 +8,6 @@ import (
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/experimental"
-	"crdx.org/oh/internal/app/metrics"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/painter"
 	"crdx.org/oh/internal/app/preview"
@@ -33,29 +32,20 @@ type childState struct {
 }
 
 type spendLedger struct {
-	prices     map[string]*agent.TokenPrices
 	spend      float64
 	isUnpriced bool
 }
 
 func (self *spendLedger) record(event agent.Event) {
-	if origin, isDecoded := subagentrecord.DecodeOrigin(event); isDecoded {
-		if self.prices == nil {
-			self.prices = map[string]*agent.TokenPrices{}
-		}
-		self.prices[event.Subagent] = origin.Choice.Prices
-		return
-	}
 	if event.Kind != subagentrecord.Finished {
 		return
 	}
-	prices := self.prices[event.Subagent]
-	usage := subagentrecord.UsageOf(event)
-	if usage == nil || prices == nil || !prices.IsKnown() {
+	spend := subagentrecord.SpendOf(event)
+	if spend == nil {
 		self.isUnpriced = true
 		return
 	}
-	self.spend += metrics.Spend(*prices, *usage)
+	self.spend += *spend
 }
 
 func (self *App) getSubagents() []subagents.Snapshot {

@@ -97,6 +97,7 @@ func FormatMessageHeading(title string) string {
 
 type Outcome struct {
 	Usage     *agent.Usage  `json:"usage,omitempty"`
+	Spend     *float64      `json:"spend,omitempty"`
 	TimeTaken time.Duration `json:"time_taken,omitempty"`
 }
 
@@ -110,6 +111,10 @@ func BuildFinishedEvent(name string, state State, answer string, failure *agent.
 
 func UsageOf(event agent.Event) *agent.Usage {
 	return outcomeOf(event).Usage
+}
+
+func SpendOf(event agent.Event) *float64 {
+	return outcomeOf(event).Spend
 }
 
 func TimeTakenOf(event agent.Event) time.Duration {

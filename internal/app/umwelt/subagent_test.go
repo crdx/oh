@@ -479,7 +479,7 @@ func TestSubagentUsageUsesItsOwnPrice(t *testing.T) {
 		Choice: model.Choice{Prices: &agent.TokenPrices{Input: 12}},
 	}))
 	conversation.children.spend.record(subagentrecord.BuildFinishedEvent(
-		"tame-adder", subagentrecord.Done, "", nil, subagentrecord.Outcome{Usage: &agent.Usage{InputTokens: 1_000_000}},
+		"tame-adder", subagentrecord.Done, "", nil, subagentrecord.Outcome{Usage: &agent.Usage{InputTokens: 1_000_000}, Spend: new(12.0)},
 	))
 	cost, known := conversation.calculateSessionSpend()
 	if !known || cost != 12 {

@@ -56,7 +56,7 @@ func TestCompressionRejectionsIncludeChildSessionsAndShowACompressionOnlyFault(t
 			Model:    "fake",
 			Faults:   FaultStatistics{Sessions: 1, CompressionRejections: 1},
 		},
-	}, nil)
+	})
 	if analysis.Faults.Total.CompressionRejections != 6 || len(analysis.Faults.Providers) != 2 {
 		t.Fatalf("provider or child rejection totals differ: %+v", analysis.Faults)
 	}

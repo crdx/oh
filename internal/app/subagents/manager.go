@@ -138,6 +138,7 @@ type child struct {
 	label        string
 	modelPrompt  string
 	usage        agent.Usage
+	meter        metrics.Meter
 	inbox        *agent.Interjections
 	toolCalls    int
 	lastIntent   string
@@ -269,9 +270,9 @@ func BuildEndings(directory string, events []agent.Event) []agent.Event {
 		if !isLive[name] {
 			continue
 		}
-		answer, usage := readUnfinishedRun(directory, name, openingMessages[name])
+		answer, outcome := readUnfinishedRun(directory, name, openingMessages[name])
 		finishes = append(finishes, subagentrecord.BuildFinishedEvent(
-			name, subagentrecord.Ended, answer, subagentrecord.BuildFailure(unfinishedReason), subagentrecord.Outcome{Usage: usage},
+			name, subagentrecord.Ended, answer, subagentrecord.BuildFailure(unfinishedReason), outcome,
 		))
 	}
 	return finishes
@@ -279,10 +280,10 @@ func BuildEndings(directory string, events []agent.Event) []agent.Event {
 
 const unfinishedReason = "parent process ended before the subagent completed"
 
-func readUnfinishedRun(directory string, name string, openingMessage string) (string, *agent.Usage) {
+func readUnfinishedRun(directory string, name string, openingMessage string) (string, subagentrecord.Outcome) {
 	storedSession, err := store.Read(directory, name)
 	if err != nil {
-		return "", nil
+		return "", subagentrecord.Outcome{}
 	}
 	start, openingStart := 0, -1
 	for index, event := range storedSession.Events {
@@ -297,13 +298,18 @@ func readUnfinishedRun(directory string, name string, openingMessage string) (st
 	if openingStart >= 0 {
 		start = openingStart
 	}
-	usage := agent.Usage{}
+	var choice model.Choice
+	if storedSession.Meta.ModelChoice != nil {
+		choice = *storedSession.Meta.ModelChoice
+	}
+	usage, meter := agent.Usage{}, metrics.NewMeter(choice.Prices, storedSession.Meta.IsFast)
 	for _, event := range storedSession.Events[start:] {
 		if subagentrecord.IsCounted(event) {
 			subagentrecord.AddUsage(&usage, *event.Usage)
+			meter.Charge(*event.Usage)
 		}
 	}
-	return findRunAnswer(storedSession.Events[start:]), &usage
+	return findRunAnswer(storedSession.Events[start:]), subagentrecord.Outcome{Usage: &usage, Spend: measureSpend(choice, meter)}
 }
 
 const answerSeparator = "\n\n"
@@ -414,6 +420,7 @@ func (self *Manager) Start(ctx context.Context, sharedPrompt string, tasks []sub
 			selection:   childModel.Selection,
 			label:       childModel.Label,
 			modelPrompt: childModel.SystemPrompt,
+			meter:       metrics.NewMeter(childModel.Choice.Prices, childModel.Selection.IsFast),
 			Name:        name,
 			Alias:       task.Alias,
 			Task:        task.Prompt,
@@ -511,6 +518,7 @@ func (self *Manager) Send(ctx context.Context, name string, message string) (str
 	current.Failure = ""
 	current.stopReason = ""
 	current.usage = agent.Usage{}
+	current.meter = metrics.NewMeter(current.choice.Prices, current.selection.IsFast)
 	current.toolCalls = 0
 	current.lastIntent = ""
 	current.StartedAt = self.options.Now()
@@ -661,14 +669,22 @@ func (self *Manager) CalculateLiveSpend() (float64, bool) {
 		if !current.State.IsLive() || current.usage == (agent.Usage{}) {
 			continue
 		}
-		prices := current.choice.Prices
-		if prices == nil || !prices.IsKnown() {
+		childSpend := measureSpend(current.choice, current.meter)
+		if childSpend == nil {
 			isPriced = false
 			continue
 		}
-		spend += metrics.Spend(*prices, current.usage)
+		spend += *childSpend
 	}
 	return spend, isPriced
+}
+
+func measureSpend(choice model.Choice, meter metrics.Meter) *float64 {
+	spend, isPriced := meter.GetSpend()
+	if !isPriced || !choice.Prices.IsKnown() {
+		return nil
+	}
+	return &spend
 }
 
 func (self Snapshot) formatTitle() string {
@@ -932,10 +948,11 @@ func (self *Manager) run(ctx context.Context, current *child, writer *store.Writ
 	self.mutex.Lock()
 	current.inbox = nil
 	usage := current.usage
+	spend := measureSpend(current.choice, current.meter)
 	endedAt := self.options.Now()
 	timeTaken := endedAt.Sub(current.StartedAt)
 	self.mutex.Unlock()
-	self.events <- subagentrecord.BuildFinishedEvent(current.Name, state, answer, failure, subagentrecord.Outcome{Usage: &usage, TimeTaken: timeTaken})
+	self.events <- subagentrecord.BuildFinishedEvent(current.Name, state, answer, failure, subagentrecord.Outcome{Usage: &usage, Spend: spend, TimeTaken: timeTaken})
 	self.eventMutex.Unlock()
 
 	self.mutex.Lock()
@@ -1196,6 +1213,7 @@ func (self *Manager) count(current *child, event agent.Event) {
 	defer self.mutex.Unlock()
 	if subagentrecord.IsCounted(event) {
 		subagentrecord.AddUsage(&current.usage, *event.Usage)
+		current.meter.Charge(*event.Usage)
 	}
 	if event.Kind == agent.ToolCallRequestEvent {
 		current.toolCalls++

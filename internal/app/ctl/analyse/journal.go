@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"crdx.org/oh/internal/app/metrics"
+	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
@@ -19,21 +20,29 @@ type journalMeta struct {
 	Provider string `json:"provider"`
 	Model    string `json:"model"`
 	Effort   string `json:"effort"`
+	IsFast   bool   `json:"fast"`
+
+	Choice struct {
+		Prices *agent.TokenPrices `json:"prices"`
+	} `json:"model_choice"`
 }
 
 type journalTally struct {
 	statistics   SessionStatistics
 	tools        map[string]*ToolStatistics
+	meter        metrics.Meter
 	usageReports int
 	untimedTurns int
 	children     []childRecord
 }
 
 type childRecord struct {
-	name     string
-	provider string
-	model    string
-	usage    agent.Usage
+	name       string
+	provider   string
+	model      string
+	usage      agent.Usage
+	spend      float64
+	isUnpriced bool
 }
 
 func (self childRecord) buildStatistics() SessionStatistics {
@@ -48,6 +57,8 @@ func (self childRecord) buildStatistics() SessionStatistics {
 			HourWrittenTokens: int64(countHourCacheWrites(self.usage)),
 			OutputTokens:      int64(self.usage.OutputTokens),
 		},
+		Spend:    self.spend,
+		IsPriced: !self.isUnpriced,
 	}
 }
 
@@ -121,8 +132,16 @@ func (self *journalTally) recordChild(event agent.Event) {
 		})
 		return
 	}
-	if usage := subagentrecord.UsageOf(event); usage != nil && index >= 0 {
+	if event.Kind != subagentrecord.Finished || index < 0 {
+		return
+	}
+	if usage := subagentrecord.UsageOf(event); usage != nil {
 		subagentrecord.AddUsage(&self.children[index].usage, *usage)
+	}
+	if spend := subagentrecord.SpendOf(event); spend != nil {
+		self.children[index].spend += *spend
+	} else {
+		self.children[index].isUnpriced = true
 	}
 }
 
@@ -140,6 +159,7 @@ func (self *journalTally) record(line session.Line) error {
 		self.statistics.Provider = meta.Provider
 		self.statistics.Model = meta.Model
 		self.statistics.Effort = meta.Effort
+		self.meter = metrics.NewMeter(meta.Choice.Prices, meta.IsFast)
 		self.statistics.StartedAt = line.Time
 	case session.TurnCompletion:
 		self.statistics.Activity.Turns++
@@ -187,7 +207,11 @@ func (self *journalTally) recordEvent(event agent.Event) {
 		self.statistics.Faults.SilentTurns++
 	case agent.PrefixRewriteEvent:
 		self.statistics.Faults.PrefixRewrites++
-	case agent.StartupEvent, agent.StateChangeEvent:
+	case agent.StateChangeEvent:
+		if isFast, isFastMode := model.DecodeFastMode(event); isFastMode {
+			self.meter.SetFast(isFast)
+		}
+	case agent.StartupEvent:
 	}
 
 	self.recordUsage(event)
@@ -216,6 +240,7 @@ func (self *journalTally) recordUsage(event agent.Event) {
 	if event.Usage == nil {
 		return
 	}
+	self.meter.Charge(*event.Usage)
 
 	if event.Usage.InputTokens <= 0 {
 		self.statistics.Cache.recordLateOutput(int64(event.Usage.OutputTokens))
@@ -245,6 +270,7 @@ func (self *journalTally) finish() (SessionStatistics, bool) {
 	statistics.Activity.Sessions = 1
 	statistics.Activity.SessionTime = statistics.MeasureDuration()
 	statistics.Faults.Sessions = 1
+	statistics.Spend, statistics.IsPriced = self.meter.GetSpend()
 
 	statistics.Tools = make([]ToolStatistics, 0, len(self.tools))
 	for _, toolStatistics := range self.tools {

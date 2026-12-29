@@ -5721,6 +5721,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"headless-tools":           {".txt"},
 		"rate-refresh":             {".txt"},
 		"spend-currency":           {".screen"},
+		"spend-rates":              {".screen"},
 		"subagent-timeline":        {".ansi", ".screen"},
 		"subagent-pending":         {".ansi", ".screen"},
 		"subagent-bar":             {".ansi", ".screen"},

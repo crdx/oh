@@ -551,8 +551,8 @@ const (
 	SessionColumn               = "Session"                                                                                                 // heads the column of session names
 	MissingSubagentJournal      = "%s subagent's journal is gone, so only its usage and spend are counted, from its parent's record."       // when one subagent journal is gone, as in "1 subagent's journal is gone, …"
 	MissingSubagentJournals     = "%s subagents' journals are gone, so only their usage and spend are counted, from their parent's record." // when more than one subagent journal is gone
-	UnpricedModel               = "%s model has no listed price, so its spend is unknown and missing from the total."                       // when one model has no price
-	UnpricedModels              = "%s models have no listed price, so their spend is unknown and missing from the total."                   // when more than one model has no price
+	UnpricedModel               = "%s model has sessions with no recorded price, so that spend is unknown and missing from the total."      // when one model has sessions with no price
+	UnpricedModels              = "%s models have sessions with no recorded price, so that spend is unknown and missing from the total."    // when more than one model has sessions with no price
 	LegacySession               = "%s of %s session is in a legacy format and was not considered."                                          // when the only session is in a legacy format, as in "1 of 1 session is …"
 	LegacySessionOfMany         = "%s of %s sessions is in a legacy format and was not considered."                                         // when one of several sessions is in a legacy format
 	LegacySessions              = "%s of %s sessions are in a legacy format and were not considered."                                       // when several sessions are in a legacy format

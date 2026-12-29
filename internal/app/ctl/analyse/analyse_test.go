@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/markdown"
-	"crdx.org/oh/internal/app/model"
+	"crdx.org/oh/internal/app/metrics"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/internal/money"
@@ -48,7 +48,7 @@ func TestEverySectionIsGatheredByProviderAndByModel(t *testing.T) {
 		Cache:    CacheStatistics{Sessions: 1, Requests: 1, Misses: 1, InputTokens: 50},
 	}
 
-	analysis := aggregate([]SessionStatistics{parent, other}, pricebook{})
+	analysis := aggregate([]SessionStatistics{parent, other})
 
 	want := []CacheStatistics{
 		{Provider: "codex", Model: "gpt-6-luna", Requests: 2, Hits: 1, Misses: 1, InputTokens: 100, CachedTokens: 90},
@@ -357,40 +357,88 @@ func TestHourLongCacheWritesAreCountedApart(t *testing.T) {
 	}
 }
 
-func TestSpendIsChargedFromTheListedPrices(t *testing.T) {
-	analysis := aggregate([]SessionStatistics{{
-		Name:     "thrifty-vole",
-		Provider: "codex",
-		Model:    "gpt-5.6-sol",
-		Cache: CacheStatistics{
-			Sessions:      1,
-			Requests:      1,
-			InputTokens:   1_000_000,
-			CachedTokens:  600_000,
-			WrittenTokens: 0,
-			OutputTokens:  1_000_000,
-		},
-	}}, goldenPricebook())
+const pricedMeta = `"provider":"codex","model":"gpt-9-sol","model_choice":{"provider":"codex","id":"gpt-9-sol","prices":{` +
+	`"input":2,"output":10,"cache_read":0.2,"cache_write":2.5,` +
+	`"long_prompt":{"above":100000,"input":4,"output":15,"cache_read":0.4,"cache_write":5},"fast_multiplier":2}}`
 
-	const want = 0.4*1.25 + 0.6*0.125 + 10
-	if spend := analysis.Models.Total.Spend; math.Abs(spend-want) > 0.000001 {
-		t.Errorf("got spend %f, want %f", spend, want)
-	}
-	if analysis.Models.UnpricedModels != 0 {
-		t.Errorf("got %d unpriced models, want none", analysis.Models.UnpricedModels)
+func TestSpendIsChargedAtThePricesTheSessionRecorded(t *testing.T) {
+	const (
+		shortPrompt  = `{"kind":"model_message","usage":{"input_tokens":100000,"output_tokens":1000,"cache":{"read_tokens":90000,"write_tokens":5000}}}`
+		longPrompt   = `{"kind":"model_message","usage":{"input_tokens":100001,"output_tokens":1000,"cache":{"read_tokens":90000,"write_tokens":5000}}}`
+		openingLong  = `{"kind":"model_reasoning","usage":{"input_tokens":200000,"cache":{"read_tokens":200000}}}`
+		openingShort = `{"kind":"model_reasoning","usage":{"input_tokens":50000,"cache":{"read_tokens":50000}}}`
+		lateOutput   = `{"kind":"model_message","usage":{"output_tokens":2000}}`
+		fastMode     = `{"kind":"state_change","name":"fast-mode","state":{"fast":true}}`
+		slowMode     = `{"kind":"state_change","name":"fast-mode","state":{"fast":false}}`
+
+		shortSpend = (5_000*2 + 90_000*0.2 + 5_000*2.5 + 1_000*10) / 1_000_000.0
+		longSpend  = (5_001*4 + 90_000*0.4 + 5_000*5 + 1_000*15) / 1_000_000.0
+	)
+
+	for _, test := range []struct {
+		name   string
+		meta   string
+		events []string
+		want   float64
+	}{
+		{name: "a prompt at the limit", meta: pricedMeta, events: []string{shortPrompt}, want: shortSpend},
+		{name: "a prompt past the limit", meta: pricedMeta, events: []string{longPrompt}, want: longSpend},
+		{name: "each request on its own", meta: pricedMeta, events: []string{shortPrompt, longPrompt, shortPrompt}, want: 2*shortSpend + longSpend},
+		{
+			name:   "output that arrives late belongs to the request before it",
+			meta:   pricedMeta,
+			events: []string{openingLong, lateOutput, openingShort, lateOutput},
+			want:   (200_000*0.4 + 2_000*15 + 50_000*0.2 + 2_000*10) / 1_000_000.0,
+		},
+		{name: "fast mode in the head", meta: pricedMeta + `,"fast":true`, events: []string{shortPrompt, longPrompt}, want: 2 * (shortSpend + longSpend)},
+		{name: "fast mode in an event", meta: pricedMeta, events: []string{fastMode, longPrompt}, want: 2 * longSpend},
+		{name: "fast mode turned off by an event", meta: pricedMeta + `,"fast":true`, events: []string{slowMode, longPrompt}, want: longSpend},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			directory := t.TempDir()
+			events := make([]string, 0, len(test.events)+1)
+			for _, encodedEvent := range test.events {
+				events = append(events, event("00:00:02", encodedEvent))
+			}
+			events = append(events, `{"kind":"turn_completion","time":"2026-09-01T00:00:05Z","turn":{"took":4000000000}}`)
+			writeJournalWith(t, directory, "thrifty-vole", test.meta, events...)
+
+			analysis := aggregate([]SessionStatistics{analyseOne(t, directory, "thrifty-vole")})
+
+			if spend := analysis.Models.Total.Spend; math.Abs(spend-test.want) > 0.000001 {
+				t.Errorf("got spend %f, want %f", spend, test.want)
+			}
+			if analysis.Models.UnpricedModels != 0 || !analysis.Models.Total.IsPriced {
+				t.Errorf("got %d unpriced models, want none", analysis.Models.UnpricedModels)
+			}
+		})
 	}
 }
 
-func TestAnUnknownModelHasNoSpend(t *testing.T) {
+func TestASessionThatRecordedNoPriceHasNoSpend(t *testing.T) {
 	analysis := aggregate([]SessionStatistics{{
 		Name:     "mystery-shrew",
 		Provider: "openrouter",
 		Model:    "kimi-k2-thinking",
 		Cache:    CacheStatistics{Sessions: 1, Requests: 1, InputTokens: 1000},
-	}}, goldenPricebook())
+	}})
 
 	if analysis.Models.UnpricedModels != 1 || analysis.Models.Total.IsPriced {
 		t.Errorf("got models %#v", analysis.Models)
+	}
+}
+
+func TestAModelPricedInOnlySomeSessionsIsStillCountedAsMissingSpend(t *testing.T) {
+	analysis := aggregate([]SessionStatistics{
+		{Name: "early-shrew", Provider: "codex", Model: "gpt-9-sol", Cache: CacheStatistics{Requests: 1, InputTokens: 1000}},
+		{Name: "later-shrew", Provider: "codex", Model: "gpt-9-sol", Spend: 1.5, IsPriced: true},
+	})
+
+	if len(analysis.Models.Models) != 1 || analysis.Models.UnpricedModels != 1 || analysis.Models.Models[0].UnpricedSessions != 1 {
+		t.Errorf("the unpriced session was not counted: %#v", analysis.Models)
+	}
+	if !analysis.Models.Total.IsPriced || analysis.Models.Total.Spend != 1.5 {
+		t.Errorf("the priced session's spend was lost: %#v", analysis.Models.Total)
 	}
 }
 
@@ -462,7 +510,7 @@ func TestGoldenOneOfEverythingNeedsNoTotalsAndDrawsNoFaults(t *testing.T) {
 
 	var output bytes.Buffer
 	shown := presentation{currency: money.BuildDollar(), isPerSession: true}
-	if err := writeText(aggregate(sessions, goldenPricebook()), shown, &output); err != nil {
+	if err := writeText(aggregate(chargeGolden(sessions)), shown, &output); err != nil {
 		t.Fatal(err)
 	}
 
@@ -522,7 +570,7 @@ func TestGoldenSeveralUnpricedModelsAreCountedTogether(t *testing.T) {
 
 	var output bytes.Buffer
 	shown := presentation{currency: money.BuildDollar()}
-	if err := writeText(aggregate(sessions, goldenPricebook()), shown, &output); err != nil {
+	if err := writeText(aggregate(chargeGolden(sessions)), shown, &output); err != nil {
 		t.Fatal(err)
 	}
 
@@ -660,21 +708,46 @@ func TestGoldenTheJSONAnalysisMatchesTheGolden(t *testing.T) {
 
 func TestGoldenTheJSONOfAnEmptyAnalysisMatchesTheGolden(t *testing.T) {
 	var output bytes.Buffer
-	if err := writeJSON(aggregate(nil, pricebook{}), &output); err != nil {
+	if err := writeJSON(aggregate(nil), &output); err != nil {
 		t.Fatal(err)
 	}
 	golden.Assert(t, "empty.json", output.String())
 }
 
 func goldenAnalysis() Analysis {
-	analysis := aggregate(goldenSessions(), goldenPricebook())
+	analysis := aggregate(chargeGolden(goldenSessions()))
 	analysis.SkippedSessions = 12
 
 	return analysis
 }
 
-func goldenPricebook() pricebook {
-	return pricebook{
+func chargeGolden(sessions []SessionStatistics) []SessionStatistics {
+	for index := range sessions {
+		statistics := &sessions[index]
+		chargeGolden(statistics.Subagents)
+
+		prices, isPriced := goldenPrices()[formatModelKey(statistics.Provider, statistics.Model)]
+		if !isPriced {
+			continue
+		}
+		meter := metrics.NewMeter(&prices, false)
+		meter.Charge(agent.Usage{
+			InputTokens:  int(statistics.Cache.InputTokens),
+			OutputTokens: int(statistics.Cache.OutputTokens),
+			Cache: &agent.CacheUsage{
+				ReadTokens:      int(statistics.Cache.CachedTokens),
+				WriteTokens:     int(statistics.Cache.WrittenTokens),
+				HourWriteTokens: int(statistics.Cache.HourWrittenTokens),
+			},
+		})
+		statistics.Spend, statistics.IsPriced = meter.GetSpend()
+	}
+
+	return sessions
+}
+
+func goldenPrices() map[string]agent.TokenPrices {
+	return map[string]agent.TokenPrices{
 		"anthropic/claude-haiku-5-5":  {Input: 1, Output: 5, CacheRead: 0.1, CacheWrite: 1.25},
 		"anthropic/claude-sonnet-4-6": {Input: 3, Output: 15, CacheRead: 0.3, CacheWrite: 3.75},
 		"codex/gpt-5.6-sol":           {Input: 1.25, Output: 10, CacheRead: 0.125},
@@ -856,7 +929,7 @@ func analyseWithCache(directory string, cachePath string, names []string) (Analy
 		return Analysis{}, err
 	}
 
-	analysis := aggregate(sessions, pricebook{})
+	analysis := aggregate(sessions)
 	analysis.SkippedSessions = skippedCount
 
 	return analysis, nil
@@ -882,42 +955,24 @@ func event(clockTime string, encodedEvent string) string {
 
 func writeJournal(t *testing.T, directory string, name string, events ...string) {
 	t.Helper()
+	writeJournalWith(t, directory, name, fmt.Sprintf(`"provider":%q`, journalProvider), events...)
+}
+
+func writeJournalWith(t *testing.T, directory string, name string, encodedMeta string, events ...string) {
+	t.Helper()
 	path := filepath.Join(directory, name, "session.jsonl")
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		t.Fatal(err)
 	}
 	head := fmt.Sprintf(
-		`{"kind":"head","time":"2026-09-01T00:00:00Z","version":%d,"name":%q,"meta":{"provider":%q}}`,
+		`{"kind":"head","time":"2026-09-01T00:00:00Z","version":%d,"name":%q,"meta":{%s}}`,
 		session.JournalFormat,
 		name,
-		journalProvider,
+		encodedMeta,
 	)
 	content := strings.Join(append([]string{head}, events...), "\n") + "\n"
 	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 		t.Fatal(err)
-	}
-}
-
-func TestPricesAreReadFromTheModelCache(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "models.json")
-	prices := agent.TokenPrices{Input: 3, Output: 15, CacheRead: 0.3, CacheWrite: 3.75}
-	err := model.StoreSimulated(path, "anthropic", []agent.Model{{
-		ID:                  "claude-sonnet-4-6",
-		Name:                "Sonnet 4.6",
-		EffortLevels:        []string{"medium"},
-		ContextWindowTokens: 200_000,
-		Prices:              &prices,
-	}})
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	read := readPricebook(path)
-	if got := read[formatPriceKey("anthropic", "claude-sonnet-4-6")]; got != prices {
-		t.Errorf("got prices %#v, want %#v", got, prices)
-	}
-	if len(readPricebook("")) != 0 {
-		t.Error("an absent model cache should quote no prices")
 	}
 }
 
@@ -929,8 +984,9 @@ func writeChildJournal(t *testing.T, directory string, parent string, name strin
 		t.Fatal(err)
 	}
 	head := fmt.Sprintf(
-		`{"kind":"head","time":"2026-09-01T00:00:00Z","version":%d,"name":%q,"meta":{"provider":"anthropic","model":%q}}`,
-		session.JournalFormat, name, model,
+		`{"kind":"head","time":"2026-09-01T00:00:00Z","version":%d,"name":%q,"meta":{"provider":"anthropic","model":%q,`+
+			`"model_choice":{"provider":"anthropic","id":%q,"prices":{"input":3,"output":15,"cache_read":0.3,"cache_write":3.75}}}}`,
+		session.JournalFormat, name, model, model,
 	)
 	content := strings.Join(append([]string{head}, events...), "\n") + "\n"
 	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
@@ -943,7 +999,7 @@ func writeFamily(t *testing.T, directory string, childAnswers ...string) {
 	writeJournal(t, directory, "parent-lynx",
 		event("00:00:01", `{"kind":"user_message","text":"investigate"}`),
 		event("00:00:02", `{"kind":"subagent_started","subagent":"parent-otter","id":"child","text":"inspect","state":{"choice":{"provider":"anthropic","id":"claude-sonnet-4-6"},"workspace":"/workspace"}}`),
-		event("00:00:05", `{"kind":"subagent_finished","subagent":"parent-otter","name":"done","text":"child","state":{"usage":{"input_tokens":1000000,"output_tokens":100,"cache":{"read_tokens":0}}}}`),
+		event("00:00:05", `{"kind":"subagent_finished","subagent":"parent-otter","name":"done","text":"child","state":{"usage":{"input_tokens":1000000,"output_tokens":100,"cache":{"read_tokens":0}},"spend":3.0015}}`),
 		event("00:00:06", `{"kind":"model_message","text":"parent","usage":{"input_tokens":5000,"output_tokens":150,"cache":{"read_tokens":4000}}}`),
 		`{"kind":"turn_completion","time":"2026-09-01T00:00:07Z","turn":{"took":6000000000}}`,
 	)
@@ -979,7 +1035,7 @@ func TestGoldenAChildIsFoldedIntoItsParentAtItsOwnModel(t *testing.T) {
 	if child.Cache.Requests != 2 || child.Activity.ToolCalls != 1 || child.Model != "claude-sonnet-4-6" || child.Activity.Sessions != 0 {
 		t.Errorf("the child was read as %+v", child)
 	}
-	analysis := aggregate([]SessionStatistics{statistics}, goldenPricebook())
+	analysis := aggregate([]SessionStatistics{statistics})
 	var models []string
 	for _, model := range analysis.Models.Models {
 		models = append(models, model.Provider+"/"+model.Model)
@@ -1008,7 +1064,7 @@ func TestGoldenAMissingChildIsCountedFromItsParentsRecord(t *testing.T) {
 	if child := statistics.Subagents[0]; child.Cache.InputTokens != 1000000 || child.Cache.Requests != 0 {
 		t.Errorf("the missing child was counted as %+v", child.Cache)
 	}
-	analysis := aggregate([]SessionStatistics{statistics}, goldenPricebook())
+	analysis := aggregate([]SessionStatistics{statistics})
 	if analysis.MissingSubagents != 1 || includeSubagents(analysis.Sessions[0]).Spend <= analysis.Sessions[0].Spend {
 		t.Errorf("the missing child's spend was dropped: %+v", includeSubagents(analysis.Sessions[0]))
 	}

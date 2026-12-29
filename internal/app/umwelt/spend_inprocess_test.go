@@ -28,14 +28,30 @@ import (
 
 func TestGoldenASessionCountsItsSpendInTheConfiguredCurrencyInProcess(t *testing.T) {
 	compareWithGolden(t, "spend-currency", ".screen", map[string]func() string{
-		"dollars by default": func() string { return inProcessSpendScreen(t, "", "") },
+		"dollars by default": func() string { return inProcessSpendScreen(t, "", "", metrics.Settings{}) },
 		"pounds from a current rate": func() string {
-			return inProcessSpendScreen(t, "[ui]\ncurrency = \"gbp\"\n", `{"GBP":0.5}`)
+			return inProcessSpendScreen(t, "[ui]\ncurrency = \"gbp\"\n", `{"GBP":0.5}`, metrics.Settings{})
 		},
 	})
 }
 
-func inProcessSpendScreen(t *testing.T, configuration string, rates string) string {
+func TestGoldenASessionChargesALongPromptAndFastModeInProcess(t *testing.T) {
+	standard := agent.TokenRates{Input: 300, Output: 1500}
+	longPrompt := agent.LongPromptRates{AboveTokens: 1, Input: 600, Output: 2250}
+	screen := func(prices agent.TokenPrices, isFast bool) func() string {
+		return func() string {
+			return inProcessSpendScreen(t, "", "", metrics.Settings{Prices: &prices, IsFast: isFast})
+		}
+	}
+	compareWithGolden(t, "spend-rates", ".screen", map[string]func() string{
+		"standard rates":           screen(agent.TokenPrices{TokenRates: standard, FastMultiplier: 2}, false),
+		"a long prompt":            screen(agent.TokenPrices{TokenRates: standard, LongPrompt: longPrompt, FastMultiplier: 2}, false),
+		"fast mode":                screen(agent.TokenPrices{TokenRates: standard, FastMultiplier: 2}, true),
+		"a long prompt, fast mode": screen(agent.TokenPrices{TokenRates: standard, LongPrompt: longPrompt, FastMultiplier: 2}, true),
+	})
+}
+
+func inProcessSpendScreen(t *testing.T, configuration string, rates string, priced metrics.Settings) string {
 	t.Helper()
 
 	t.Setenv(location.StateDirVariable, t.TempDir())
@@ -86,7 +102,11 @@ func inProcessSpendScreen(t *testing.T, configuration string, rates string) stri
 	self.screen = output.NewTerminalOfSize(&drawn, interactiveColumns, interactiveRows)
 	self.mode = caps.NewMode(caps.GetUnconfined())
 	self.agent = agent.New("Reply briefly.", connection.Client, nil)
-	self.metrics = metrics.New(metrics.Settings{ContextWindowTokens: choice.ContextWindowTokens, Prices: choice.Prices})
+	priced.ContextWindowTokens = choice.ContextWindowTokens
+	if priced.Prices == nil {
+		priced.Prices = choice.Prices
+	}
+	self.metrics = metrics.New(priced)
 	currency := ensureCurrency(t.Context(), &drawn, settings.Ui.Currency, false)
 	self.currency = newCurrencyState(settings.Ui.Currency, currency, false)
 	registry := bar.NewRegistry(bar.Options{

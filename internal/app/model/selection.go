@@ -75,39 +75,6 @@ func ListSignedInChoices(path string, isLoggedIn func(providerName string) bool)
 	return filterSignedIn(ListChoices(path), isLoggedIn)
 }
 
-type PricedModel struct {
-	Provider string
-	ID       string
-	Prices   agent.TokenPrices
-}
-
-func ListPrices(path string) []PricedModel {
-	cache := loadModelCache(path)
-
-	var pricedModels []PricedModel
-
-	for _, providerName := range ListProviderNames() {
-		listing, isFound := cache.Providers[providerName]
-		if !isFound {
-			continue
-		}
-
-		for _, listedModel := range listing.Models {
-			if listedModel.ID == "" || listedModel.Prices == nil {
-				continue
-			}
-
-			pricedModels = append(pricedModels, PricedModel{
-				Provider: providerName,
-				ID:       listedModel.ID,
-				Prices:   *listedModel.Prices,
-			})
-		}
-	}
-
-	return pricedModels
-}
-
 func ParseSelection(choices []Choice, writtenSelection string, defaults Defaults) (Selection, error) {
 	selectionQuery, isFast, err := splitFastMode(writtenSelection)
 	if err != nil {

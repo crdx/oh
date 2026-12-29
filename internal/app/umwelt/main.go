@@ -1617,6 +1617,7 @@ func run(
 		metrics: metrics.New(metrics.Settings{
 			ContextWindowTokens: choice.ContextWindowTokens,
 			Prices:              choice.Prices,
+			IsFast:              selection.IsFast,
 		}),
 		recorder: record.New(log),
 		children: childState{

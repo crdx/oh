@@ -27,7 +27,8 @@
             "writtenTokens": 0,
             "outputTokens": 0,
             "spend": 0,
-            "isPriced": false
+            "isPriced": false,
+            "unpricedSessions": 0
         },
         "unpricedModels": 0
     },

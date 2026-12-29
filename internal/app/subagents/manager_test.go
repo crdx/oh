@@ -15,6 +15,7 @@ import (
 	"unicode/utf8"
 
 	"crdx.org/oh/internal/app/caps"
+	"crdx.org/oh/internal/app/metrics"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/record"
 	"crdx.org/oh/internal/app/store"
@@ -813,21 +814,21 @@ func TestAFollowUpRunsOnTheModelTheChildStartedOn(t *testing.T) {
 func TestLiveSpendPricesEachChildAtItsOwnModel(t *testing.T) {
 	manager := newTestFamily(t).manager(t, waiting())
 	usage := agent.Usage{InputTokens: 1_000_000}
+	addChild := func(name string, prices agent.TokenPrices, isFast bool) {
+		running := &child{
+			Name:   name,
+			State:  subagentrecord.Running,
+			usage:  usage,
+			meter:  metrics.NewMeter(&prices, isFast),
+			cancel: func() {},
+			choice: model.Choice{Prices: &prices},
+		}
+		running.meter.Charge(usage)
+		manager.children[name] = running
+	}
 	manager.mutex.Lock()
-	manager.children["frugal-otter"] = &child{
-		Name:   "frugal-otter",
-		State:  subagentrecord.Running,
-		usage:  usage,
-		cancel: func() {},
-		choice: model.Choice{Prices: &agent.TokenPrices{Input: 3}},
-	}
-	manager.children["frugal-heron"] = &child{
-		Name:   "frugal-heron",
-		State:  subagentrecord.Running,
-		usage:  usage,
-		cancel: func() {},
-		choice: model.Choice{Prices: &agent.TokenPrices{Input: 15}},
-	}
+	addChild("frugal-otter", agent.TokenPrices{Input: 3}, false)
+	addChild("frugal-heron", agent.TokenPrices{Input: 7.5, FastMultiplier: 2}, true)
 	manager.mutex.Unlock()
 	if spend, isPriced := manager.CalculateLiveSpend(); !isPriced || spend != 18 {
 		t.Errorf("live spend came to %v, priced %t, want 18 from each child's own prices", spend, isPriced)

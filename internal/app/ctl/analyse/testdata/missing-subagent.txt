@@ -14,7 +14,7 @@ Provider   Sessions  Requests  Fresh input  Cache reads  Cache writes  Output  S
 Anthropic         0         0          1Mt           0t            0t    100t  $3.00
 Codex             1         1          1Kt          4Kt            0t    150t      —
 Total             1         1          1Mt          4Kt            0t    250t  $3.00
-1 model has no listed price, so its spend is unknown and missing from the total.
+1 model has sessions with no recorded price, so that spend is unknown and missing from the total.
 
 Conversation
 

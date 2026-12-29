@@ -16,11 +16,8 @@ import (
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/ctl/console"
 	"crdx.org/oh/internal/app/location"
-	"crdx.org/oh/internal/app/metrics"
-	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/money"
-	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 )
 
@@ -86,7 +83,7 @@ type ToolAnalysis struct {
 	Total ToolStatistics   `json:"total"`
 }
 
-const analysisCacheFormat = 10
+const analysisCacheFormat = 11
 
 type analysisCache struct {
 	Format   int                      `json:"format"`
@@ -102,26 +99,24 @@ type cachedSession struct {
 }
 
 type Settings struct {
-	SessionsDir    string
-	CachePath      string
-	ModelCachePath string
-	Currency       money.Currency
-	Names          []string
-	IsByModel      bool
-	IsJSON         bool
+	SessionsDir string
+	CachePath   string
+	Currency    money.Currency
+	Names       []string
+	IsByModel   bool
+	IsJSON      bool
 }
 
 func Run() error {
 	options := duckopt.MustBind[inputOpts](Usage, "$0")
 
 	return run(Settings{
-		SessionsDir:    location.GetSessionsDir(),
-		CachePath:      location.GetAnalysisCachePath(),
-		ModelCachePath: location.GetModelCachePath(),
-		Currency:       readCurrency(),
-		Names:          options.Sessions,
-		IsByModel:      options.Expand,
-		IsJSON:         options.JSON,
+		SessionsDir: location.GetSessionsDir(),
+		CachePath:   location.GetAnalysisCachePath(),
+		Currency:    readCurrency(),
+		Names:       options.Sessions,
+		IsByModel:   options.Expand,
+		IsJSON:      options.JSON,
 	}, console.BuildStandard())
 }
 
@@ -150,7 +145,7 @@ func run(settings Settings, output console.Output) error {
 		return err
 	}
 
-	analysis := aggregate(sessions, readPricebook(settings.ModelCachePath))
+	analysis := aggregate(sessions)
 	analysis.SkippedSessions = skippedCount
 
 	if settings.IsJSON {
@@ -268,7 +263,7 @@ func readSessions(directory string, cachePath string, names []string) ([]Session
 	return sessions, skippedCount, nil
 }
 
-func aggregate(sessions []SessionStatistics, prices pricebook) Analysis {
+func aggregate(sessions []SessionStatistics) Analysis {
 	cacheByProvider := map[string]*CacheStatistics{}
 	cacheByModel := map[string]*CacheStatistics{}
 	activityByProvider := map[string]*ActivityStatistics{}
@@ -282,13 +277,11 @@ func aggregate(sessions []SessionStatistics, prices pricebook) Analysis {
 	analysis := Analysis{Sessions: sessions}
 
 	include := func(statistics *SessionStatistics) {
-		statistics.Spend, statistics.IsPriced = prices.charge(*statistics)
-
 		if statistics.Cache.Requests > 0 {
 			gather(cacheByProvider, statistics.Provider, statistics.Cache, func(into *CacheStatistics) {
 				into.Provider = statistics.Provider
 			})
-			gather(cacheByModel, formatPriceKey(statistics.Provider, statistics.Model), statistics.Cache,
+			gather(cacheByModel, formatModelKey(statistics.Provider, statistics.Model), statistics.Cache,
 				func(into *CacheStatistics) {
 					into.Provider = statistics.Provider
 					into.Model = statistics.Model
@@ -298,7 +291,7 @@ func aggregate(sessions []SessionStatistics, prices pricebook) Analysis {
 			gather(activityByProvider, statistics.Provider, statistics.Activity, func(into *ActivityStatistics) {
 				into.Provider = statistics.Provider
 			})
-			gather(activityByModel, formatPriceKey(statistics.Provider, statistics.Model), statistics.Activity,
+			gather(activityByModel, formatModelKey(statistics.Provider, statistics.Model), statistics.Activity,
 				func(into *ActivityStatistics) {
 					into.Provider = statistics.Provider
 					into.Model = statistics.Model
@@ -308,7 +301,7 @@ func aggregate(sessions []SessionStatistics, prices pricebook) Analysis {
 			gather(faultsByProvider, statistics.Provider, statistics.Faults, func(into *FaultStatistics) {
 				into.Provider = statistics.Provider
 			})
-			gather(faultsByModel, formatPriceKey(statistics.Provider, statistics.Model), statistics.Faults,
+			gather(faultsByModel, formatModelKey(statistics.Provider, statistics.Model), statistics.Faults,
 				func(into *FaultStatistics) {
 					into.Provider = statistics.Provider
 					into.Model = statistics.Model
@@ -319,7 +312,7 @@ func aggregate(sessions []SessionStatistics, prices pricebook) Analysis {
 		gather(spendByProvider, statistics.Provider, modelStatistics, func(into *ModelStatistics) {
 			into.Provider = modelStatistics.Provider
 		})
-		gather(modelsByName, formatPriceKey(statistics.Provider, statistics.Model), modelStatistics,
+		gather(modelsByName, formatModelKey(statistics.Provider, statistics.Model), modelStatistics,
 			func(into *ModelStatistics) {
 				into.Provider = modelStatistics.Provider
 				into.Model = modelStatistics.Model
@@ -345,7 +338,7 @@ func aggregate(sessions []SessionStatistics, prices pricebook) Analysis {
 		return strings.Compare(first.Provider, second.Provider)
 	})
 	analysis.PromptCache.Models = collect(cacheByModel, func(first CacheStatistics, second CacheStatistics) int {
-		return strings.Compare(formatPriceKey(first.Provider, first.Model), formatPriceKey(second.Provider, second.Model))
+		return strings.Compare(formatModelKey(first.Provider, first.Model), formatModelKey(second.Provider, second.Model))
 	})
 	analysis.Activity.Providers = collect(
 		activityByProvider,
@@ -356,20 +349,20 @@ func aggregate(sessions []SessionStatistics, prices pricebook) Analysis {
 	analysis.Activity.Models = collect(
 		activityByModel,
 		func(first ActivityStatistics, second ActivityStatistics) int {
-			return strings.Compare(formatPriceKey(first.Provider, first.Model), formatPriceKey(second.Provider, second.Model))
+			return strings.Compare(formatModelKey(first.Provider, first.Model), formatModelKey(second.Provider, second.Model))
 		},
 	)
 	analysis.Faults.Providers = collect(faultsByProvider, func(first FaultStatistics, second FaultStatistics) int {
 		return strings.Compare(first.Provider, second.Provider)
 	})
 	analysis.Faults.Models = collect(faultsByModel, func(first FaultStatistics, second FaultStatistics) int {
-		return strings.Compare(formatPriceKey(first.Provider, first.Model), formatPriceKey(second.Provider, second.Model))
+		return strings.Compare(formatModelKey(first.Provider, first.Model), formatModelKey(second.Provider, second.Model))
 	})
 	analysis.Models.Providers = collect(spendByProvider, func(first ModelStatistics, second ModelStatistics) int {
 		return strings.Compare(first.Provider, second.Provider)
 	})
 	analysis.Models.Models = collect(modelsByName, func(first ModelStatistics, second ModelStatistics) int {
-		return strings.Compare(formatPriceKey(first.Provider, first.Model), formatPriceKey(second.Provider, second.Model))
+		return strings.Compare(formatModelKey(first.Provider, first.Model), formatModelKey(second.Provider, second.Model))
 	})
 	analysis.Tools.Tools = collect(toolsByName, func(first ToolStatistics, second ToolStatistics) int {
 		if first.Calls != second.Calls {
@@ -389,7 +382,7 @@ func aggregate(sessions []SessionStatistics, prices pricebook) Analysis {
 	}
 	for _, statistics := range analysis.Models.Models {
 		analysis.Models.Total.add(statistics)
-		if !statistics.IsPriced {
+		if statistics.UnpricedSessions > 0 {
 			analysis.Models.UnpricedModels++
 		}
 	}
@@ -435,6 +428,11 @@ func collect[Statistics any](
 }
 
 func buildModelStatistics(statistics SessionStatistics) ModelStatistics {
+	unpricedSessions := 0
+	if !statistics.IsPriced {
+		unpricedSessions = 1
+	}
+
 	return ModelStatistics{
 		Provider:      statistics.Provider,
 		Model:         statistics.Model,
@@ -446,43 +444,13 @@ func buildModelStatistics(statistics SessionStatistics) ModelStatistics {
 		OutputTokens:  statistics.Cache.OutputTokens,
 		Spend:         statistics.Spend,
 		IsPriced:      statistics.IsPriced,
+
+		UnpricedSessions: unpricedSessions,
 	}
 }
 
-type pricebook map[string]agent.TokenPrices
-
-func formatPriceKey(providerName string, modelName string) string {
+func formatModelKey(providerName string, modelName string) string {
 	return providerName + "/" + modelName
-}
-
-func readPricebook(path string) pricebook {
-	prices := pricebook{}
-	if path == "" {
-		return prices
-	}
-
-	for _, pricedModel := range model.ListPrices(path) {
-		prices[formatPriceKey(pricedModel.Provider, pricedModel.ID)] = pricedModel.Prices
-	}
-
-	return prices
-}
-
-func (self pricebook) charge(statistics SessionStatistics) (float64, bool) {
-	prices, isPriced := self[formatPriceKey(statistics.Provider, statistics.Model)]
-	if !isPriced {
-		return 0, false
-	}
-
-	return metrics.Spend(prices, agent.Usage{
-		InputTokens:  int(statistics.Cache.InputTokens),
-		OutputTokens: int(statistics.Cache.OutputTokens),
-		Cache: &agent.CacheUsage{
-			ReadTokens:      int(statistics.Cache.CachedTokens),
-			WriteTokens:     int(statistics.Cache.WrittenTokens),
-			HourWriteTokens: int(statistics.Cache.HourWrittenTokens),
-		},
-	}), true
 }
 
 type sessionFiles struct {

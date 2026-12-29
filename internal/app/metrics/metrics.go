@@ -14,22 +14,22 @@ const hourCacheWriteMultiplier = 2
 type Settings struct {
 	ContextWindowTokens int
 	Prices              *agent.TokenPrices
+	IsFast              bool
 }
 
 type Tracker struct {
 	ContextWindows      <-chan int
 	refreshWindow       chan<- struct{}
 	contextWindowTokens int
-	prices              *agent.TokenPrices
+	meter               Meter
 	inputTokens         int
 	turnsTaken          int
 	cacheReadTokens     int
 	cacheAskedTokens    int
-	spend               float64
 }
 
 func New(settings Settings) Tracker {
-	return Tracker{contextWindowTokens: settings.ContextWindowTokens, prices: settings.Prices}
+	return Tracker{contextWindowTokens: settings.ContextWindowTokens, meter: NewMeter(settings.Prices, settings.IsFast)}
 }
 
 func (self *Tracker) FollowContextWindow(ctx context.Context, reporter agent.ContextWindowReporter) {
@@ -87,17 +87,13 @@ func (self *Tracker) GetCacheUsage() (int, int) {
 }
 
 func (self *Tracker) Spend() (float64, bool) {
-	if self.prices == nil {
-		return 0, false
-	}
-
-	return self.spend, true
+	return self.meter.GetSpend()
 }
 
 func (self *Tracker) Restore(events []agent.Event, turns []session.TurnSummary) {
 	self.inputTokens = 0
 	self.turnsTaken = len(turns)
-	self.spend = 0
+	self.meter.reset()
 	self.cacheReadTokens = 0
 	self.cacheAskedTokens = 0
 
@@ -133,18 +129,12 @@ func (self *Tracker) accumulate(event agent.Event) {
 		}
 	}
 
-	self.spend += self.spendOn(event)
-}
-
-func (self *Tracker) spendOn(event agent.Event) float64 {
-	if self.prices == nil || event.Usage == nil {
-		return 0
+	if event.Usage != nil {
+		self.meter.Charge(*event.Usage)
 	}
-
-	return Spend(*self.prices, *event.Usage)
 }
 
-func Spend(prices agent.TokenPrices, usage agent.Usage) float64 {
+func calculateSpend(rates agent.TokenRates, usage agent.Usage) float64 {
 	var readTokens, writeTokens, hourWriteTokens int
 	if usage.Cache != nil {
 		readTokens = usage.Cache.ReadTokens
@@ -154,11 +144,11 @@ func Spend(prices agent.TokenPrices, usage agent.Usage) float64 {
 
 	freshTokens := max(usage.InputTokens-readTokens-writeTokens, 0)
 
-	dollars := float64(freshTokens)*prices.Input +
-		float64(readTokens)*prices.CacheRead +
-		float64(writeTokens-hourWriteTokens)*prices.CacheWrite +
-		float64(hourWriteTokens)*prices.Input*hourCacheWriteMultiplier +
-		float64(usage.OutputTokens)*prices.Output
+	dollars := float64(freshTokens)*rates.Input +
+		float64(readTokens)*rates.CacheRead +
+		float64(writeTokens-hourWriteTokens)*rates.CacheWrite +
+		float64(hourWriteTokens)*rates.Input*hourCacheWriteMultiplier +
+		float64(usage.OutputTokens)*rates.Output
 
 	return dollars / agent.TokensPerPricedUnit
 }

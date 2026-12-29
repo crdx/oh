@@ -111,7 +111,7 @@ func TestSpendChargesFreshInputCacheAndOutputSeparately(t *testing.T) {
 }
 
 func TestSpendChargesHourLongCacheWritesAtTwiceTheInputPrice(t *testing.T) {
-	spend := Spend(testPrices, agent.Usage{
+	spend := calculateSpend(testPrices.TokenRates, agent.Usage{
 		InputTokens: 1_000_000,
 		Cache:       &agent.CacheUsage{ReadTokens: 500_000, WriteTokens: 400_000, HourWriteTokens: 300_000},
 	})
@@ -182,4 +182,39 @@ func TestTheMeterNeverSubstitutesTheCatalogueForALiveAllocation(t *testing.T) {
 	tracker.Record(agent.Event{Kind: agent.InterruptionEvent})
 	tracker.SetContextWindow(<-tracker.ContextWindows)
 	check(262_144)
+}
+
+func TestATrackerChargesEachRequestAtItsOwnRates(t *testing.T) {
+	prices := agent.TokenPrices{
+		Input: 2, Output: 10,
+		LongPrompt:     agent.LongPromptRates{AboveTokens: 100_000, Input: 4, Output: 15},
+		FastMultiplier: 2,
+	}
+	events := []agent.Event{
+		{Kind: agent.ModelReasoningEvent, Usage: &agent.Usage{InputTokens: 200_000}},
+		{Kind: agent.ModelMessageEvent, Usage: &agent.Usage{OutputTokens: 1_000}},
+		{Kind: agent.ModelMessageEvent, Usage: &agent.Usage{InputTokens: 50_000, OutputTokens: 1_000}},
+	}
+	const standardSpend = (200_000*4 + 1_000*15 + 50_000*2 + 1_000*10) / 1_000_000.0
+
+	for _, test := range []struct {
+		isFast bool
+		want   float64
+	}{
+		{isFast: false, want: standardSpend},
+		{isFast: true, want: 2 * standardSpend},
+	} {
+		tracker := New(Settings{Prices: &prices, IsFast: test.isFast})
+		for _, event := range events {
+			tracker.Record(event)
+		}
+		if spend, isPriced := tracker.Spend(); !isPriced || math.Abs(spend-test.want) > 1e-9 {
+			t.Errorf("fast %t: recorded %v, priced %t, want %v", test.isFast, spend, isPriced, test.want)
+		}
+
+		tracker.Restore(events, nil)
+		if spend, isPriced := tracker.Spend(); !isPriced || math.Abs(spend-test.want) > 1e-9 {
+			t.Errorf("fast %t: restored %v, priced %t, want %v", test.isFast, spend, isPriced, test.want)
+		}
+	}
 }

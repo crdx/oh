@@ -145,7 +145,8 @@
                 "writtenTokens": 25000,
                 "outputTokens": 13000,
                 "spend": 0.4145,
-                "isPriced": true
+                "isPriced": true,
+                "unpricedSessions": 0
             },
             {
                 "provider": "codex",
@@ -157,7 +158,8 @@
                 "writtenTokens": 10000,
                 "outputTokens": 22000,
                 "spend": 0.323125,
-                "isPriced": true
+                "isPriced": true,
+                "unpricedSessions": 0
             },
             {
                 "provider": "ollama",
@@ -169,7 +171,8 @@
                 "writtenTokens": 0,
                 "outputTokens": 2500,
                 "spend": 0,
-                "isPriced": false
+                "isPriced": false,
+                "unpricedSessions": 1
             },
             {
                 "provider": "openrouter",
@@ -181,7 +184,8 @@
                 "writtenTokens": 0,
                 "outputTokens": 150,
                 "spend": 0,
-                "isPriced": false
+                "isPriced": false,
+                "unpricedSessions": 1
             }
         ],
         "models": [
@@ -195,7 +199,8 @@
                 "writtenTokens": 10000,
                 "outputTokens": 4000,
                 "spend": 0.0635,
-                "isPriced": true
+                "isPriced": true,
+                "unpricedSessions": 0
             },
             {
                 "provider": "anthropic",
@@ -207,7 +212,8 @@
                 "writtenTokens": 15000,
                 "outputTokens": 9000,
                 "spend": 0.351,
-                "isPriced": true
+                "isPriced": true,
+                "unpricedSessions": 0
             },
             {
                 "provider": "codex",
@@ -219,7 +225,8 @@
                 "writtenTokens": 10000,
                 "outputTokens": 22000,
                 "spend": 0.323125,
-                "isPriced": true
+                "isPriced": true,
+                "unpricedSessions": 0
             },
             {
                 "provider": "ollama",
@@ -231,7 +238,8 @@
                 "writtenTokens": 0,
                 "outputTokens": 2500,
                 "spend": 0,
-                "isPriced": false
+                "isPriced": false,
+                "unpricedSessions": 1
             },
             {
                 "provider": "openrouter",
@@ -243,7 +251,8 @@
                 "writtenTokens": 0,
                 "outputTokens": 150,
                 "spend": 0,
-                "isPriced": false
+                "isPriced": false,
+                "unpricedSessions": 1
             }
         ],
         "total": {
@@ -256,7 +265,8 @@
             "writtenTokens": 35000,
             "outputTokens": 37650,
             "spend": 0.737625,
-            "isPriced": true
+            "isPriced": true,
+            "unpricedSessions": 2
         },
         "unpricedModels": 2
     },

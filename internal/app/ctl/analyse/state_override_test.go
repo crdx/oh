@@ -39,10 +39,9 @@ func TestInProcessAnalysisWritesItsCacheOnlyUnderTheOverriddenStateDirectory(t *
 	cachePath := location.GetAnalysisCachePath()
 	var output bytes.Buffer
 	if err := run(Settings{
-		SessionsDir:    sessionsDirectory,
-		CachePath:      cachePath,
-		ModelCachePath: location.GetModelCachePath(),
-		Currency:       money.BuildDollar(),
+		SessionsDir: sessionsDirectory,
+		CachePath:   cachePath,
+		Currency:    money.BuildDollar(),
 	}, console.Output{Screen: &output, Failure: &output}); err != nil {
 		t.Fatal(err)
 	}
