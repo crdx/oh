@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.48.0] — 2026-12-29
+
+- Group calls to tools that do not exist in analyse
+- Only show migrate backups if any were actually created
+- Remove nonexistent option from ctl's help
+- Align descriptions in ctl's help
+- Drop less important picker columns in narrow terminals
+- Wrap long arguments in /help
+- Drop repeated failure reasons in tool dialog border
+- Show only the reason when a tool call fails
+- End every shortened tool call with an ellipsis
+- List the best Codex model first
+
 ## [0.47.4] — 2026-12-29
 
 - Charge usage at the correct prices
