@@ -16,6 +16,7 @@ import (
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/ctl/console"
 	"crdx.org/oh/internal/app/location"
+	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/money"
 	"crdx.org/oh/pkg/session"
@@ -382,7 +383,7 @@ func aggregate(sessions []SessionStatistics) Analysis {
 	}
 	for _, statistics := range analysis.Models.Models {
 		analysis.Models.Total.add(statistics)
-		if statistics.UnpricedSessions > 0 {
+		if statistics.UnpricedSessions > 0 && model.ChargesForTokens(statistics.Provider) {
 			analysis.Models.UnpricedModels++
 		}
 	}

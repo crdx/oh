@@ -27,7 +27,7 @@ Codex       gpt-5.6-sol               1        10         65Kt        175Kt     
 Ollama      qwen3.8:27b               1         4         60Kt           0t            0t   2.5Kt      —
 Openrouter  kimi-k2-thinking          1         1         12Kt           0t            0t    150t      —
 Total                                 5        23        162Kt        625Kt          35Kt    38Kt  $0.74
-2 models have sessions with no recorded price, so that spend is unknown and missing from the total.
+1 model has sessions with no recorded price, so that spend is unknown and missing from the total.
 
 Conversation
 

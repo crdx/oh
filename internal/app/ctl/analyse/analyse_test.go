@@ -428,6 +428,19 @@ func TestASessionThatRecordedNoPriceHasNoSpend(t *testing.T) {
 	}
 }
 
+func TestALocalModelIsNotCountedAsMissingSpend(t *testing.T) {
+	analysis := aggregate([]SessionStatistics{{
+		Name:     "homely-shrew",
+		Provider: "ollama",
+		Model:    "qwen3.8:27b",
+		Cache:    CacheStatistics{Sessions: 1, Requests: 1, InputTokens: 1000},
+	}})
+
+	if analysis.Models.UnpricedModels != 0 || analysis.Models.Total.IsPriced {
+		t.Errorf("got models %#v", analysis.Models)
+	}
+}
+
 func TestAModelPricedInOnlySomeSessionsIsStillCountedAsMissingSpend(t *testing.T) {
 	analysis := aggregate([]SessionStatistics{
 		{Name: "early-shrew", Provider: "codex", Model: "gpt-9-sol", Cache: CacheStatistics{Requests: 1, InputTokens: 1000}},
@@ -551,6 +564,19 @@ func TestGoldenSeveralUnpricedModelsAreCountedTogether(t *testing.T) {
 				Prompts:     2,
 				TurnTime:    50 * time.Second,
 				LongestTurn: 40 * time.Second,
+			},
+		},
+		{
+			Name:     "fourth-vole",
+			Provider: "openrouter",
+			Model:    "glm-5.4",
+			Cache:    CacheStatistics{Sessions: 1, Requests: 1, Misses: 1, InputTokens: 2000, OutputTokens: 100},
+			Activity: ActivityStatistics{
+				Sessions:    1,
+				Turns:       1,
+				Prompts:     1,
+				TurnTime:    10 * time.Second,
+				LongestTurn: 10 * time.Second,
 			},
 		},
 		{

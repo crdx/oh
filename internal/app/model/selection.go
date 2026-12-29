@@ -206,6 +206,10 @@ func SupportsFastMode(providerName string) bool {
 	return providerName == CodexProvider
 }
 
+func ChargesForTokens(providerName string) bool {
+	return providerName != OllamaProvider
+}
+
 var EffortOrder = []string{"none", "minimal", "low", "medium", "high", "xhigh", "max"}
 
 var (

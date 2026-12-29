@@ -24,7 +24,7 @@ Codex              1        10         65Kt        175Kt          10Kt    22Kt  
 Ollama             1         4         60Kt           0t            0t   2.5Kt      —
 Openrouter         1         1         12Kt           0t            0t    150t      —
 \e[38;2;129;162;190mTotal              5        23        162Kt        625Kt          35Kt    38Kt  $0.74\e[0m
-\e[38;2;150;152;150m2 models have sessions with no recorded price, so that spend is unknown and missing from the total.\e[0m
+\e[38;2;150;152;150m1 model has sessions with no recorded price, so that spend is unknown and missing from the total.\e[0m
 
 \e[1m\e[38;2;207;173;0mConversation\e[0m\e[0m
 
