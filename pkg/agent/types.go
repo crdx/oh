@@ -325,6 +325,7 @@ type Event struct {
 	Kind      Kind                  `json:"kind"`
 	Subagent  string                `json:"subagent,omitempty"`
 	Task      string                `json:"task,omitempty"`
+	Run       int                   `json:"run,omitempty"`
 	Text      string                `json:"text,omitempty"`
 	Failure   *Failure              `json:"failure,omitempty"`
 	ID        string                `json:"id,omitempty"`

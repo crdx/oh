@@ -267,15 +267,20 @@ func (self scheduledCall) Exec(ctx context.Context) (tool.ToolCallResult, error)
 		return conclusion.Result, conclusion.Failure
 	}
 	snapshot = conclusion.Snapshot
-	receipt := fmt.Sprintf("backgrounded as %s; end your turn to wait", snapshot.ID)
+	result := tool.ToolCallResult{
+		Output:    fmt.Sprintf("backgrounded as %s; end your turn to wait", snapshot.ID),
+		IsPending: true,
+		Task:      snapshot.ID,
+	}
 	if snapshot.Run > 1 {
-		receipt = fmt.Sprintf("backgrounded as %s (run %d); end your turn to wait", snapshot.ID, snapshot.Run)
+		result.Run = snapshot.Run
+		result.Output = fmt.Sprintf("backgrounded as %s (run %d); end your turn to wait", snapshot.ID, snapshot.Run)
 	}
 	if port != 0 {
 		publication, state := self.manager.AwaitPublication(ctx, snapshot.ID, tasks.PublicationLimit)
-		receipt += "\n" + tasks.FormatPublicationReceipt(publication, state, port)
+		result.Output += "\n" + tasks.FormatPublicationReceipt(publication, state, port)
 	}
-	return tool.ToolCallResult{Output: receipt, IsPending: true, Task: snapshot.ID}, nil
+	return result, nil
 }
 
 func (self Options) prepare(ctx context.Context, invocation tasks.Invocation, call tool.ToolCall) (tasks.PreparationPlan, error) {

@@ -614,6 +614,7 @@ func (self *Agent) runBatch(
 				Took:    max(time.Since(startedAt)-waitedTime(), 0),
 				Metrics: metrics,
 				Task:    executionResult.Task,
+				Run:     executionResult.Run,
 			}}
 			if ok && len(executionResult.State) > 0 {
 				completion.state = Event{

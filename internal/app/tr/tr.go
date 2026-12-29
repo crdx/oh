@@ -234,8 +234,9 @@ const (
 
 // A subagent's row among the tool calls of the conversation.
 const (
-	Backgrounded        = "backgrounded as %s" // when a call goes on as a task, with the name of the task
-	SubagentInterjected = "interjected"        // when it sends its parent a message, as in "otter 🦦 interjected"
+	Backgrounded        = "backgrounded as %s"          // when a call goes on as a task, with the name of the task
+	BackgroundedRun     = "backgrounded as %s (run %d)" // when that task has run before, with its name and its run, as in "backgrounded as docs (run 2)"
+	SubagentInterjected = "interjected"                 // when it sends its parent a message, as in "otter 🦦 interjected"
 )
 
 // The access that /grants lists. A heading comes above each kind of access. An approval row ends

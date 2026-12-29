@@ -16,7 +16,7 @@ The docs are served on port 8000.
  serve the docs again on the same port
 
 
-Running command $ bash backgrounded as docs
+Running command $ bash backgrounded as docs (run 2)
 docs (bash) run 2 ✓
 
 The new docs task took port 8000 over from the one that ended.

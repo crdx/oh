@@ -95,6 +95,7 @@ type ToolCallResult struct {
 	Output    string
 	IsPending bool
 	Task      string
+	Run       int
 	Image     Image
 	Metrics   ToolCallMetrics
 	State     json.RawMessage

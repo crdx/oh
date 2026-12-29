@@ -339,9 +339,9 @@ func TestANamedLaunchTellsTheModelItsRun(t *testing.T) {
 		runs := 0
 		subject := async.WrapTool(heldTool(release, &runs), manager, async.Options{})
 		async.Bind(subject, subject.GetSchema())
-		want := []string{
-			"backgrounded as docs; end your turn to wait",
-			"backgrounded as docs (run 2); end your turn to wait",
+		want := []tool.ToolCallResult{
+			{Output: "backgrounded as docs; end your turn to wait"},
+			{Output: "backgrounded as docs (run 2); end your turn to wait", Run: 2},
 		}
 		for _, expected := range want {
 			call, err := subject.Parse(`{"command":"serve docs","background":true,"task_name":"docs"}`)
@@ -349,8 +349,8 @@ func TestANamedLaunchTellsTheModelItsRun(t *testing.T) {
 				t.Fatal(err)
 			}
 			receipt, err := call.Exec(t.Context())
-			if err != nil || receipt.Output != expected {
-				t.Errorf("named launch returned %+v, %v; want %q", receipt, err, expected)
+			if err != nil || receipt.Output != expected.Output || receipt.Run != expected.Run {
+				t.Errorf("named launch returned %+v, %v; want %+v", receipt, err, expected)
 			}
 			synctest.Wait()
 		}

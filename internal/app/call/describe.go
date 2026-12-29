@@ -18,6 +18,9 @@ type ToolLookup func(string) (tool.Tool, bool)
 
 func Summarise(event agent.Event, shouldShowOutput bool) string {
 	if event.Status == agent.InfoStatus && event.Task != "" {
+		if event.Run > 1 {
+			return fmt.Sprintf(tr.BackgroundedRun, event.Task, event.Run)
+		}
 		return fmt.Sprintf(tr.Backgrounded, event.Task)
 	}
 	if event.Status != agent.SuccessStatus && event.Reason != "" {
