@@ -95,6 +95,22 @@ func TestModelsCodexCannotDriveAreNotOffered(t *testing.T) {
 	}
 }
 
+func TestModelsComeBestFirst(t *testing.T) {
+	models, _ := listModels(t, `{"models":[
+		{"slug":"worse","visibility":"list","priority":4},
+		{"slug":"best","visibility":"list","priority":1},
+		{"slug":"also-worse","visibility":"list","priority":4}
+	]}`)
+
+	var ids []string
+	for _, model := range models {
+		ids = append(ids, model.ID)
+	}
+	if want := []string{"best", "worse", "also-worse"}; !slices.Equal(ids, want) {
+		t.Errorf("got %v, want %v", ids, want)
+	}
+}
+
 func TestModelsLeavesUnlistedCapabilitiesUnknown(t *testing.T) {
 	models, _ := listModels(t, `{"data":[{"id":"second"}]}`)
 

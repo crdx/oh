@@ -1,6 +1,7 @@
 package responses
 
 import (
+	"cmp"
 	"context"
 	"net/http"
 	"slices"
@@ -86,18 +87,13 @@ type catalogue struct {
 }
 
 func (self catalogue) findBestModel(effort string, avoidedFamily string) (string, bool) {
-	var best listedModel
-
 	for _, model := range self.Models {
-		if !model.isPickable() || !model.takesEffort(effort) || model.isInFamily(avoidedFamily) {
-			continue
-		}
-		if best.Slug == "" || model.Priority < best.Priority {
-			best = model
+		if model.isPickable() && model.takesEffort(effort) && !model.isInFamily(avoidedFamily) {
+			return model.Slug, true
 		}
 	}
 
-	return best.Slug, best.Slug != ""
+	return "", false
 }
 
 func fetchCatalogue(
@@ -105,6 +101,9 @@ func fetchCatalogue(
 ) (catalogue, error) {
 	var listing catalogue
 	err := requests.Get(ctx, address+"?client_version="+ClientVersion, header, &listing)
+	slices.SortStableFunc(listing.Models, func(first listedModel, second listedModel) int {
+		return cmp.Compare(first.Priority, second.Priority)
+	})
 
 	return listing, err
 }
