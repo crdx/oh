@@ -84,7 +84,7 @@ type ToolAnalysis struct {
 	Total ToolStatistics   `json:"total"`
 }
 
-const analysisCacheFormat = 11
+const analysisCacheFormat = 13
 
 type analysisCache struct {
 	Format   int                      `json:"format"`

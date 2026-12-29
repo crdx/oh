@@ -122,7 +122,7 @@ type delta struct {
 }
 
 type toolCallDelta struct {
-	Index    int           `json:"index"`
+	Index    *int          `json:"index"`
 	ID       string        `json:"id"`
 	Type     string        `json:"type"`
 	Function functionDelta `json:"function"`
@@ -250,10 +250,11 @@ func (self *reply) step(payload string, yield agent.Yield) (bool, error) {
 	}
 
 	for _, fragment := range delta.ToolCalls {
-		call := self.tools[fragment.Index]
+		index := self.locateCall(fragment)
+		call := self.tools[index]
 		if call == nil {
 			call = &arrivingCall{}
-			self.tools[fragment.Index] = call
+			self.tools[index] = call
 		}
 		if fragment.ID != "" {
 			call.id = fragment.ID
@@ -266,6 +267,25 @@ func (self *reply) step(payload string, yield agent.Yield) (bool, error) {
 	}
 
 	return false, nil
+}
+
+func (self *reply) locateCall(fragment toolCallDelta) int {
+	if fragment.Index != nil {
+		return *fragment.Index
+	}
+
+	latest := -1
+	for index, call := range self.tools {
+		if fragment.ID != "" && call.id == fragment.ID {
+			return index
+		}
+		latest = max(latest, index)
+	}
+	if fragment.ID != "" || latest < 0 {
+		return latest + 1
+	}
+
+	return latest
 }
 
 func (self *reply) completeReasoning(yield agent.Yield) bool {

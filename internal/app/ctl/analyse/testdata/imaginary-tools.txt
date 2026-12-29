@@ -1,0 +1,27 @@
+Cache
+
+Provider   Sessions  Requests  Hits  Misses  Hit rate  Input cached  Tokens read
+(unknown)         1         1     1       0    100.0%         80.0%          4Kt
+
+Tokens
+
+Provider   Average input  Peak input  Total input  Cache reads  Cache writes  Fresh input  Output
+(unknown)            5Kt         5Kt          5Kt          4Kt            0t          1Kt    150t
+
+Cost
+
+Provider   Sessions  Requests  Fresh input  Cache reads  Cache writes  Output  Spend
+(unknown)         1         1          1Kt          4Kt            0t    150t      —
+1 model has sessions with no recorded price, so that spend is unknown and missing from the total.
+
+Conversation
+
+Provider   Sessions  Turns  Prompts  Replies  Reasoning  Tool calls  Average turn  Longest turn  Open for
+(unknown)         1      1        1        1          0           0            5s            5s        6s
+
+Tools
+
+Tool       Calls  Failures  Cancelled  Failure rate  Total time  Average call
+(unknown)      2         2          0        100.0%          0s            0s
+bash           1         0          0          0.0%          2s            2s
+Total          3         2          0         66.7%          2s          0.7s

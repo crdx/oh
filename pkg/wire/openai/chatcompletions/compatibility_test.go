@@ -1,6 +1,8 @@
 package chatcompletions_test
 
 import (
+	"fmt"
+	"slices"
 	"testing"
 
 	"crdx.org/oh/pkg/agent"
@@ -120,5 +122,78 @@ func TestCompatibleReasoningAndCompleteToolCallsAreStreamed(t *testing.T) {
 	}
 	if reply.Usage.InputTokens != 321 {
 		t.Errorf("got usage %+v", reply.Usage)
+	}
+}
+
+func TestEveryPieceOfAToolCallReachesTheCallItBelongsTo(t *testing.T) {
+	readFirst := agent.ToolCall{ID: "call-1", Name: "read", Arguments: `{"path":"a"}`}
+	readSecond := agent.ToolCall{ID: "call-2", Name: "read", Arguments: `{"path":"b"}`}
+	readThird := agent.ToolCall{ID: "call-3", Name: "read", Arguments: `{"path":"c"}`}
+
+	for name, test := range map[string]struct {
+		pieces []string
+		want   []agent.ToolCall
+	}{
+		"whole calls with no index": {
+			pieces: []string{
+				`{"id":"call-1","type":"function","function":{"name":"read","arguments":"{\"path\":\"a\"}"}}`,
+				`{"id":"call-2","type":"function","function":{"name":"read","arguments":"{\"path\":\"b\"}"}}`,
+				`{"id":"call-3","type":"function","function":{"name":"read","arguments":"{\"path\":\"c\"}"}}`,
+			},
+			want: []agent.ToolCall{readFirst, readSecond, readThird},
+		},
+		"whole calls with no index in one chunk": {
+			pieces: []string{
+				`{"id":"call-1","type":"function","function":{"name":"read","arguments":"{\"path\":\"a\"}"}},` +
+					`{"id":"call-2","type":"function","function":{"name":"read","arguments":"{\"path\":\"b\"}"}}`,
+			},
+			want: []agent.ToolCall{readFirst, readSecond},
+		},
+		"calls in pieces with no index, named once": {
+			pieces: []string{
+				`{"id":"call-1","type":"function","function":{"name":"read","arguments":"{\"path\""}}`,
+				`{"function":{"arguments":":\"a\"}"}}`,
+				`{"id":"call-2","type":"function","function":{"name":"read","arguments":"{\"path\""}}`,
+				`{"function":{"arguments":":\"b\"}"}}`,
+			},
+			want: []agent.ToolCall{readFirst, readSecond},
+		},
+		"calls in pieces with no index, named every time": {
+			pieces: []string{
+				`{"id":"call-1","type":"function","function":{"name":"read","arguments":"{\"path\""}}`,
+				`{"id":"call-2","type":"function","function":{"name":"read","arguments":"{\"path\""}}`,
+				`{"id":"call-1","function":{"arguments":":\"a\"}"}}`,
+				`{"id":"call-2","function":{"arguments":":\"b\"}"}}`,
+			},
+			want: []agent.ToolCall{readFirst, readSecond},
+		},
+		"calls in pieces with an index": {
+			pieces: []string{
+				`{"index":0,"id":"call-1","type":"function","function":{"name":"read","arguments":"{\"path\""}}`,
+				`{"index":1,"id":"call-2","type":"function","function":{"name":"read","arguments":"{\"path\""}}`,
+				`{"index":0,"function":{"arguments":":\"a\"}"}}`,
+				`{"index":1,"function":{"arguments":":\"b\"}"}}`,
+			},
+			want: []agent.ToolCall{readFirst, readSecond},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			payloads := make([]string, 0, len(test.pieces)+1)
+			for _, piece := range test.pieces {
+				payloads = append(payloads, fmt.Sprintf(`{"choices":[{"delta":{"tool_calls":[%s]}}]}`, piece))
+			}
+			var bodies []string
+			server := scriptedServer(t, &bodies, append(payloads, "[DONE]")...)
+			client := newClient(t, server.URL)
+			client.AddUserMessage("read them all")
+
+			reply, err := client.Send(t.Context(), func(agent.Output) bool { return true })
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !slices.Equal(reply.Calls, test.want) {
+				t.Errorf("got calls %+v, want %+v", reply.Calls, test.want)
+			}
+		})
 	}
 }

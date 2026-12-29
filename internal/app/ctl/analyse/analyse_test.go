@@ -455,6 +455,39 @@ func TestAModelPricedInOnlySomeSessionsIsStillCountedAsMissingSpend(t *testing.T
 	}
 }
 
+func TestGoldenAnUnknownProviderAndToolsNeverOfferedAreBracketed(t *testing.T) {
+	directory := t.TempDir()
+	writeJournalWith(t, directory, "dreamy-shrew", `"tools":["bash","read"]`,
+		event("00:00:01", `{"kind":"user_message","text":"look around"}`),
+		event("00:00:02", `{"kind":"tool_call_result","name":"bash","id":"1","status":"success","took":2000000000}`),
+		event("00:00:03", `{"kind":"tool_call_result","name":"sed","id":"2","status":"error"}`),
+		event("00:00:04", `{"kind":"tool_call_result","name":"readreadread","id":"3","status":"error"}`),
+		event("00:00:05", `{"kind":"model_message","text":"done","usage":{"input_tokens":5000,"output_tokens":150,"cache":{"read_tokens":4000}}}`),
+		`{"kind":"turn_completion","time":"2026-09-01T00:00:06Z","turn":{"took":5000000000}}`,
+	)
+
+	var report strings.Builder
+	analysis := aggregate([]SessionStatistics{analyseOne(t, directory, "dreamy-shrew")})
+	if err := writeText(analysis, presentation{currency: money.BuildDollar()}, &report); err != nil {
+		t.Fatal(err)
+	}
+	golden.Assert(t, "imaginary-tools.txt", report.String())
+}
+
+func TestASessionThatRecordedNoToolsKeepsTheNamesItCalled(t *testing.T) {
+	directory := t.TempDir()
+	writeJournal(t, directory, "early-shrew",
+		event("00:00:01", `{"kind":"user_message","text":"look around"}`),
+		event("00:00:02", `{"kind":"tool_call_result","name":"web_search","id":"1","status":"success"}`),
+		event("00:00:03", `{"kind":"model_message","text":"done","usage":{"input_tokens":5000,"output_tokens":150,"cache":{"read_tokens":4000}}}`),
+		`{"kind":"turn_completion","time":"2026-09-01T00:00:04Z","turn":{"took":3000000000}}`,
+	)
+
+	if tools := analyseOne(t, directory, "early-shrew").Tools; len(tools) != 1 || tools[0].Name != "web_search" {
+		t.Errorf("got tools %+v, want the one that was called", tools)
+	}
+}
+
 func TestASectionTitleIsDrawnLikeAMarkdownHeading(t *testing.T) {
 	const title = "Cache"
 

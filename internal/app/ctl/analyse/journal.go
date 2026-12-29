@@ -14,13 +14,18 @@ import (
 	"crdx.org/oh/pkg/session"
 )
 
-const unknownProvider = "unknown"
+const (
+	unknownProvider = "(unknown)"
+	unknownTool     = "(unknown)"
+)
 
 type journalMeta struct {
 	Provider string `json:"provider"`
 	Model    string `json:"model"`
 	Effort   string `json:"effort"`
 	IsFast   bool   `json:"fast"`
+
+	OfferedTools []string `json:"tools"`
 
 	Choice struct {
 		Prices *agent.TokenPrices `json:"prices"`
@@ -30,6 +35,7 @@ type journalMeta struct {
 type journalTally struct {
 	statistics   SessionStatistics
 	tools        map[string]*ToolStatistics
+	offeredTools []string
 	meter        metrics.Meter
 	usageReports int
 	untimedTurns int
@@ -159,6 +165,7 @@ func (self *journalTally) record(line session.Line) error {
 		self.statistics.Provider = meta.Provider
 		self.statistics.Model = meta.Model
 		self.statistics.Effort = meta.Effort
+		self.offeredTools = meta.OfferedTools
 		self.meter = metrics.NewMeter(meta.Choice.Prices, meta.IsFast)
 		self.statistics.StartedAt = line.Time
 	case session.TurnCompletion:
@@ -218,10 +225,15 @@ func (self *journalTally) recordEvent(event agent.Event) {
 }
 
 func (self *journalTally) recordToolCall(event agent.Event) {
-	statistics := self.tools[event.Name]
+	name := event.Name
+	if len(self.offeredTools) > 0 && !slices.Contains(self.offeredTools, name) {
+		name = unknownTool
+	}
+
+	statistics := self.tools[name]
 	if statistics == nil {
-		statistics = &ToolStatistics{Name: event.Name}
-		self.tools[event.Name] = statistics
+		statistics = &ToolStatistics{Name: name}
+		self.tools[name] = statistics
 	}
 
 	statistics.Calls++
