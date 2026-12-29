@@ -25,14 +25,14 @@ import (
 	"crdx.org/oh/pkg/ui/style"
 )
 
-const Usage = `oh --ctl migrate — bring configuration and stored data up to date
+const Usage = `oh --ctl migrate — upgrade config and data
 
 Usage:
     $0 --ctl migrate [options] [<session>...]
 
 Options:
-    -n, --dry-run    Say what would be migrated without writing anything
-    -h, --help       Show this help
+    -n, --dry-run    Preview pending changes
+    -h, --help       Print this help message
 `
 
 type inputOpts struct {

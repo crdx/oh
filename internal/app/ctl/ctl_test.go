@@ -2,6 +2,7 @@ package ctl
 
 import (
 	"os"
+	"strings"
 	"testing"
 
 	"crdx.org/oh/internal/app/location"
@@ -50,4 +51,20 @@ func TestSessionListingsDoNotNeedTheDataLayoutLock(t *testing.T) {
 
 func TestGoldenUsageMatchesTheGolden(t *testing.T) {
 	golden.Assert(t, "usage.txt", buildUsage(listCommands(nil)))
+}
+
+func TestEveryDescriptionIsTwentyThreeCharacters(t *testing.T) {
+	commands := listCommands(nil)
+	usages := []string{buildUsage(commands)}
+	for _, command := range commands {
+		usages = append(usages, command.usage)
+	}
+
+	for line := range strings.Lines(strings.Join(usages, "\n")) {
+		name, description, hasDescription := strings.Cut(strings.TrimSpace(line), "  ")
+		description = strings.TrimSpace(description)
+		if hasDescription && len(description) != 23 {
+			t.Errorf("expected %s to be described in 23 characters, got %d %q", name, len(description), description)
+		}
+	}
 }

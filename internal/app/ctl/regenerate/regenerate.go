@@ -12,13 +12,13 @@ import (
 	"crdx.org/oh/pkg/ui/style"
 )
 
-const Usage = `oh --ctl regenerate — write stored transcripts again
+const Usage = `oh --ctl regenerate — reconstruct transcripts
 
 Usage:
     $0 --ctl regenerate [<session>...]
 
 Options:
-    -h, --help    Show this help
+    -h, --help    Print this help message
 
 Sessions are named on the command line, or every stored session is done when the command names no session.
 `

@@ -1,9 +1,11 @@
-oh --ctl check — check configuration and stored session health
+oh --ctl check — audit data and settings
 
 Usage:
     oh --ctl check [options] [<session>...]
 
 Options:
-    -f, --fix        Repair deterministic session problems
-    -n, --dry-run    Report repairs without writing them; requires --fix
-    -h, --help       Show this help
+    -f, --fix        Repair damaged sessions
+    -n, --dry-run    Preview pending repairs
+    -h, --help       Print this help message
+
+The --dry-run option requires --fix.

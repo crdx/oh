@@ -1,8 +1,8 @@
-oh --ctl migrate — bring configuration and stored data up to date
+oh --ctl migrate — upgrade config and data
 
 Usage:
     oh --ctl migrate [options] [<session>...]
 
 Options:
-    -n, --dry-run    Say what would be migrated without writing anything
-    -h, --help       Show this help
+    -n, --dry-run    Preview pending changes
+    -h, --help       Print this help message

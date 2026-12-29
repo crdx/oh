@@ -27,15 +27,17 @@ import (
 	"crdx.org/oh/pkg/ui/table"
 )
 
-const Usage = `oh --ctl gc — remove what sessions leave behind
+const Usage = `oh --ctl gc — remove abandoned caches
 
 Usage:
     $0 --ctl gc [options]
 
 Options:
-    -a, --aggressive    Look through the whole of each directory, and delete rebuildable Go binaries
-    -n, --dry-run       Report what would be removed without removing it
-    -h, --help          Show this help
+    -a, --aggressive    Perform a broader sweep
+    -n, --dry-run       Report without removing
+    -h, --help          Print this help message
+
+With --aggressive, the whole of each directory is searched and rebuildable Go binaries are deleted.
 `
 
 const (

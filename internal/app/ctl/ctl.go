@@ -31,11 +31,11 @@ type command struct {
 func listCommands(drawJournal render.DrawJournal) []command {
 	return []command{
 		{name: "sessions", usage: sessions.Usage, run: sessions.Run},
-		{name: "check", usage: check.Usage, run: requireCurrentData(check.Run)},
-		{name: "analyse", usage: analyse.Usage, run: requireCurrentData(analyse.Run)},
 		{name: "regenerate", usage: regenerate.Usage, run: requireCurrentData(regenerate.Run)},
-		{name: "migrate", usage: migrate.Usage, run: migrate.Run},
+		{name: "check", usage: check.Usage, run: requireCurrentData(check.Run)},
 		{name: "gc", usage: gc.Usage, run: requireCurrentData(gc.Run)},
+		{name: "analyse", usage: analyse.Usage, run: requireCurrentData(analyse.Run)},
+		{name: "migrate", usage: migrate.Usage, run: migrate.Run},
 		{name: "models", usage: models.Usage, run: requireCurrentData(models.Run)},
 		{name: "render", usage: render.Usage, run: func() error { return render.Run(drawJournal) }},
 	}

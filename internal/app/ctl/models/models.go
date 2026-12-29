@@ -9,14 +9,14 @@ import (
 	"crdx.org/oh/internal/app/model"
 )
 
-const Usage = `oh --ctl models — print the qualified names of usable models
+const Usage = `oh --ctl models — list every usable model
 
 Usage:
     $0 --ctl models [-I]
 
 Options:
-    -I, --ignored    Include ignored models
-    -h, --help       Show this help
+    -I, --ignored    Display ignored entries
+    -h, --help       Print this help message
 `
 
 type inputOpts struct {

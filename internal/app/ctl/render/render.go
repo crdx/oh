@@ -19,22 +19,22 @@ import (
 	"crdx.org/oh/pkg/strutil"
 )
 
-const Usage = `oh --ctl render — draw a journal, scene, or stream
+const Usage = `oh --ctl render — render a file to stdout
 
 Usage:
     $0 --ctl render [options] <file>
 
 Options:
-    -w, --width <columns>    Draw this many columns wide
-    -H, --height <rows>      Draw a scene this many rows high
-    -P, --pass <label>       Take this pass of a stream that holds several
-    -h, --help               Show this help
+    -w, --width <columns>    Adjust the output width
+    -H, --height <rows>      Adjust the scene height
+    -P, --pass <label>       Extract a specific pass
+    -h, --help               Print this help message
 
 The file decides what is drawn. A .jsonl file is a journal, a stored session's or a replay's, and
 is drawn as a resumed session draws it, leaving out any pictures. A .toml file is a scene: oh runs
 in a terminal of its own, the scene's keys are typed into it, and the screen is taken once it
 settles. Any other file is a stream of terminal output, raw or with its escapes written out as \e,
-and is played and settled.
+and is played and settled. When a stream holds several passes, --pass names the one to draw.
 
 The drawing goes to stdout. A journal is 100 columns wide and a scene 100 by 24 unless told
 otherwise. A stream is drawn at the width given, which it needs.

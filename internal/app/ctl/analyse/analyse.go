@@ -28,9 +28,9 @@ Usage:
     $0 --ctl analyse [options] [<session>...]
 
 Options:
-    -e, --expand    Expand each provider into its models
-    -j, --json      Write the analysis as JSON
-    -h, --help      Show this help
+    -e, --expand    Itemise totals by model
+    -j, --json      Format output into JSON
+    -h, --help      Print this help message
 `
 
 const journalTranscriptName = "session.jsonl"
