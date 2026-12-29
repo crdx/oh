@@ -47,15 +47,43 @@ type Model struct {
 	Wire                Wire         `json:"wire,omitempty"`
 }
 
-type TokenPrices struct {
+type TokenRates struct {
 	Input      float64 `json:"input,omitempty"`
 	Output     float64 `json:"output,omitempty"`
 	CacheRead  float64 `json:"cache_read,omitempty"`
 	CacheWrite float64 `json:"cache_write,omitempty"`
 }
 
+type TokenPrices struct {
+	TokenRates
+
+	LongPrompt     LongPromptRates `json:"long_prompt,omitzero"`
+	FastMultiplier float64         `json:"fast_multiplier,omitempty"`
+}
+
+type LongPromptRates struct {
+	TokenRates
+
+	AboveTokens int `json:"above"`
+}
+
 func (self TokenPrices) IsKnown() bool {
 	return self.Input > 0 || self.Output > 0 || self.CacheRead > 0 || self.CacheWrite > 0
+}
+
+func (self TokenPrices) ForRequest(promptTokens int, isFast bool) TokenRates {
+	rates := self.TokenRates
+	if self.LongPrompt.AboveTokens > 0 && promptTokens > self.LongPrompt.AboveTokens {
+		rates = self.LongPrompt.TokenRates
+	}
+	if isFast && self.FastMultiplier > 0 {
+		rates.Input *= self.FastMultiplier
+		rates.Output *= self.FastMultiplier
+		rates.CacheRead *= self.FastMultiplier
+		rates.CacheWrite *= self.FastMultiplier
+	}
+
+	return rates
 }
 
 const (
@@ -63,22 +91,25 @@ const (
 	representativeReadTokens   = 167530
 	representativeWriteTokens  = 2667
 	representativeOutputTokens = 467
+	representativePromptTokens = representativeFreshTokens + representativeReadTokens + representativeWriteTokens
 )
 
-func (self TokenPrices) EstimateRequestCost() float64 {
-	readPrice := self.CacheRead
+func (self TokenPrices) EstimateRequestCost(isFast bool) float64 {
+	rates := self.ForRequest(representativePromptTokens, isFast)
+
+	readPrice := rates.CacheRead
 	if readPrice <= 0 {
-		readPrice = self.Input
+		readPrice = rates.Input
 	}
-	writePrice := self.CacheWrite
+	writePrice := rates.CacheWrite
 	if writePrice <= 0 {
-		writePrice = self.Input
+		writePrice = rates.Input
 	}
 
-	return (representativeFreshTokens*self.Input +
+	return (representativeFreshTokens*rates.Input +
 		representativeReadTokens*readPrice +
 		representativeWriteTokens*writePrice +
-		representativeOutputTokens*self.Output) / TokensPerPricedUnit
+		representativeOutputTokens*rates.Output) / TokensPerPricedUnit
 }
 
 type Lister interface {

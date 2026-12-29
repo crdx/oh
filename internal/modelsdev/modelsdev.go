@@ -48,11 +48,36 @@ type entry struct {
 	} `json:"limit"`
 
 	Cost *struct {
-		Input      *float64 `json:"input"`
-		Output     *float64 `json:"output"`
-		CacheRead  float64  `json:"cache_read"`
-		CacheWrite float64  `json:"cache_write"`
+		Input      *float64    `json:"input"`
+		Output     *float64    `json:"output"`
+		CacheRead  float64     `json:"cache_read"`
+		CacheWrite float64     `json:"cache_write"`
+		Tiers      []priceTier `json:"tiers"`
 	} `json:"cost"`
+
+	Experimental struct {
+		Modes struct {
+			Fast struct {
+				Cost struct {
+					Input float64 `json:"input"`
+				} `json:"cost"`
+			} `json:"fast"`
+		} `json:"modes"`
+	} `json:"experimental"`
+}
+
+const contextTier = "context"
+
+type priceTier struct {
+	Input      float64 `json:"input"`
+	Output     float64 `json:"output"`
+	CacheRead  float64 `json:"cache_read"`
+	CacheWrite float64 `json:"cache_write"`
+
+	Tier struct {
+		Type string `json:"type"`
+		Size int    `json:"size"`
+	} `json:"tier"`
 }
 
 func (self entry) getContextWindowTokens() int {
@@ -91,8 +116,33 @@ func (self entry) getPrices() *agent.TokenPrices {
 	if !prices.IsKnown() && (prices != (agent.TokenPrices{}) || self.Cost.Input == nil || self.Cost.Output == nil) {
 		return nil
 	}
+	prices.LongPrompt = self.getLongPromptRates()
+	if prices.Input > 0 {
+		prices.FastMultiplier = max(self.Experimental.Modes.Fast.Cost.Input, 0) / prices.Input
+	}
 
 	return &prices
+}
+
+func (self entry) getLongPromptRates() agent.LongPromptRates {
+	var rates agent.LongPromptRates
+	for _, tier := range self.Cost.Tiers {
+		if tier.Tier.Type != contextTier || tier.Tier.Size <= 0 || tier.Input <= 0 {
+			continue
+		}
+		if rates.AboveTokens > 0 && rates.AboveTokens <= tier.Tier.Size {
+			continue
+		}
+		rates = agent.LongPromptRates{
+			AboveTokens: tier.Tier.Size,
+			Input:       tier.Input,
+			Output:      tier.Output,
+			CacheRead:   tier.CacheRead,
+			CacheWrite:  tier.CacheWrite,
+		}
+	}
+
+	return rates
 }
 
 func (self entry) getWire(providerPackage string) agent.Wire {

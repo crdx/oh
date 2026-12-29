@@ -116,6 +116,57 @@ func TestFetchTakesThePriceOfEachTokenKind(t *testing.T) {
 	}
 }
 
+func TestFetchTakesTheLongPromptAndFastModePrices(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
+		writer.Header().Set("Content-Type", "application/json")
+		_, _ = writer.Write([]byte(`{
+			"openai": {"models": {
+				"both": {
+					"cost": {"input": 2, "output": 10, "cache_read": 0.1, "cache_write": 2.5, "tiers": [
+						{"input": 4, "output": 15, "cache_read": 0.2, "cache_write": 5, "tier": {"type": "context", "size": 272000}}
+					]},
+					"experimental": {"modes": {"fast": {"cost": {"input": 5, "output": 25, "cache_read": 0.25, "cache_write": 6.25}}}}
+				},
+				"several-tiers": {"cost": {"input": 1, "output": 2, "tiers": [
+					{"input": 3, "output": 6, "tier": {"type": "context", "size": 200000}},
+					{"input": 2, "output": 4, "tier": {"type": "context", "size": 32000}},
+					{"input": 9, "output": 9, "tier": {"type": "other", "size": 1}},
+					{"input": 9, "output": 9, "tier": {"type": "context"}}
+				]}},
+				"free": {
+					"cost": {"input": 0, "output": 0},
+					"experimental": {"modes": {"fast": {"cost": {"input": 5}}}}
+				},
+				"neither": {"cost": {"input": 2, "output": 10}}
+			}}
+		}`))
+	}))
+	defer server.Close()
+
+	registry, err := Fetch(t.Context(), server.URL, nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	for name, want := range map[string]agent.TokenPrices{
+		"both": {
+			Input: 2, Output: 10, CacheRead: 0.1, CacheWrite: 2.5,
+			LongPrompt:     agent.LongPromptRates{AboveTokens: 272_000, Input: 4, Output: 15, CacheRead: 0.2, CacheWrite: 5},
+			FastMultiplier: 2.5,
+		},
+		"several-tiers": {
+			Input: 1, Output: 2,
+			LongPrompt: agent.LongPromptRates{AboveTokens: 32_000, Input: 2, Output: 4},
+		},
+		"free":    {},
+		"neither": {Input: 2, Output: 10},
+	} {
+		if prices := registry.GetProvider("openai")[name].Prices; prices == nil || *prices != want {
+			t.Errorf("%s: got %+v, want %+v", name, prices, want)
+		}
+	}
+}
+
 func TestFetchTellsAModelThatThinksWithoutAnEffortFromOneNothingIsKnownAbout(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
 		writer.Header().Set("Content-Type", "application/json")

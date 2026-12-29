@@ -148,7 +148,10 @@ func (self *modelList) Sort(indexes []int) {
 			return 0
 		}
 
-		comparison := cmp.Compare(first.EstimateRequestCost(), second.EstimateRequestCost())
+		comparison := cmp.Compare(
+			first.EstimateRequestCost(self.models[firstIndex].Effort.IsFast),
+			second.EstimateRequestCost(self.models[secondIndex].Effort.IsFast),
+		)
 		if self.order == dearestFirst {
 			return -comparison
 		}
@@ -255,9 +258,9 @@ func renderModelRow(model *Model, currency money.Currency, isChosen bool, room i
 		model.Name,
 		strutil.OrDash(model.Effort.String()),
 		formatContextWindow(model.ContextWindowTokens),
-		formatEstimatedCost(model.Prices, currency),
-		formatPrice(model.Prices, currency, getInputRate),
-		formatPrice(model.Prices, currency, getOutputRate),
+		formatEstimatedCost(model.Prices, model.Effort.IsFast, currency),
+		formatPrice(model.Prices, model.Effort.IsFast, currency, getInputRate),
+		formatPrice(model.Prices, model.Effort.IsFast, currency, getOutputRate),
 		model.ID,
 	}, room)
 }
@@ -272,12 +275,12 @@ func formatContextWindow(tokens int) string {
 	return util.FormatWholeThousands(tokens)
 }
 
-func formatEstimatedCost(prices *agent.TokenPrices, currency money.Currency) string {
+func formatEstimatedCost(prices *agent.TokenPrices, isFast bool, currency money.Currency) string {
 	if prices == nil {
 		return style.Subtle(unknownQuantity)
 	}
 
-	dollars := prices.EstimateRequestCost() * costRequestCount
+	dollars := prices.EstimateRequestCost(isFast) * costRequestCount
 	if dollars == 0 {
 		return style.LowPrice(unknownQuantity)
 	}
@@ -298,18 +301,23 @@ func chooseCostStyle(dollars float64) style.Style {
 	}
 }
 
-func getInputRate(prices agent.TokenPrices) float64 {
-	return prices.Input
+func getInputRate(rates agent.TokenRates) float64 {
+	return rates.Input
 }
 
-func getOutputRate(prices agent.TokenPrices) float64 {
-	return prices.Output
+func getOutputRate(rates agent.TokenRates) float64 {
+	return rates.Output
 }
 
-func formatPrice(prices *agent.TokenPrices, currency money.Currency, rate func(agent.TokenPrices) float64) string {
+func formatPrice(
+	prices *agent.TokenPrices,
+	isFast bool,
+	currency money.Currency,
+	rate func(agent.TokenRates) float64,
+) string {
 	if prices == nil {
 		return unknownQuantity
 	}
 
-	return currency.FormatPrice(rate(*prices))
+	return currency.FormatPrice(rate(prices.ForRequest(0, isFast)))
 }

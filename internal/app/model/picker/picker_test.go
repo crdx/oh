@@ -55,7 +55,7 @@ func availableModels() []*Model {
 			EffortLevels:        fastLadder("low", "medium", "high", "xhigh"),
 			Effort:              Effort{Level: "medium", IsFast: true},
 			ContextWindowTokens: 272000,
-			Prices:              &agent.TokenPrices{Input: 1.25, Output: 10, CacheRead: 0.125},
+			Prices:              &agent.TokenPrices{Input: 1.25, Output: 10, CacheRead: 0.125, FastMultiplier: 2},
 		},
 		{
 			Provider:            "OpenCode Go",
@@ -65,7 +65,10 @@ func availableModels() []*Model {
 			EffortLevels:        levels("low", "medium", "high"),
 			Effort:              Effort{Level: "high"},
 			ContextWindowTokens: 1000000,
-			Prices:              &agent.TokenPrices{Input: 0.075, Output: 0.3},
+			Prices: &agent.TokenPrices{
+				Input: 0.075, Output: 0.3,
+				LongPrompt: agent.LongPromptRates{AboveTokens: 100_000, Input: 0.375, Output: 1.5},
+			},
 		},
 		{
 			Provider:            "Anthropic",
@@ -380,7 +383,7 @@ func TestGoldenWhatTheModelPickerPaintsMatchesTheGolden(t *testing.T) {
 func TestTheCostColumnFitsSmallEstimatesInEveryCurrency(t *testing.T) {
 	for _, currency := range []money.Currency{money.BuildDollar(), money.In("CHF", 1)} {
 		prices := &agent.TokenPrices{Input: 0.001}
-		if got := width.Of(formatEstimatedCost(prices, currency)); got > costColumn {
+		if got := width.Of(formatEstimatedCost(prices, false, currency)); got > costColumn {
 			t.Errorf("the estimate needs %d cells, but the column holds %d", got, costColumn)
 		}
 	}
@@ -408,21 +411,21 @@ func TestCostColoursUseFixedDollarBoundaries(t *testing.T) {
 
 func TestCurrencyConversionNeverChangesTheCostColour(t *testing.T) {
 	prices := &agent.TokenPrices{Input: 1, Output: 1, CacheRead: 0.1, CacheWrite: 1}
-	dollars := prices.EstimateRequestCost() * costRequestCount
+	dollars := prices.EstimateRequestCost(false) * costRequestCount
 	for _, currency := range []money.Currency{
 		money.BuildDollar(),
 		money.In("GBP", 0.1),
 		money.In("JPY", 200),
 	} {
 		want := style.MediumPrice(currency.FormatPrice(dollars))
-		if got := formatEstimatedCost(prices, currency); got != want {
+		if got := formatEstimatedCost(prices, false, currency); got != want {
 			t.Errorf("currency %s: got %q, want %q", currency.Code, got, want)
 		}
 	}
 }
 
 func TestAnUnknownCostIsADashRatherThanAnEstimate(t *testing.T) {
-	if got := formatEstimatedCost(nil, money.BuildDollar()); got != style.Subtle(unknownQuantity) {
+	if got := formatEstimatedCost(nil, false, money.BuildDollar()); got != style.Subtle(unknownQuantity) {
 		t.Errorf("got %q, want a dash", got)
 	}
 }
@@ -434,7 +437,7 @@ func TestFreeModelsShowAGreenDashInEveryCurrency(t *testing.T) {
 		money.In("GBP", 0.8),
 		money.In("JPY", 200),
 	} {
-		if got := formatEstimatedCost(prices, currency); got != style.LowPrice("—") {
+		if got := formatEstimatedCost(prices, false, currency); got != style.LowPrice("—") {
 			t.Errorf("currency %s: got %q, want a green em dash", currency.Code, got)
 		}
 	}
@@ -444,8 +447,8 @@ func TestFreeModelsKeepZeroInTheTokenPriceColumns(t *testing.T) {
 	prices := &agent.TokenPrices{}
 	pounds := money.In("GBP", 0.8)
 	for name, got := range map[string]string{
-		"input":  formatPrice(prices, pounds, getInputRate),
-		"output": formatPrice(prices, pounds, getOutputRate),
+		"input":  formatPrice(prices, false, pounds, getInputRate),
+		"output": formatPrice(prices, false, pounds, getOutputRate),
 	} {
 		if style.Strip(got) != "£0.00" {
 			t.Errorf("%s: got %q, want £0.00", name, got)
@@ -456,18 +459,18 @@ func TestFreeModelsKeepZeroInTheTokenPriceColumns(t *testing.T) {
 func TestEveryModelPriceColumnStopsAtTwoDecimalPlaces(t *testing.T) {
 	prices := &agent.TokenPrices{Input: 0.01, Output: 0.02, CacheRead: 0.001}
 	pounds := money.In("GBP", 0.8)
-	if got := style.Strip(formatEstimatedCost(prices, pounds)); got != "£0.02" {
+	if got := style.Strip(formatEstimatedCost(prices, false, pounds)); got != "£0.02" {
 		t.Errorf("estimated cost: got %q, want £0.02", got)
 	}
-	if got := formatPrice(prices, pounds, getInputRate); got != "<£0.01" {
+	if got := formatPrice(prices, false, pounds, getInputRate); got != "<£0.01" {
 		t.Errorf("input: got %q, want <£0.01", got)
 	}
-	if got := formatPrice(prices, pounds, getOutputRate); got != "£0.02" {
+	if got := formatPrice(prices, false, pounds, getOutputRate); got != "£0.02" {
 		t.Errorf("output: got %q, want £0.02", got)
 	}
 
 	prices.Input = 1.25
-	if got := formatPrice(prices, money.BuildDollar(), getInputRate); got != "$1.25" {
+	if got := formatPrice(prices, false, money.BuildDollar(), getInputRate); got != "$1.25" {
 		t.Errorf("input: got %q, want $1.25", got)
 	}
 }
@@ -480,18 +483,49 @@ func TestCheapModelsHaveDistinctHundredRequestEstimates(t *testing.T) {
 		{prices: agent.TokenPrices{Input: 0.01, Output: 0.02, CacheRead: 0.001}, want: "£0.02"},
 		{prices: agent.TokenPrices{Input: 0.02, Output: 0.04, CacheRead: 0.002}, want: "£0.03"},
 	} {
-		if got := style.Strip(formatEstimatedCost(&test.prices, money.In("GBP", 0.8))); got != test.want {
+		if got := style.Strip(formatEstimatedCost(&test.prices, false, money.In("GBP", 0.8))); got != test.want {
 			t.Errorf("got %q, want %q", got, test.want)
 		}
 	}
 }
 
+func TestFastModeRaisesEveryPriceInTheRow(t *testing.T) {
+	prices := &agent.TokenPrices{Input: 1.25, Output: 10, CacheRead: 0.125, FastMultiplier: 2}
+	dollars := money.BuildDollar()
+	for _, test := range []struct {
+		isFast                    bool
+		wantCost, wantIn, wantOut string
+	}{
+		{isFast: false, wantCost: "$3.01", wantIn: "$1.25", wantOut: "$10.00"},
+		{isFast: true, wantCost: "$6.03", wantIn: "$2.50", wantOut: "$20.00"},
+	} {
+		cost := style.Strip(formatEstimatedCost(prices, test.isFast, dollars))
+		input := formatPrice(prices, test.isFast, dollars, getInputRate)
+		output := formatPrice(prices, test.isFast, dollars, getOutputRate)
+		if cost != test.wantCost || input != test.wantIn || output != test.wantOut {
+			t.Errorf("fast %t: got %s, %s and %s, want %s, %s and %s",
+				test.isFast, cost, input, output, test.wantCost, test.wantIn, test.wantOut)
+		}
+	}
+}
+
+func TestTheEstimateIsChargedAsALongPromptWhereItsPromptIsOne(t *testing.T) {
+	prices := &agent.TokenPrices{
+		Input: 1, Output: 5,
+		LongPrompt: agent.LongPromptRates{AboveTokens: 100_000, Input: 5, Output: 25},
+	}
+	short := &agent.TokenPrices{Input: 1, Output: 5}
+	if got, want := prices.EstimateRequestCost(false), 5*short.EstimateRequestCost(false); math.Abs(got-want) > 1e-12 {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
 func TestTheCostColumnEstimatesOneHundredRequestsInTheChosenCurrency(t *testing.T) {
 	prices := &agent.TokenPrices{Input: 1.25, Output: 10, CacheRead: 0.125}
-	if got := style.Strip(formatEstimatedCost(prices, money.BuildDollar())); got != "$3.01" {
+	if got := style.Strip(formatEstimatedCost(prices, false, money.BuildDollar())); got != "$3.01" {
 		t.Errorf("got %q", got)
 	}
-	if got := style.Strip(formatEstimatedCost(prices, money.In("GBP", 0.8))); got != "£2.41" {
+	if got := style.Strip(formatEstimatedCost(prices, false, money.In("GBP", 0.8))); got != "£2.41" {
 		t.Errorf("got %q", got)
 	}
 }

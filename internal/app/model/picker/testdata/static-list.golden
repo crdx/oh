@@ -1,8 +1,8 @@
 --- 0 columns ---
   Provider      Model                         Effort     Context        Cost      Input     Output  Identifier
   Anthropic     Sonnet 5                      medium        200K       $7.01      $3.00     $15.00  claude-sonnet-5
-  Codex         Codex 5.3                     medium ⚡     272K       $3.01      $1.25     $10.00  gpt-5.3-codex
-  OpenCode Go   DeepSeek Flash Vision Exp 4   high            1M       $1.30      $0.08      $0.30  deepseek-v4-flash-vision-exp
+  Codex         Codex 5.3                     medium ⚡     272K       $6.03      $2.50     $20.00  gpt-5.3-codex
+  OpenCode Go   DeepSeek Flash Vision Exp 4   high            1M       $6.49      $0.08      $0.30  deepseek-v4-flash-vision-exp
   Anthropic     Opus 5                        high          200K      $35.05     $15.00     $75.00  claude-opus-5
   Codex         Sol Pro                       medium        272K    $2595.18    $150.00    $600.00  gpt-5.3-sol-pro
   OpenCode Go   MiniMax M3                    —               1M       $5.19      $0.30      $1.20  minimax-m3
@@ -12,8 +12,8 @@
 --- 100 columns ---
   Provider      Model                         Effort     Context        Cost  Identifier
   Anthropic     Sonnet 5                      medium        200K       $7.01  claude-sonnet-5
-  Codex         Codex 5.3                     medium ⚡     272K       $3.01  gpt-5.3-codex
-  OpenCode Go   DeepSeek Flash Vision Exp 4   high            1M       $1.30  deepseek-v4-flash-vis…
+  Codex         Codex 5.3                     medium ⚡     272K       $6.03  gpt-5.3-codex
+  OpenCode Go   DeepSeek Flash Vision Exp 4   high            1M       $6.49  deepseek-v4-flash-vis…
   Anthropic     Opus 5                        high          200K      $35.05  claude-opus-5
   Codex         Sol Pro                       medium        272K    $2595.18  gpt-5.3-sol-pro
   OpenCode Go   MiniMax M3                    —               1M       $5.19  minimax-m3
