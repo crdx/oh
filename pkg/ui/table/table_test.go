@@ -60,6 +60,26 @@ func TestColumnsAreLeftOutByRankUntilTheRestFit(t *testing.T) {
 	}
 }
 
+func TestANarrowColumnNeverOutlastsAMoreImportantOne(t *testing.T) {
+	ranked := New(
+		Column{Title: "Agent", Width: 5},
+		Column{Title: "Messages", Width: 8, Rank: 1},
+		Column{Title: "Size", Width: 4, Rank: 2},
+		Column{Title: "Length", Width: 6, Rank: 1},
+	)
+	for room, want := range map[int]string{
+		29: "Agent  Messages  Size  Length",
+		28: "Agent  Messages  Length",
+		23: "Agent  Messages  Length",
+		22: "Agent",
+		11: "Agent",
+	} {
+		if got := ranked.RenderHeader(room); got != want {
+			t.Errorf("in %d columns got %q, want %q", room, got, want)
+		}
+	}
+}
+
 func TestTheLeadingColumnsAreClippedRatherThanTheTrailingOnes(t *testing.T) {
 	got := fixedTable().RenderRow([]string{"otter", "a very long title indeed", "codex", "12"}, 24)
 

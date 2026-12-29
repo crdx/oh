@@ -1,7 +1,6 @@
 package table
 
 import (
-	"math"
 	"strings"
 
 	"crdx.org/oh/pkg/ui/fit"
@@ -67,12 +66,38 @@ func (self *Table) RenderRow(cells []string, room int) string {
 }
 
 func (self *Table) renderLine(cells []string, room int, isPainted bool) string {
-	parts := make([]fit.Part, len(self.columns))
+	lastRank := self.chooseLastRank(room)
+	parts := make([]fit.Part, 0, len(self.columns))
 	for index, column := range self.columns {
-		parts[index] = column.buildPart(getCell(cells, index), isPainted)
+		if column.Rank <= lastRank {
+			parts = append(parts, column.buildPart(getCell(cells, index), isPainted))
+		}
 	}
 
 	return fit.Line(room, strings.Repeat(" ", Gap), parts...)
+}
+
+func (self *Table) chooseLastRank(room int) int {
+	lastRank := 0
+	for _, column := range self.columns {
+		lastRank = max(lastRank, column.Rank)
+	}
+	for lastRank > 0 && room > 0 && self.measureThroughRank(lastRank) > room {
+		lastRank--
+	}
+
+	return lastRank
+}
+
+func (self *Table) measureThroughRank(lastRank int) int {
+	room := -Gap
+	for _, column := range self.columns {
+		if column.Rank <= lastRank {
+			room += column.Width + Gap
+		}
+	}
+
+	return room
 }
 
 func (self Column) buildPart(text string, isPainted bool) fit.Part {
@@ -85,14 +110,14 @@ func (self Column) buildPart(text string, isPainted bool) fit.Part {
 	}
 
 	if self.IsFlex {
-		return fit.Part{Text: text, Least: self.Width, Yields: math.MaxInt, IsEssential: true, Fills: true}
+		return fit.Part{Text: text, Least: self.Width, Yields: 1, IsEssential: true, Fills: true}
 	}
 	if self.Align == Right {
 		text = padding + text
 	} else {
 		text += padding
 	}
-	return fit.Part{Text: text, Yields: self.Rank, IsEssential: self.Rank == 0}
+	return fit.Part{Text: text, IsEssential: true}
 }
 
 func getCell(cells []string, index int) string {
