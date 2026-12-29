@@ -246,7 +246,7 @@ tame-impala
 === session-name / unpersisted / emoji ===
 tame-impala 🦌
 === session-spend / a currency without a symbol ===
-HUF 3564.00
+HUF 3,564
 === session-spend / a fraction of a cent ===
 $0.0004
 === session-spend / a long session ===

@@ -17,6 +17,12 @@ func TestAnAmountIsDrawnAsMoney(t *testing.T) {
 		"a round sum keeps pence": {dollars: 3, money: "$3.00"},
 		"pence are rounded":       {dollars: 3.141_59, money: "$3.14"},
 		"a large one":             {dollars: 600, money: "$600.00"},
+		"just short of whole":     {dollars: 999.99, money: "$999.99"},
+		"rounded up to whole":     {dollars: 999.995, money: "$1,000"},
+		"whole, rounded down":     {dollars: 30_906.47, money: "$30,906"},
+		"whole, rounded up":       {dollars: 30_906.5, money: "$30,907"},
+		"hundreds of thousands":   {dollars: 123_456, money: "$123,456"},
+		"millions":                {dollars: 1_234_567.891, money: "$1,234,568"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if got := BuildDollar().Format(test.dollars); got != test.money {
@@ -37,6 +43,7 @@ func TestAPriceIsShownToTheNearestPenny(t *testing.T) {
 		0.029751: "$0.03",
 		1.25:     "$1.25",
 		600:      "$600.00",
+		2595.24:  "$2,595",
 	} {
 		if got := BuildDollar().FormatPrice(dollars); got != want {
 			t.Errorf("FormatPrice(%v) = %q, want %q", dollars, got, want)
@@ -64,6 +71,9 @@ func TestAnotherCurrencyIsConvertedAndNamed(t *testing.T) {
 
 func TestACurrencyWithoutASymbolIsNamedByItsCode(t *testing.T) {
 	if got := In("XYZ", 2).Format(1.5); got != "XYZ 3.00" {
+		t.Errorf("got %q", got)
+	}
+	if got := In("XYZ", 2).Format(600); got != "XYZ 1,200" {
 		t.Errorf("got %q", got)
 	}
 }

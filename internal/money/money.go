@@ -3,6 +3,8 @@ package money
 import (
 	"fmt"
 	"math"
+	"strconv"
+	"strings"
 )
 
 const (
@@ -14,6 +16,10 @@ const (
 	smallestAmount = 0.0001
 	moneyPlaces    = 2
 	fractionPlaces = 4
+
+	wholeAmount    = 1000
+	groupSeparator = ','
+	groupDigits    = 3
 )
 
 var symbols = map[string]string{
@@ -91,7 +97,25 @@ func (self Currency) FormatPrice(dollars float64) string {
 }
 
 func formatPlaces(amount float64, places int) string {
-	return fmt.Sprintf("%.*f", places, roundTo(amount, places))
+	roundedAmount := roundTo(amount, places)
+	if roundedAmount >= wholeAmount {
+		return groupThousands(strconv.FormatFloat(roundTo(amount, 0), 'f', 0, 64))
+	}
+
+	return fmt.Sprintf("%.*f", places, roundedAmount)
+}
+
+func groupThousands(digits string) string {
+	var text strings.Builder
+
+	for index, digit := range digits {
+		if index > 0 && (len(digits)-index)%groupDigits == 0 {
+			text.WriteRune(groupSeparator)
+		}
+		text.WriteRune(digit)
+	}
+
+	return text.String()
 }
 
 func roundTo(amount float64, places int) float64 {

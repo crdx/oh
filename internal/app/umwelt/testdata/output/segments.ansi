@@ -270,7 +270,7 @@ GPTS\e[38;2;150;152;150m5.6\e[0m
 === session-name / unpersisted / emoji ===
 \e[38;2;150;152;150mtame-impala\e[0m 🦌
 === session-spend / a currency without a symbol ===
-\e[38;2;150;152;150mHUF \e[0m3564.00
+\e[38;2;150;152;150mHUF \e[0m3\e[38;2;150;152;150m,\e[0m564
 === session-spend / a fraction of a cent ===
 \e[38;2;150;152;150m$\e[0m0.0004
 === session-spend / a long session ===
