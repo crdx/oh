@@ -7,7 +7,6 @@ import (
 
 	"crdx.org/oh/internal/app/eventkind"
 	"crdx.org/oh/internal/app/link"
-	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/internal/app/taskrecord"
@@ -15,6 +14,7 @@ import (
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/ui/fit"
+	"crdx.org/oh/pkg/ui/markdown"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
@@ -107,7 +107,7 @@ func summariseQueuedMessage(message string, shouldRenderHyperlinks bool, roots l
 
 	var renderedLines []string
 	if shouldRenderHyperlinks {
-		renderedLines = markdown.RenderWithHyperlinksUnder(strutil.StripControl(firstLine), unwrappedPreviewColumns, roots)
+		renderedLines = markdown.RenderWithLinks(strutil.StripControl(firstLine), unwrappedPreviewColumns, roots)
 	} else {
 		renderedLines = markdown.Render(strutil.StripControl(firstLine), unwrappedPreviewColumns)
 	}

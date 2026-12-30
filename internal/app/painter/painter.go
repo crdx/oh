@@ -19,7 +19,6 @@ import (
 	"crdx.org/oh/internal/app/eventkind"
 	"crdx.org/oh/internal/app/interrupt"
 	"crdx.org/oh/internal/app/link"
-	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/app/metrics"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/pictures"
@@ -29,6 +28,7 @@ import (
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/pkg/ui/fit"
+	"crdx.org/oh/pkg/ui/markdown"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
@@ -189,7 +189,7 @@ func renderSubmittedContentRows(
 	text := strutil.StripControl(message.text)
 	render := func(text string, columns int) []string {
 		if shouldRenderHyperlinks {
-			return markdown.RenderWithHyperlinksUnder(text, columns, roots)
+			return markdown.RenderWithLinks(text, columns, roots)
 		}
 		return markdown.Render(text, columns)
 	}
@@ -299,8 +299,7 @@ func renderReasoningWith(
 
 	options := markdown.Options{Columns: columns}
 	if shouldRenderHyperlinks {
-		options.ShouldRenderHyperlinks = true
-		options.LinkRoot = pathRoots
+		options.Linker = pathRoots
 	}
 	renderedRows := width.ListTexts(renderer.RenderWith(thought, options))
 
@@ -974,8 +973,7 @@ func (self *Picasso) buildAnswerOptions() markdown.Options {
 	}
 
 	if self.screen.IsTerminal() {
-		options.ShouldRenderHyperlinks = true
-		options.LinkRoot = self.resolveLinkRoots()
+		options.Linker = self.resolveLinkRoots()
 	}
 
 	return options

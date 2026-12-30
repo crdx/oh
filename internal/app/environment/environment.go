@@ -6,10 +6,10 @@ import (
 	"strings"
 
 	"crdx.org/oh/internal/app/access"
-	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/app/shell"
 	"crdx.org/oh/internal/app/skill"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/markdown"
 )
 
 type Sandbox struct {

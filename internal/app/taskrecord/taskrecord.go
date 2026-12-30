@@ -9,13 +9,13 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/access"
-	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/ui/markdown"
 )
 
 const (

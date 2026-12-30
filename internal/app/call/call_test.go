@@ -5,11 +5,11 @@ import (
 	"testing"
 	"time"
 
-	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/ui/fit"
+	"crdx.org/oh/pkg/ui/markdown"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )

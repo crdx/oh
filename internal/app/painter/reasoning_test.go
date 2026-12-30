@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/link"
-	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/app/output"
+	"crdx.org/oh/pkg/ui/markdown"
 )
 
 func reasoningHeadingCases() []struct {

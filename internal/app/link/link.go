@@ -93,6 +93,18 @@ func (self Roots) IsEmpty() bool {
 	return self.Workspace == "" && self.Scratch == ""
 }
 
+func (self Roots) LinkPaths(text string) string {
+	if self.IsEmpty() {
+		return text
+	}
+
+	return Render(text, self)
+}
+
+func (self Roots) LinkAddress(text string, address string) string {
+	return RenderWebURL(text, address)
+}
+
 func (self Roots) WithoutScratch() Roots {
 	self.Scratch = ""
 

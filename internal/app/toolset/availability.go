@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	"crdx.org/oh/internal/app/access"
-	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/markdown"
 )
 
 type ToolStatus string

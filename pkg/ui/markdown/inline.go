@@ -8,7 +8,6 @@ import (
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/util"
 
-	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/pkg/ui/style"
 )
 
@@ -86,11 +85,11 @@ func (self *renderer) cellsOf(row ast.Node) []string {
 }
 
 func (self *renderer) renderHyperlink(text string, address string) string {
-	if !self.shouldRenderHyperlinks {
+	if self.linker == nil {
 		return text
 	}
 
-	return link.RenderWebURL(text, address)
+	return self.linker.LinkAddress(text, address)
 }
 
 func (self *renderer) resolveText(node *ast.Text) string {

@@ -11,10 +11,10 @@ import (
 	"syscall"
 	"time"
 
-	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/markdown"
 )
 
 const Ran agent.Kind = "host_command_ran"

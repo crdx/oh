@@ -14,7 +14,6 @@ import (
 
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/link"
-	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/startup"
@@ -25,6 +24,7 @@ import (
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/ui/markdown"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )

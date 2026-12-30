@@ -10,12 +10,12 @@ import (
 
 	"crdx.org/oh/internal/app/dynamic"
 	"crdx.org/oh/internal/app/link"
-	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/bashlayout"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/ui/fit"
+	"crdx.org/oh/pkg/ui/markdown"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )

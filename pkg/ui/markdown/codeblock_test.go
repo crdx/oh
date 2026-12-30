@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"crdx.org/oh/internal/app/markdown"
+	"crdx.org/oh/pkg/ui/markdown"
 	"crdx.org/oh/pkg/ui/style"
 )
 

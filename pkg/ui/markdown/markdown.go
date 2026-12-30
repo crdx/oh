@@ -12,7 +12,6 @@ import (
 	"github.com/yuin/goldmark/parser"
 	"github.com/yuin/goldmark/text"
 
-	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
@@ -21,28 +20,28 @@ const tab = "    "
 
 var markdownParser = goldmark.New(goldmark.WithExtensions(extension.GFM)).Parser()
 
+type Linker interface {
+	LinkPaths(text string) string
+	LinkAddress(text string, address string) string
+}
+
 type PictureDrawer interface {
 	DrawPicture(path string, columns int) ([]string, bool)
 }
 
 type Options struct {
-	Columns                int
-	ShouldRenderHyperlinks bool
-	LinkRoot               link.Roots
-	Pictures               PictureDrawer
-	ShouldSoftWrapCode     bool
+	Columns            int
+	Linker             Linker
+	Pictures           PictureDrawer
+	ShouldSoftWrapCode bool
 }
 
 func Render(markdown string, columns int) []string {
 	return width.ListTexts(render(markdown, Options{Columns: columns}, nil))
 }
 
-func RenderWithHyperlinksUnder(markdown string, columns int, linkRoot link.Roots) []string {
-	return width.ListTexts(render(markdown, Options{
-		Columns:                columns,
-		ShouldRenderHyperlinks: true,
-		LinkRoot:               linkRoot,
-	}, nil))
+func RenderWithLinks(markdown string, columns int, linker Linker) []string {
+	return width.ListTexts(render(markdown, Options{Columns: columns, Linker: linker}, nil))
 }
 
 func RenderWith(markdown string, options Options) []width.ScreenRow {
@@ -107,15 +106,14 @@ func render(markdown string, options Options, stream *StreamRenderer) []width.Sc
 	}
 
 	renderer := &renderer{
-		source:                 source,
-		columns:                options.Columns,
-		stream:                 stream,
-		document:               document,
-		settledBefore:          settledBefore,
-		shouldRenderHyperlinks: options.ShouldRenderHyperlinks,
-		linkRoot:               options.LinkRoot,
-		pictures:               options.Pictures,
-		shouldSoftWrapCode:     options.ShouldSoftWrapCode,
+		source:             source,
+		columns:            options.Columns,
+		stream:             stream,
+		document:           document,
+		settledBefore:      settledBefore,
+		linker:             options.Linker,
+		pictures:           options.Pictures,
+		shouldSoftWrapCode: options.ShouldSoftWrapCode,
 	}
 	renderer.renderBlocks(document)
 
@@ -138,17 +136,16 @@ func findOriginalOffset(markdown string, expandedOffset int) int {
 }
 
 type renderer struct {
-	source                 []byte
-	columns                int
-	isTight                bool
-	rows                   []width.ScreenRow
-	stream                 *StreamRenderer
-	document               ast.Node
-	settledBefore          ast.Node
-	shouldRenderHyperlinks bool
-	linkRoot               link.Roots
-	pictures               PictureDrawer
-	shouldSoftWrapCode     bool
+	source             []byte
+	columns            int
+	isTight            bool
+	rows               []width.ScreenRow
+	stream             *StreamRenderer
+	document           ast.Node
+	settledBefore      ast.Node
+	linker             Linker
+	pictures           PictureDrawer
+	shouldSoftWrapCode bool
 }
 
 func (self *renderer) renderBlocks(parent ast.Node) {
@@ -230,11 +227,11 @@ func (self *renderer) add(texts ...string) {
 }
 
 func (self *renderer) linkPaths(text string) string {
-	if !self.shouldRenderHyperlinks || self.linkRoot.IsEmpty() {
+	if self.linker == nil {
 		return text
 	}
 
-	return link.Render(text, self.linkRoot)
+	return self.linker.LinkPaths(text)
 }
 
 type highlightedCode struct {
@@ -284,12 +281,11 @@ func (self *renderer) renderQuote(node ast.Node) {
 	lead, room := fitMargin(self.columns, "│ ")
 
 	inner := &renderer{
-		source:                 self.source,
-		columns:                room,
-		stream:                 self.stream,
-		shouldRenderHyperlinks: self.shouldRenderHyperlinks,
-		linkRoot:               self.linkRoot,
-		pictures:               self.pictures,
+		source:   self.source,
+		columns:  room,
+		stream:   self.stream,
+		linker:   self.linker,
+		pictures: self.pictures,
 	}
 	inner.renderBlocks(node)
 
@@ -335,13 +331,12 @@ func (self *renderer) renderItem(marker string, node ast.Node) {
 	}
 
 	inner := &renderer{
-		source:                 self.source,
-		columns:                room,
-		isTight:                true,
-		stream:                 self.stream,
-		shouldRenderHyperlinks: self.shouldRenderHyperlinks,
-		linkRoot:               self.linkRoot,
-		pictures:               self.pictures,
+		source:   self.source,
+		columns:  room,
+		isTight:  true,
+		stream:   self.stream,
+		linker:   self.linker,
+		pictures: self.pictures,
 	}
 	inner.renderBlocks(node)
 
@@ -364,12 +359,11 @@ func (self *renderer) renderItem(marker string, node ast.Node) {
 
 func (self *renderer) drawsNothing(node ast.Node) bool {
 	contents := &renderer{
-		source:                 self.source,
-		columns:                max(self.columns, 1),
-		isTight:                true,
-		shouldRenderHyperlinks: self.shouldRenderHyperlinks,
-		linkRoot:               self.linkRoot,
-		shouldSoftWrapCode:     self.shouldSoftWrapCode,
+		source:             self.source,
+		columns:            max(self.columns, 1),
+		isTight:            true,
+		linker:             self.linker,
+		shouldSoftWrapCode: self.shouldSoftWrapCode,
 	}
 	contents.renderBlocks(node)
 

@@ -8,9 +8,9 @@ import (
 	"unicode/utf8"
 
 	"crdx.org/oh/internal/app/link"
-	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/markdown"
 )
 
 const maximumFuzzedThoughtBytes = 1024

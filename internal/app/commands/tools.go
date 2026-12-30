@@ -9,11 +9,11 @@ import (
 	"strings"
 
 	"crdx.org/oh/internal/app/edit"
-	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/ui/document"
+	"crdx.org/oh/pkg/ui/markdown"
 )
 
 const toolCallKeyPrefix = "call:"

@@ -12,7 +12,6 @@ import (
 	"testing"
 	"time"
 
-	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/app/metrics"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/golden"
@@ -20,6 +19,7 @@ import (
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/markdown"
 	"crdx.org/oh/pkg/ui/style"
 )
 

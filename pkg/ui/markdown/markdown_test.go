@@ -157,7 +157,7 @@ func TestMarkdownLinksAndBareURLsCanBeTerminalHyperlinks(t *testing.T) {
 		t.Errorf("plain rendering contains a terminal hyperlink: %q", plain)
 	}
 
-	linked := strings.Join(RenderWithHyperlinksUnder(source, columns, link.Roots{}), "\n")
+	linked := strings.Join(RenderWithLinks(source, columns, link.Roots{}), "\n")
 	if got := strings.Count(linked, "\x1b]8;;"); got != 6 {
 		t.Errorf("got %d OSC 8 openings and closings, want 6: %q", got, linked)
 	}
@@ -173,7 +173,7 @@ func TestMarkdownLinksAndBareURLsCanBeTerminalHyperlinks(t *testing.T) {
 }
 
 func TestUnsupportedMarkdownDestinationsStayPlain(t *testing.T) {
-	got := strings.Join(RenderWithHyperlinksUnder("[unsafe](javascript:alert(1))", columns, link.Roots{}), "\n")
+	got := strings.Join(RenderWithLinks("[unsafe](javascript:alert(1))", columns, link.Roots{}), "\n")
 	if strings.Contains(got, "\x1b]8;;") {
 		t.Errorf("unsupported destination became a terminal hyperlink: %q", got)
 	}
@@ -182,7 +182,7 @@ func TestUnsupportedMarkdownDestinationsStayPlain(t *testing.T) {
 func TestAPathIsLinkedBeforeItWraps(t *testing.T) {
 	linkRoot, relativePath := linkedPathFixture(t)
 	source := "```bash\n    " + relativePath + "\n```"
-	rows := RenderWithHyperlinksUnder(source, 12, link.Roots{Workspace: linkRoot})
+	rows := RenderWithLinks(source, 12, link.Roots{Workspace: linkRoot})
 
 	if got, want := style.Strip(strings.Join(rows, "")), "    "+relativePath; got != want {
 		t.Errorf("wrapped path drew %q, want %q", got, want)
@@ -198,7 +198,7 @@ func TestAPathIsLinkedBeforeItWraps(t *testing.T) {
 func TestAPathInATableIsLinkedBeforeItWraps(t *testing.T) {
 	linkRoot, relativePath := linkedPathFixture(t)
 	source := "| Path |\n|---|\n| " + relativePath + " |"
-	rows := RenderWithHyperlinksUnder(source, 20, link.Roots{Workspace: linkRoot})
+	rows := RenderWithLinks(source, 20, link.Roots{Workspace: linkRoot})
 	linked := strings.Join(rows, "\n")
 	openings := strings.Count(linked, "\x1b]8;;file://")
 	closings := strings.Count(linked, "\x1b]8;;\x1b\\")
