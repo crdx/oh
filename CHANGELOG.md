@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.48.1] — 2026-12-30
+
+- Let everyone import the Markdown renderer
+
 ## [0.48.0] — 2026-12-29
 
 - Group calls to tools that do not exist in analyse
