@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.48.2] — 2026-12-31
+
+- Add markdown support to approval fields
+
 ## [0.48.1] — 2026-12-30
 
 - Let everyone import the Markdown renderer
