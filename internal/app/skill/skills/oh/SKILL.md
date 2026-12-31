@@ -405,7 +405,7 @@ A command that needs the user's word sends an `approval`, then reads the reply f
 {"type":"approval","values":{"branch":"main","message":"Fix the build on arm64"}}
 ```
 
-oh shows it in the same prompt as its own approvals. Only `question` is required. `text` goes under it and may have several lines. `fields` follow in order, a value of several lines under its name. A path that exists is a link in both. The user can press tab to change an `editable` one before approving, and can only read the others.
+oh shows it in the same prompt as its own approvals. Only `question` is required. `text` goes under it and may have several lines. `fields` follow in order, a value of several lines under its name. A path that exists is a link in both. The user can press tab to change an `editable` one before approving, and can only read the others. `"markdown":true` on a field draws its value as Markdown, and as plain text while the user edits it.
 
 `values` holds every field, so use what it says, not what the command sent. oh tells the model which fields the user edited, so the command need not. oh replies only to a yes: a denial, or no answer in time, stops the command. The user's time does not count towards `timeout`. Allowing the tool for 5 minutes or for the session approves its later requests too, with the values they arrive with.
 

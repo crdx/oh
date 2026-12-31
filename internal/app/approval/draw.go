@@ -14,6 +14,7 @@ import (
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tool/protocol"
 	"crdx.org/oh/pkg/ui/fit"
+	"crdx.org/oh/pkg/ui/markdown"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
@@ -141,12 +142,12 @@ func drawField(labelStyle style.Style, field protocol.Field, editor *edit.Input,
 	label := fit.Cut(max(columns/2, 1), strutil.Flatten(field.Name)) + ":"
 	if hasSeveralLines(field.Value) {
 		heading := []string{labelStyle(label), ""}
-		lines, caretRow := drawValue(field.Value, editor, max(columns, 1), roots)
+		lines, caretRow := drawValue(field, editor, max(columns, 1), roots)
 		return slices.Concat(heading, lines), len(heading) + caretRow
 	}
 
 	indent := style.MeasureWidth(label) + 1
-	lines, caretRow := drawValue(field.Value, editor, max(columns-indent, 1), roots)
+	lines, caretRow := drawValue(field, editor, max(columns-indent, 1), roots)
 	rows := make([]string, 0, len(lines))
 	lead := labelStyle(label) + " "
 	for _, line := range lines {
@@ -156,15 +157,20 @@ func drawField(labelStyle style.Style, field protocol.Field, editor *edit.Input,
 	return rows, caretRow
 }
 
-func drawValue(value string, editor *edit.Input, room int, roots link.Roots) ([]string, int) {
+func drawValue(field protocol.Field, editor *edit.Input, room int, roots link.Roots) ([]string, int) {
 	if editor != nil {
 		lines, caretRow, caretColumn := editor.LayOut(room)
 		lines[caretRow] = withCaret(lines[caretRow], caretColumn)
 		return lines, caretRow
 	}
 
+	value := edit.MakeDrawable(field.Value)
+	if field.IsMarkdown && strings.TrimSpace(value) != "" {
+		return markdown.RenderWithLinks(value, room, roots), 0
+	}
+
 	var lines []string
-	for _, line := range renderLinkedLines(edit.MakeDrawable(value), roots) {
+	for _, line := range renderLinkedLines(value, roots) {
 		lines = append(lines, width.Wrap(line, room)...)
 	}
 	return lines, 0
