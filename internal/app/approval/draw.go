@@ -98,7 +98,7 @@ func (self *Control) draw(columns int, roots link.Roots) drawing {
 	}
 	for index := range prompt.Fields {
 		field := &prompt.Fields[index]
-		if index > 0 && (hasSeveralLines(field.Value) || hasSeveralLines(prompt.Fields[index-1].Value)) {
+		if index > 0 && (isBlock(*field) || isBlock(prompt.Fields[index-1])) {
 			picture.body = append(picture.body, "")
 		}
 		label := style.Subtle
@@ -134,11 +134,19 @@ func drawIntent(intent string, columns int) []string {
 	return width.Wrap(style.Reasoning(intent), columns)
 }
 
+func isBlock(field protocol.Field) bool {
+	return field.IsDocument || hasSeveralLines(field.Value)
+}
+
 func hasSeveralLines(value string) bool {
 	return strings.Contains(strings.TrimRight(edit.MakeDrawable(value), "\n"), "\n")
 }
 
 func drawField(labelStyle style.Style, field protocol.Field, editor *edit.Input, columns int, roots link.Roots) ([]string, int) {
+	if field.IsDocument {
+		return drawValue(field, editor, max(columns, 1), roots)
+	}
+
 	label := fit.Cut(max(columns/2, 1), strutil.Flatten(field.Name)) + ":"
 	if hasSeveralLines(field.Value) {
 		heading := []string{labelStyle(label), ""}
@@ -165,7 +173,7 @@ func drawValue(field protocol.Field, editor *edit.Input, room int, roots link.Ro
 	}
 
 	value := edit.MakeDrawable(field.Value)
-	if field.IsMarkdown && strings.TrimSpace(value) != "" {
+	if field.IsDocument {
 		return markdown.RenderWithLinks(value, room, roots), 0
 	}
 

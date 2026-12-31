@@ -125,7 +125,7 @@ func TestAnApprovalIsAnsweredWithTheValuesItCameBackWith(t *testing.T) {
 	var asked []protocol.Approval
 	var replied strings.Builder
 	outcome := protocol.Follow(strings.NewReader(
-		`{"type":"approval","question":"Post it?","text":"To everyone","fields":[{"name":"channel","value":"general"},{"name":"message","value":"hello","editable":true,"markdown":true}]}`+"\n"+
+		`{"type":"approval","question":"Post it?","text":"To everyone","fields":[{"name":"channel","value":"general"},{"name":"message","value":"hello","editable":true,"document":true}]}`+"\n"+
 			`{"type":"approval","question":"Sure?"}`+"\n"+`{"type":"goodbye","text":"posted"}`+"\n",
 	), &replied, protocol.Host{Approve: func(request protocol.Approval) (map[string]string, error) {
 		asked = append(asked, request)
@@ -141,7 +141,7 @@ func TestAnApprovalIsAnsweredWithTheValuesItCameBackWith(t *testing.T) {
 	want := []protocol.Approval{
 		{Question: "Post it?", Text: "To everyone", Fields: []protocol.Field{
 			{Name: "channel", Value: "general"},
-			{Name: "message", Value: "hello", IsEditable: true, IsMarkdown: true},
+			{Name: "message", Value: "hello", IsEditable: true, IsDocument: true},
 		}},
 		{Question: "Sure?"},
 	}

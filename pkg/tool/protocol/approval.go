@@ -10,7 +10,7 @@ type Field struct {
 	Name       string `json:"name"`
 	Value      string `json:"value"`
 	IsEditable bool   `json:"editable,omitempty"`
-	IsMarkdown bool   `json:"markdown,omitempty"`
+	IsDocument bool   `json:"document,omitempty"`
 }
 
 type Approval struct {

@@ -202,26 +202,27 @@ func TestAnEditedValueKeepsItsPlaceUnderItsName(t *testing.T) {
 	}
 }
 
-func TestAMarkdownFieldIsRenderedUntilItIsEdited(t *testing.T) {
+func TestADocumentStandsAloneUnderTheQuestion(t *testing.T) {
 	const message = "Teach `parrot` to whistle\n\n- Add a **tune** that is long enough to\n  wrap\n- Drop the squawk"
-	control := standing(ForTool("commit", "", protocol.Approval{
+	control := standing(ForTool("commit", "Committing the whistle", protocol.Approval{
 		Question: "Commit?",
-		Fields:   []protocol.Field{{Name: "message", Value: message, IsEditable: true, IsMarkdown: true}},
+		Fields: []protocol.Field{
+			{Name: "message", Value: message, IsEditable: true, IsDocument: true},
+			{Name: "patch", Value: "whistle.patch"},
+		},
 	}))
-	draw := func(columns int) []string { return control.draw(columns, link.Roots{}).body }
 
-	rendered := []string{
-		"message:", "",
+	requireRows(t, control, 60, []string{
+		"Commit?", "",
 		"Teach parrot to whistle", "",
 		"• Add a tune that is long enough to",
 		"  wrap",
-		"• Drop the squawk",
-	}
-	if rows := plainRows(draw(60)); !slices.Equal(rows, rendered) {
-		t.Errorf("got rows %q, want %q", rows, rendered)
-	}
-	for columns := 12; columns <= 60; columns++ {
-		for _, row := range draw(columns) {
+		"• Drop the squawk", "",
+		"patch: whistle.patch", "",
+		" Deny  [Allow]  Allow for 5m   Allow for session ",
+	})
+	for columns := 20; columns <= 60; columns++ {
+		for _, row := range control.draw(columns, link.Roots{}).body {
 			if style.MeasureWidth(row) > columns {
 				t.Errorf("row %q is wider than %d columns", style.Strip(row), columns)
 			}
@@ -229,24 +230,15 @@ func TestAMarkdownFieldIsRenderedUntilItIsEdited(t *testing.T) {
 	}
 
 	control.Press(tab)
-	raw := slices.Concat([]string{"message:", ""}, strings.Split(message, "\n"))
-	rows := plainRows(draw(60))
-	rows[len(rows)-1] = strings.TrimSuffix(rows[len(rows)-1], " ")
-	if !slices.Equal(rows, raw) {
-		t.Errorf("got rows %q while editing, want %q", rows, raw)
+	picture := control.draw(60, link.Roots{})
+	rows := plainRows(picture.body)
+	rows[picture.caretRow] = strings.TrimSuffix(rows[picture.caretRow], " ")
+	if want := append(strings.Split(message, "\n"), "", "patch: whistle.patch"); !slices.Equal(rows, want) {
+		t.Errorf("got rows %q while editing, want %q", rows, want)
 	}
 	if value := control.request.Prompt.Fields[0].Value; value != message {
 		t.Errorf("got value %q, want the message unchanged", value)
 	}
-}
-
-func TestAnEmptyMarkdownFieldKeepsItsName(t *testing.T) {
-	control := standing(ForTool("commit", "", protocol.Approval{
-		Question: "Commit?",
-		Fields:   []protocol.Field{{Name: "note", IsMarkdown: true}},
-	}))
-
-	requireRows(t, control, 30, []string{"Commit?", "", "note: ", "", "[Allow] ←/→"})
 }
 
 func TestPathsInAToolsRequestAreLinked(t *testing.T) {

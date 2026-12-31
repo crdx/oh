@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 	"net"
+	"slices"
 	"strings"
 
 	"golang.org/x/net/publicsuffix"
@@ -81,6 +82,9 @@ func findDomain(host string) string {
 }
 
 func ForTool(name string, intent string, request protocol.Approval) Prompt {
+	if slices.ContainsFunc(request.Fields, func(field protocol.Field) bool { return field.IsDocument }) {
+		intent = ""
+	}
 	return Prompt{
 		Key:    formatToolKey(name),
 		Label:  cmp.Or(strutil.Flatten(request.Question), fmt.Sprintf(tr.CustomToolQuestion, name)),
