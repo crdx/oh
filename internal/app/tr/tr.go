@@ -699,8 +699,8 @@ const (
 // The countdown above an approval prompt, with the time left, such as "1m" or "4m 30s". It pauses
 // while the person uses the computer, and runs again once they have been idle for 30s.
 const (
-	Countdown       = "denies in %s"          // while it counts down, as in "denies in 1m"
-	PausedCountdown = "denies in %s (paused)" // while the person uses the computer, as in "denies in 1m (paused)"
+	Countdown       = "auto-dismisses in %s"          // while it counts down, as in "auto-dismisses in 1m"
+	PausedCountdown = "auto-dismisses in %s (paused)" // while the person uses the computer, as in "auto-dismisses in 1m (paused)"
 )
 
 // The external editor that ^G and ^. open. A lead comes before the name of the editor, as in
